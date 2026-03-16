@@ -9,7 +9,7 @@ from .payment_link_email_share_event import PaymentLinkEmailShareEvent
 
 
 class SharingEventPaginatedList(PaginatedList):
-    data: typing.Optional[typing.List[PaymentLinkEmailShareEvent]] = pydantic.Field(default=None)
+    data: typing.List[PaymentLinkEmailShareEvent] = pydantic.Field()
     """
     Array of polymorphic objects that contain information about how the merchant shared a payment link.
     """

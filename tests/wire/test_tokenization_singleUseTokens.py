@@ -1,5 +1,7 @@
 from .conftest import get_client, verify_request_count
 
+from payroc import Device
+
 
 def test_tokenization_singleUseTokens_create() -> None:
     """Test create endpoint with WireMock"""
@@ -14,7 +16,10 @@ def test_tokenization_singleUseTokens_create() -> None:
             "type": "card",
             "card_details": {
                 "entry_method": "raw",
-                "device": {"model": "bbposChp", "serial_number": "1850010868"},
+                "device": Device(
+                    model="bbposChp",
+                    serial_number="1850010868",
+                ),
                 "raw_data": "A1B2C3D4E5F67890ABCD1234567890ABCDEF1234567890ABCDEF1234567890ABCDEF",
             },
         },

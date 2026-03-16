@@ -1,11 +1,15 @@
 from .conftest import get_client, verify_request_count
 
+from payroc import Identifier
+
 
 def test_boarding_contacts_retrieve() -> None:
     """Test retrieve endpoint with WireMock"""
     test_id = "boarding.contacts.retrieve.0"
     client = get_client(test_id)
-    client.boarding.contacts.retrieve(contact_id=1)
+    client.boarding.contacts.retrieve(
+        contact_id=1,
+    )
     verify_request_count(test_id, "GET", "/contacts/1", None, 1)
 
 
@@ -19,7 +23,12 @@ def test_boarding_contacts_update() -> None:
         first_name="Jane",
         middle_name="Helen",
         last_name="Doe",
-        identifiers=[{"type": "nationalId", "value": "000-00-4320"}],
+        identifiers=[
+            Identifier(
+                type="nationalId",
+                value="000-00-4320",
+            )
+        ],
         contact_methods=[{"type": "email", "value": "jane.doe@example.com"}],
     )
     verify_request_count(test_id, "PUT", "/contacts/1", None, 1)
@@ -29,5 +38,7 @@ def test_boarding_contacts_delete() -> None:
     """Test delete endpoint with WireMock"""
     test_id = "boarding.contacts.delete.0"
     client = get_client(test_id)
-    client.boarding.contacts.delete(contact_id=1)
+    client.boarding.contacts.delete(
+        contact_id=1,
+    )
     verify_request_count(test_id, "DELETE", "/contacts/1", None, 1)

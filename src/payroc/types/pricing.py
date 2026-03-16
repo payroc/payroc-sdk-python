@@ -8,6 +8,12 @@ import pydantic
 import typing_extensions
 from ..core.pydantic_utilities import IS_PYDANTIC_V2, UniversalBaseModel
 from ..core.serialization import FieldMetadata
+from .base_us import BaseUs
+from .gateway_us_52 import GatewayUs52
+from .pricing_agreement_country import PricingAgreementCountry
+from .pricing_agreement_processor import PricingAgreementProcessor
+from .pricing_agreement_version import PricingAgreementVersion
+from .services_us_50 import ServicesUs50
 
 
 class Pricing_Intent(UniversalBaseModel):
@@ -44,6 +50,12 @@ class Pricing_Agreement(UniversalBaseModel):
     """
 
     type: typing.Literal["agreement"] = "agreement"
+    country: typing.Optional[PricingAgreementCountry] = None
+    version: typing.Optional[PricingAgreementVersion] = None
+    base: typing.Optional[BaseUs] = None
+    processor: typing.Optional[PricingAgreementProcessor] = None
+    gateway: typing.Optional[GatewayUs52] = None
+    services: typing.Optional[ServicesUs50] = None
 
     if IS_PYDANTIC_V2:
         model_config: typing.ClassVar[pydantic.ConfigDict] = pydantic.ConfigDict(extra="allow", frozen=True)  # type: ignore # Pydantic v2

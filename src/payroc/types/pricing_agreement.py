@@ -4,9 +4,34 @@ import typing
 
 import pydantic
 from ..core.pydantic_utilities import IS_PYDANTIC_V2, UniversalBaseModel
+from .base_us import BaseUs
+from .gateway_us_52 import GatewayUs52
+from .pricing_agreement_country import PricingAgreementCountry
+from .pricing_agreement_processor import PricingAgreementProcessor
+from .pricing_agreement_version import PricingAgreementVersion
+from .services_us_50 import ServicesUs50
 
 
 class PricingAgreement(UniversalBaseModel):
+    country: typing.Optional[PricingAgreementCountry] = pydantic.Field(default=None)
+    """
+    Two-digit code for the country that the pricing intent applies to. The format follows the [ISO-3166-1](https://www.iso.org/iso-3166-country-codes.html) standard.
+    """
+
+    version: typing.Optional[PricingAgreementVersion] = pydantic.Field(default=None)
+    """
+    Version of the MPA.
+    """
+
+    base: typing.Optional[BaseUs] = None
+    processor: typing.Optional[PricingAgreementProcessor] = pydantic.Field(default=None)
+    """
+    Object that contains information about U.S. processor fees.
+    """
+
+    gateway: typing.Optional[GatewayUs52] = None
+    services: typing.Optional[ServicesUs50] = None
+
     if IS_PYDANTIC_V2:
         model_config: typing.ClassVar[pydantic.ConfigDict] = pydantic.ConfigDict(extra="allow", frozen=True)  # type: ignore # Pydantic v2
     else:

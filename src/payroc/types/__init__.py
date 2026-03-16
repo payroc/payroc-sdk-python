@@ -64,10 +64,8 @@ if typing.TYPE_CHECKING:
     from .base_intent import BaseIntent
     from .base_intent_status import BaseIntentStatus
     from .base_us import BaseUs
-    from .base_us_annual import BaseUsAnnual
     from .base_us_annual_fee import BaseUsAnnualFee
     from .base_us_annual_fee_bill_in_month import BaseUsAnnualFeeBillInMonth
-    from .base_us_monthly import BaseUsMonthly
     from .base_us_platinum_security import (
         BaseUsPlatinumSecurity,
         BaseUsPlatinumSecurity_Annual,
@@ -207,6 +205,8 @@ if typing.TYPE_CHECKING:
     from .gateway_us import GatewayUs
     from .gateway_us_50 import GatewayUs50
     from .gateway_us_50_fees import GatewayUs50Fees
+    from .gateway_us_52 import GatewayUs52
+    from .gateway_us_52_fees import GatewayUs52Fees
     from .gateway_us_fees import GatewayUsFees
     from .hardware_advantage_plan import HardwareAdvantagePlan
     from .host_configuration import HostConfiguration
@@ -248,6 +248,13 @@ if typing.TYPE_CHECKING:
         InterchangePlusPlusFeesAmex_Direct,
         InterchangePlusPlusFeesAmex_OptBlue,
     )
+    from .interchange_plus_plus_us_52 import InterchangePlusPlusUs52
+    from .interchange_plus_plus_us_52_fees import InterchangePlusPlusUs52Fees
+    from .interchange_plus_plus_us_52_fees_amex import (
+        InterchangePlusPlusUs52FeesAmex,
+        InterchangePlusPlusUs52FeesAmex_Direct,
+        InterchangePlusPlusUs52FeesAmex_OptBlue,
+    )
     from .interchange_plus_tiered_3 import InterchangePlusTiered3
     from .interchange_plus_tiered_3_amex_direct import InterchangePlusTiered3AmexDirect
     from .interchange_plus_tiered_3_amex_opt_blue import InterchangePlusTiered3AmexOptBlue
@@ -256,6 +263,13 @@ if typing.TYPE_CHECKING:
         InterchangePlusTiered3FeesAmex,
         InterchangePlusTiered3FeesAmex_Direct,
         InterchangePlusTiered3FeesAmex_OptBlue,
+    )
+    from .interchange_plus_us_52 import InterchangePlusUs52
+    from .interchange_plus_us_52_fees import InterchangePlusUs52Fees
+    from .interchange_plus_us_52_fees_amex import (
+        InterchangePlusUs52FeesAmex,
+        InterchangePlusUs52FeesAmex_Direct,
+        InterchangePlusUs52FeesAmex_OptBlue,
     )
     from .ip_address import IpAddress
     from .ip_address_type import IpAddressType
@@ -398,9 +412,24 @@ if typing.TYPE_CHECKING:
     from .plain_text_keyed_data_format import PlainTextKeyedDataFormat
     from .plain_text_swiped_data_format import PlainTextSwipedDataFormat
     from .plain_text_swiped_data_format_fallback_reason import PlainTextSwipedDataFormatFallbackReason
+    from .platinum_security_annual import PlatinumSecurityAnnual
+    from .platinum_security_monthly import PlatinumSecurityMonthly
     from .preset_payment_link_charge import PresetPaymentLinkCharge
     from .pricing import Pricing, Pricing_Agreement, Pricing_Intent
     from .pricing_agreement import PricingAgreement
+    from .pricing_agreement_country import PricingAgreementCountry
+    from .pricing_agreement_processor import PricingAgreementProcessor
+    from .pricing_agreement_processor_card import (
+        PricingAgreementProcessorCard,
+        PricingAgreementProcessorCard_ConsumerChoice,
+        PricingAgreementProcessorCard_FlatRate,
+        PricingAgreementProcessorCard_InterchangePlus,
+        PricingAgreementProcessorCard_InterchangePlusPlus,
+        PricingAgreementProcessorCard_RewardPayChoice,
+        PricingAgreementProcessorCard_Tiered3,
+        PricingAgreementProcessorCard_Tiered4,
+        PricingAgreementProcessorCard_Tiered6,
+    )
     from .pricing_agreement_reminder import PricingAgreementReminder
     from .pricing_agreement_us_40 import PricingAgreementUs40
     from .pricing_agreement_us_40_country import PricingAgreementUs40Country
@@ -433,8 +462,24 @@ if typing.TYPE_CHECKING:
         PricingAgreementUs50ProcessorCard_Tiered6,
     )
     from .pricing_agreement_us_50_version import PricingAgreementUs50Version
+    from .pricing_agreement_us_52 import PricingAgreementUs52
+    from .pricing_agreement_us_52_country import PricingAgreementUs52Country
+    from .pricing_agreement_us_52_processor import PricingAgreementUs52Processor
+    from .pricing_agreement_us_52_processor_card import (
+        PricingAgreementUs52ProcessorCard,
+        PricingAgreementUs52ProcessorCard_ConsumerChoice,
+        PricingAgreementUs52ProcessorCard_FlatRate,
+        PricingAgreementUs52ProcessorCard_InterchangePlus,
+        PricingAgreementUs52ProcessorCard_InterchangePlusPlus,
+        PricingAgreementUs52ProcessorCard_RewardPayChoice,
+        PricingAgreementUs52ProcessorCard_Tiered3,
+        PricingAgreementUs52ProcessorCard_Tiered4,
+        PricingAgreementUs52ProcessorCard_Tiered6,
+    )
+    from .pricing_agreement_us_52_version import PricingAgreementUs52Version
+    from .pricing_agreement_version import PricingAgreementVersion
     from .pricing_intent import PricingIntent
-    from .pricing_intent_50 import PricingIntent50
+    from .pricing_intent_52 import PricingIntent52
     from .pricing_template import PricingTemplate
     from .processing import Processing
     from .processing_account import ProcessingAccount
@@ -737,10 +782,8 @@ _dynamic_imports: typing.Dict[str, str] = {
     "BaseIntent": ".base_intent",
     "BaseIntentStatus": ".base_intent_status",
     "BaseUs": ".base_us",
-    "BaseUsAnnual": ".base_us_annual",
     "BaseUsAnnualFee": ".base_us_annual_fee",
     "BaseUsAnnualFeeBillInMonth": ".base_us_annual_fee_bill_in_month",
-    "BaseUsMonthly": ".base_us_monthly",
     "BaseUsPlatinumSecurity": ".base_us_platinum_security",
     "BaseUsPlatinumSecurity_Annual": ".base_us_platinum_security",
     "BaseUsPlatinumSecurity_Monthly": ".base_us_platinum_security",
@@ -875,6 +918,8 @@ _dynamic_imports: typing.Dict[str, str] = {
     "GatewayUs": ".gateway_us",
     "GatewayUs50": ".gateway_us_50",
     "GatewayUs50Fees": ".gateway_us_50_fees",
+    "GatewayUs52": ".gateway_us_52",
+    "GatewayUs52Fees": ".gateway_us_52_fees",
     "GatewayUsFees": ".gateway_us_fees",
     "HardwareAdvantagePlan": ".hardware_advantage_plan",
     "HostConfiguration": ".host_configuration",
@@ -909,6 +954,11 @@ _dynamic_imports: typing.Dict[str, str] = {
     "InterchangePlusPlusFeesAmex": ".interchange_plus_plus_fees_amex",
     "InterchangePlusPlusFeesAmex_Direct": ".interchange_plus_plus_fees_amex",
     "InterchangePlusPlusFeesAmex_OptBlue": ".interchange_plus_plus_fees_amex",
+    "InterchangePlusPlusUs52": ".interchange_plus_plus_us_52",
+    "InterchangePlusPlusUs52Fees": ".interchange_plus_plus_us_52_fees",
+    "InterchangePlusPlusUs52FeesAmex": ".interchange_plus_plus_us_52_fees_amex",
+    "InterchangePlusPlusUs52FeesAmex_Direct": ".interchange_plus_plus_us_52_fees_amex",
+    "InterchangePlusPlusUs52FeesAmex_OptBlue": ".interchange_plus_plus_us_52_fees_amex",
     "InterchangePlusTiered3": ".interchange_plus_tiered_3",
     "InterchangePlusTiered3AmexDirect": ".interchange_plus_tiered_3_amex_direct",
     "InterchangePlusTiered3AmexOptBlue": ".interchange_plus_tiered_3_amex_opt_blue",
@@ -916,6 +966,11 @@ _dynamic_imports: typing.Dict[str, str] = {
     "InterchangePlusTiered3FeesAmex": ".interchange_plus_tiered_3_fees_amex",
     "InterchangePlusTiered3FeesAmex_Direct": ".interchange_plus_tiered_3_fees_amex",
     "InterchangePlusTiered3FeesAmex_OptBlue": ".interchange_plus_tiered_3_fees_amex",
+    "InterchangePlusUs52": ".interchange_plus_us_52",
+    "InterchangePlusUs52Fees": ".interchange_plus_us_52_fees",
+    "InterchangePlusUs52FeesAmex": ".interchange_plus_us_52_fees_amex",
+    "InterchangePlusUs52FeesAmex_Direct": ".interchange_plus_us_52_fees_amex",
+    "InterchangePlusUs52FeesAmex_OptBlue": ".interchange_plus_us_52_fees_amex",
     "IpAddress": ".ip_address",
     "IpAddressType": ".ip_address_type",
     "ItemizedBreakdown": ".itemized_breakdown",
@@ -1046,9 +1101,22 @@ _dynamic_imports: typing.Dict[str, str] = {
     "PlainTextKeyedDataFormat": ".plain_text_keyed_data_format",
     "PlainTextSwipedDataFormat": ".plain_text_swiped_data_format",
     "PlainTextSwipedDataFormatFallbackReason": ".plain_text_swiped_data_format_fallback_reason",
+    "PlatinumSecurityAnnual": ".platinum_security_annual",
+    "PlatinumSecurityMonthly": ".platinum_security_monthly",
     "PresetPaymentLinkCharge": ".preset_payment_link_charge",
     "Pricing": ".pricing",
     "PricingAgreement": ".pricing_agreement",
+    "PricingAgreementCountry": ".pricing_agreement_country",
+    "PricingAgreementProcessor": ".pricing_agreement_processor",
+    "PricingAgreementProcessorCard": ".pricing_agreement_processor_card",
+    "PricingAgreementProcessorCard_ConsumerChoice": ".pricing_agreement_processor_card",
+    "PricingAgreementProcessorCard_FlatRate": ".pricing_agreement_processor_card",
+    "PricingAgreementProcessorCard_InterchangePlus": ".pricing_agreement_processor_card",
+    "PricingAgreementProcessorCard_InterchangePlusPlus": ".pricing_agreement_processor_card",
+    "PricingAgreementProcessorCard_RewardPayChoice": ".pricing_agreement_processor_card",
+    "PricingAgreementProcessorCard_Tiered3": ".pricing_agreement_processor_card",
+    "PricingAgreementProcessorCard_Tiered4": ".pricing_agreement_processor_card",
+    "PricingAgreementProcessorCard_Tiered6": ".pricing_agreement_processor_card",
     "PricingAgreementReminder": ".pricing_agreement_reminder",
     "PricingAgreementUs40": ".pricing_agreement_us_40",
     "PricingAgreementUs40Country": ".pricing_agreement_us_40_country",
@@ -1077,8 +1145,22 @@ _dynamic_imports: typing.Dict[str, str] = {
     "PricingAgreementUs50ProcessorCard_Tiered4": ".pricing_agreement_us_50_processor_card",
     "PricingAgreementUs50ProcessorCard_Tiered6": ".pricing_agreement_us_50_processor_card",
     "PricingAgreementUs50Version": ".pricing_agreement_us_50_version",
+    "PricingAgreementUs52": ".pricing_agreement_us_52",
+    "PricingAgreementUs52Country": ".pricing_agreement_us_52_country",
+    "PricingAgreementUs52Processor": ".pricing_agreement_us_52_processor",
+    "PricingAgreementUs52ProcessorCard": ".pricing_agreement_us_52_processor_card",
+    "PricingAgreementUs52ProcessorCard_ConsumerChoice": ".pricing_agreement_us_52_processor_card",
+    "PricingAgreementUs52ProcessorCard_FlatRate": ".pricing_agreement_us_52_processor_card",
+    "PricingAgreementUs52ProcessorCard_InterchangePlus": ".pricing_agreement_us_52_processor_card",
+    "PricingAgreementUs52ProcessorCard_InterchangePlusPlus": ".pricing_agreement_us_52_processor_card",
+    "PricingAgreementUs52ProcessorCard_RewardPayChoice": ".pricing_agreement_us_52_processor_card",
+    "PricingAgreementUs52ProcessorCard_Tiered3": ".pricing_agreement_us_52_processor_card",
+    "PricingAgreementUs52ProcessorCard_Tiered4": ".pricing_agreement_us_52_processor_card",
+    "PricingAgreementUs52ProcessorCard_Tiered6": ".pricing_agreement_us_52_processor_card",
+    "PricingAgreementUs52Version": ".pricing_agreement_us_52_version",
+    "PricingAgreementVersion": ".pricing_agreement_version",
     "PricingIntent": ".pricing_intent",
-    "PricingIntent50": ".pricing_intent_50",
+    "PricingIntent52": ".pricing_intent_52",
     "PricingTemplate": ".pricing_template",
     "Pricing_Agreement": ".pricing",
     "Pricing_Intent": ".pricing",
@@ -1398,10 +1480,8 @@ __all__ = [
     "BaseIntent",
     "BaseIntentStatus",
     "BaseUs",
-    "BaseUsAnnual",
     "BaseUsAnnualFee",
     "BaseUsAnnualFeeBillInMonth",
-    "BaseUsMonthly",
     "BaseUsPlatinumSecurity",
     "BaseUsPlatinumSecurity_Annual",
     "BaseUsPlatinumSecurity_Monthly",
@@ -1536,6 +1616,8 @@ __all__ = [
     "GatewayUs",
     "GatewayUs50",
     "GatewayUs50Fees",
+    "GatewayUs52",
+    "GatewayUs52Fees",
     "GatewayUsFees",
     "HardwareAdvantagePlan",
     "HostConfiguration",
@@ -1570,6 +1652,11 @@ __all__ = [
     "InterchangePlusPlusFeesAmex",
     "InterchangePlusPlusFeesAmex_Direct",
     "InterchangePlusPlusFeesAmex_OptBlue",
+    "InterchangePlusPlusUs52",
+    "InterchangePlusPlusUs52Fees",
+    "InterchangePlusPlusUs52FeesAmex",
+    "InterchangePlusPlusUs52FeesAmex_Direct",
+    "InterchangePlusPlusUs52FeesAmex_OptBlue",
     "InterchangePlusTiered3",
     "InterchangePlusTiered3AmexDirect",
     "InterchangePlusTiered3AmexOptBlue",
@@ -1577,6 +1664,11 @@ __all__ = [
     "InterchangePlusTiered3FeesAmex",
     "InterchangePlusTiered3FeesAmex_Direct",
     "InterchangePlusTiered3FeesAmex_OptBlue",
+    "InterchangePlusUs52",
+    "InterchangePlusUs52Fees",
+    "InterchangePlusUs52FeesAmex",
+    "InterchangePlusUs52FeesAmex_Direct",
+    "InterchangePlusUs52FeesAmex_OptBlue",
     "IpAddress",
     "IpAddressType",
     "ItemizedBreakdown",
@@ -1707,9 +1799,22 @@ __all__ = [
     "PlainTextKeyedDataFormat",
     "PlainTextSwipedDataFormat",
     "PlainTextSwipedDataFormatFallbackReason",
+    "PlatinumSecurityAnnual",
+    "PlatinumSecurityMonthly",
     "PresetPaymentLinkCharge",
     "Pricing",
     "PricingAgreement",
+    "PricingAgreementCountry",
+    "PricingAgreementProcessor",
+    "PricingAgreementProcessorCard",
+    "PricingAgreementProcessorCard_ConsumerChoice",
+    "PricingAgreementProcessorCard_FlatRate",
+    "PricingAgreementProcessorCard_InterchangePlus",
+    "PricingAgreementProcessorCard_InterchangePlusPlus",
+    "PricingAgreementProcessorCard_RewardPayChoice",
+    "PricingAgreementProcessorCard_Tiered3",
+    "PricingAgreementProcessorCard_Tiered4",
+    "PricingAgreementProcessorCard_Tiered6",
     "PricingAgreementReminder",
     "PricingAgreementUs40",
     "PricingAgreementUs40Country",
@@ -1738,8 +1843,22 @@ __all__ = [
     "PricingAgreementUs50ProcessorCard_Tiered4",
     "PricingAgreementUs50ProcessorCard_Tiered6",
     "PricingAgreementUs50Version",
+    "PricingAgreementUs52",
+    "PricingAgreementUs52Country",
+    "PricingAgreementUs52Processor",
+    "PricingAgreementUs52ProcessorCard",
+    "PricingAgreementUs52ProcessorCard_ConsumerChoice",
+    "PricingAgreementUs52ProcessorCard_FlatRate",
+    "PricingAgreementUs52ProcessorCard_InterchangePlus",
+    "PricingAgreementUs52ProcessorCard_InterchangePlusPlus",
+    "PricingAgreementUs52ProcessorCard_RewardPayChoice",
+    "PricingAgreementUs52ProcessorCard_Tiered3",
+    "PricingAgreementUs52ProcessorCard_Tiered4",
+    "PricingAgreementUs52ProcessorCard_Tiered6",
+    "PricingAgreementUs52Version",
+    "PricingAgreementVersion",
     "PricingIntent",
-    "PricingIntent50",
+    "PricingIntent52",
     "PricingTemplate",
     "Pricing_Agreement",
     "Pricing_Intent",

@@ -8,12 +8,12 @@ from ...core.custom_pagination import AsyncPayrocPager, SyncPayrocPager
 from ...core.request_options import RequestOptions
 from ...types.base_intent_status import BaseIntentStatus
 from ...types.base_us import BaseUs
-from ...types.gateway_us_50 import GatewayUs50
+from ...types.gateway_us_52 import GatewayUs52
 from ...types.paginated_pricing_intent import PaginatedPricingIntent
 from ...types.patch_request import PatchRequest
-from ...types.pricing_agreement_us_50_country import PricingAgreementUs50Country
-from ...types.pricing_agreement_us_50_processor import PricingAgreementUs50Processor
-from ...types.pricing_agreement_us_50_version import PricingAgreementUs50Version
+from ...types.pricing_agreement_us_52_country import PricingAgreementUs52Country
+from ...types.pricing_agreement_us_52_processor import PricingAgreementUs52Processor
+from ...types.pricing_agreement_us_52_version import PricingAgreementUs52Version
 from ...types.pricing_intent import PricingIntent
 from ...types.services_us_50 import ServicesUs50
 from .raw_client import AsyncRawPricingIntentsClient, RawPricingIntentsClient
@@ -105,16 +105,16 @@ class PricingIntentsClient:
         *,
         idempotency_key: str,
         key: str,
-        country: PricingAgreementUs50Country,
-        version: PricingAgreementUs50Version,
+        country: PricingAgreementUs52Country,
+        version: PricingAgreementUs52Version,
         base: BaseUs,
         id: typing.Optional[str] = OMIT,
         created_date: typing.Optional[dt.datetime] = OMIT,
         last_updated_date: typing.Optional[dt.datetime] = OMIT,
         status: typing.Optional[BaseIntentStatus] = OMIT,
         metadata: typing.Optional[typing.Dict[str, str]] = OMIT,
-        processor: typing.Optional[PricingAgreementUs50Processor] = OMIT,
-        gateway: typing.Optional[GatewayUs50] = OMIT,
+        processor: typing.Optional[PricingAgreementUs52Processor] = OMIT,
+        gateway: typing.Optional[GatewayUs52] = OMIT,
         services: typing.Optional[ServicesUs50] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> PricingIntent:
@@ -142,10 +142,10 @@ class PricingIntentsClient:
         key : str
             Unique identifier that you can assign to the pricing intent for your own records.
 
-        country : PricingAgreementUs50Country
+        country : PricingAgreementUs52Country
             Two-digit code for the country that the pricing intent applies to. The format follows the [ISO-3166-1](https://www.iso.org/iso-3166-country-codes.html) standard.
 
-        version : PricingAgreementUs50Version
+        version : PricingAgreementUs52Version
             Version of the MPA.
 
         base : BaseUs
@@ -168,10 +168,10 @@ class PricingIntentsClient:
         metadata : typing.Optional[typing.Dict[str, str]]
             [Metadata](https://docs.payroc.com/api/metadata) object that contains your custom data.
 
-        processor : typing.Optional[PricingAgreementUs50Processor]
+        processor : typing.Optional[PricingAgreementUs52Processor]
             Object that contains information about U.S. processor fees.
 
-        gateway : typing.Optional[GatewayUs50]
+        gateway : typing.Optional[GatewayUs52]
 
         services : typing.Optional[ServicesUs50]
 
@@ -189,10 +189,10 @@ class PricingIntentsClient:
             BaseUs,
             BaseUsAnnualFee,
             BaseUsPlatinumSecurity_Monthly,
-            InterchangePlusFees,
+            InterchangePlusUs52Fees,
             Payroc,
-            PricingAgreementUs50Processor,
-            PricingAgreementUs50ProcessorCard_InterchangePlus,
+            PricingAgreementUs52Processor,
+            PricingAgreementUs52ProcessorCard_InterchangePlus,
             ProcessorFee,
             ServiceUs50_HardwareAdvantagePlan,
         )
@@ -203,7 +203,7 @@ class PricingIntentsClient:
         client.boarding.pricing_intents.create(
             idempotency_key="8e03978e-40d5-43e8-bc93-6894a57f9324",
             country="US",
-            version="5.0",
+            version="5.2",
             base=BaseUs(
                 address_verification=5,
                 annual_fee=BaseUsAnnualFee(
@@ -222,9 +222,9 @@ class PricingIntentsClient:
                 batch=1500,
                 early_termination=57500,
             ),
-            processor=PricingAgreementUs50Processor(
-                card=PricingAgreementUs50ProcessorCard_InterchangePlus(
-                    fees=InterchangePlusFees(
+            processor=PricingAgreementUs52Processor(
+                card=PricingAgreementUs52ProcessorCard_InterchangePlus(
+                    fees=InterchangePlusUs52Fees(
                         mastercard_visa_discover=ProcessorFee(),
                     ),
                 ),
@@ -303,16 +303,16 @@ class PricingIntentsClient:
         pricing_intent_id: str,
         *,
         key: str,
-        country: PricingAgreementUs50Country,
-        version: PricingAgreementUs50Version,
+        country: PricingAgreementUs52Country,
+        version: PricingAgreementUs52Version,
         base: BaseUs,
         id: typing.Optional[str] = OMIT,
         created_date: typing.Optional[dt.datetime] = OMIT,
         last_updated_date: typing.Optional[dt.datetime] = OMIT,
         status: typing.Optional[BaseIntentStatus] = OMIT,
         metadata: typing.Optional[typing.Dict[str, str]] = OMIT,
-        processor: typing.Optional[PricingAgreementUs50Processor] = OMIT,
-        gateway: typing.Optional[GatewayUs50] = OMIT,
+        processor: typing.Optional[PricingAgreementUs52Processor] = OMIT,
+        gateway: typing.Optional[GatewayUs52] = OMIT,
         services: typing.Optional[ServicesUs50] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> None:
@@ -337,10 +337,10 @@ class PricingIntentsClient:
         key : str
             Unique identifier that you can assign to the pricing intent for your own records.
 
-        country : PricingAgreementUs50Country
+        country : PricingAgreementUs52Country
             Two-digit code for the country that the pricing intent applies to. The format follows the [ISO-3166-1](https://www.iso.org/iso-3166-country-codes.html) standard.
 
-        version : PricingAgreementUs50Version
+        version : PricingAgreementUs52Version
             Version of the MPA.
 
         base : BaseUs
@@ -363,10 +363,10 @@ class PricingIntentsClient:
         metadata : typing.Optional[typing.Dict[str, str]]
             [Metadata](https://docs.payroc.com/api/metadata) object that contains your custom data.
 
-        processor : typing.Optional[PricingAgreementUs50Processor]
+        processor : typing.Optional[PricingAgreementUs52Processor]
             Object that contains information about U.S. processor fees.
 
-        gateway : typing.Optional[GatewayUs50]
+        gateway : typing.Optional[GatewayUs52]
 
         services : typing.Optional[ServicesUs50]
 
@@ -385,12 +385,12 @@ class PricingIntentsClient:
             BaseUs,
             BaseUsAnnualFee,
             BaseUsPlatinumSecurity_Monthly,
-            GatewayUs50,
-            GatewayUs50Fees,
-            InterchangePlusFees,
+            GatewayUs52,
+            GatewayUs52Fees,
+            InterchangePlusUs52Fees,
             Payroc,
-            PricingAgreementUs50Processor,
-            PricingAgreementUs50ProcessorCard_InterchangePlus,
+            PricingAgreementUs52Processor,
+            PricingAgreementUs52ProcessorCard_InterchangePlus,
             ProcessorFee,
             ServiceUs50_HardwareAdvantagePlan,
         )
@@ -401,7 +401,7 @@ class PricingIntentsClient:
         client.boarding.pricing_intents.update(
             pricing_intent_id="5",
             country="US",
-            version="5.0",
+            version="5.2",
             base=BaseUs(
                 address_verification=5,
                 annual_fee=BaseUsAnnualFee(
@@ -420,9 +420,9 @@ class PricingIntentsClient:
                 batch=1500,
                 early_termination=57500,
             ),
-            processor=PricingAgreementUs50Processor(
-                card=PricingAgreementUs50ProcessorCard_InterchangePlus(
-                    fees=InterchangePlusFees(
+            processor=PricingAgreementUs52Processor(
+                card=PricingAgreementUs52ProcessorCard_InterchangePlus(
+                    fees=InterchangePlusUs52Fees(
                         mastercard_visa_discover=ProcessorFee(),
                     ),
                 ),
@@ -440,8 +440,8 @@ class PricingIntentsClient:
                     ),
                 ),
             ),
-            gateway=GatewayUs50(
-                fees=GatewayUs50Fees(
+            gateway=GatewayUs52(
+                fees=GatewayUs52Fees(
                     monthly=2000,
                     setup=5000,
                     per_transaction=2000,
@@ -673,16 +673,16 @@ class AsyncPricingIntentsClient:
         *,
         idempotency_key: str,
         key: str,
-        country: PricingAgreementUs50Country,
-        version: PricingAgreementUs50Version,
+        country: PricingAgreementUs52Country,
+        version: PricingAgreementUs52Version,
         base: BaseUs,
         id: typing.Optional[str] = OMIT,
         created_date: typing.Optional[dt.datetime] = OMIT,
         last_updated_date: typing.Optional[dt.datetime] = OMIT,
         status: typing.Optional[BaseIntentStatus] = OMIT,
         metadata: typing.Optional[typing.Dict[str, str]] = OMIT,
-        processor: typing.Optional[PricingAgreementUs50Processor] = OMIT,
-        gateway: typing.Optional[GatewayUs50] = OMIT,
+        processor: typing.Optional[PricingAgreementUs52Processor] = OMIT,
+        gateway: typing.Optional[GatewayUs52] = OMIT,
         services: typing.Optional[ServicesUs50] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> PricingIntent:
@@ -710,10 +710,10 @@ class AsyncPricingIntentsClient:
         key : str
             Unique identifier that you can assign to the pricing intent for your own records.
 
-        country : PricingAgreementUs50Country
+        country : PricingAgreementUs52Country
             Two-digit code for the country that the pricing intent applies to. The format follows the [ISO-3166-1](https://www.iso.org/iso-3166-country-codes.html) standard.
 
-        version : PricingAgreementUs50Version
+        version : PricingAgreementUs52Version
             Version of the MPA.
 
         base : BaseUs
@@ -736,10 +736,10 @@ class AsyncPricingIntentsClient:
         metadata : typing.Optional[typing.Dict[str, str]]
             [Metadata](https://docs.payroc.com/api/metadata) object that contains your custom data.
 
-        processor : typing.Optional[PricingAgreementUs50Processor]
+        processor : typing.Optional[PricingAgreementUs52Processor]
             Object that contains information about U.S. processor fees.
 
-        gateway : typing.Optional[GatewayUs50]
+        gateway : typing.Optional[GatewayUs52]
 
         services : typing.Optional[ServicesUs50]
 
@@ -760,9 +760,9 @@ class AsyncPricingIntentsClient:
             BaseUs,
             BaseUsAnnualFee,
             BaseUsPlatinumSecurity_Monthly,
-            InterchangePlusFees,
-            PricingAgreementUs50Processor,
-            PricingAgreementUs50ProcessorCard_InterchangePlus,
+            InterchangePlusUs52Fees,
+            PricingAgreementUs52Processor,
+            PricingAgreementUs52ProcessorCard_InterchangePlus,
             ProcessorFee,
             ServiceUs50_HardwareAdvantagePlan,
         )
@@ -776,7 +776,7 @@ class AsyncPricingIntentsClient:
             await client.boarding.pricing_intents.create(
                 idempotency_key="8e03978e-40d5-43e8-bc93-6894a57f9324",
                 country="US",
-                version="5.0",
+                version="5.2",
                 base=BaseUs(
                     address_verification=5,
                     annual_fee=BaseUsAnnualFee(
@@ -795,9 +795,9 @@ class AsyncPricingIntentsClient:
                     batch=1500,
                     early_termination=57500,
                 ),
-                processor=PricingAgreementUs50Processor(
-                    card=PricingAgreementUs50ProcessorCard_InterchangePlus(
-                        fees=InterchangePlusFees(
+                processor=PricingAgreementUs52Processor(
+                    card=PricingAgreementUs52ProcessorCard_InterchangePlus(
+                        fees=InterchangePlusUs52Fees(
                             mastercard_visa_discover=ProcessorFee(),
                         ),
                     ),
@@ -887,16 +887,16 @@ class AsyncPricingIntentsClient:
         pricing_intent_id: str,
         *,
         key: str,
-        country: PricingAgreementUs50Country,
-        version: PricingAgreementUs50Version,
+        country: PricingAgreementUs52Country,
+        version: PricingAgreementUs52Version,
         base: BaseUs,
         id: typing.Optional[str] = OMIT,
         created_date: typing.Optional[dt.datetime] = OMIT,
         last_updated_date: typing.Optional[dt.datetime] = OMIT,
         status: typing.Optional[BaseIntentStatus] = OMIT,
         metadata: typing.Optional[typing.Dict[str, str]] = OMIT,
-        processor: typing.Optional[PricingAgreementUs50Processor] = OMIT,
-        gateway: typing.Optional[GatewayUs50] = OMIT,
+        processor: typing.Optional[PricingAgreementUs52Processor] = OMIT,
+        gateway: typing.Optional[GatewayUs52] = OMIT,
         services: typing.Optional[ServicesUs50] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> None:
@@ -921,10 +921,10 @@ class AsyncPricingIntentsClient:
         key : str
             Unique identifier that you can assign to the pricing intent for your own records.
 
-        country : PricingAgreementUs50Country
+        country : PricingAgreementUs52Country
             Two-digit code for the country that the pricing intent applies to. The format follows the [ISO-3166-1](https://www.iso.org/iso-3166-country-codes.html) standard.
 
-        version : PricingAgreementUs50Version
+        version : PricingAgreementUs52Version
             Version of the MPA.
 
         base : BaseUs
@@ -947,10 +947,10 @@ class AsyncPricingIntentsClient:
         metadata : typing.Optional[typing.Dict[str, str]]
             [Metadata](https://docs.payroc.com/api/metadata) object that contains your custom data.
 
-        processor : typing.Optional[PricingAgreementUs50Processor]
+        processor : typing.Optional[PricingAgreementUs52Processor]
             Object that contains information about U.S. processor fees.
 
-        gateway : typing.Optional[GatewayUs50]
+        gateway : typing.Optional[GatewayUs52]
 
         services : typing.Optional[ServicesUs50]
 
@@ -972,11 +972,11 @@ class AsyncPricingIntentsClient:
             BaseUs,
             BaseUsAnnualFee,
             BaseUsPlatinumSecurity_Monthly,
-            GatewayUs50,
-            GatewayUs50Fees,
-            InterchangePlusFees,
-            PricingAgreementUs50Processor,
-            PricingAgreementUs50ProcessorCard_InterchangePlus,
+            GatewayUs52,
+            GatewayUs52Fees,
+            InterchangePlusUs52Fees,
+            PricingAgreementUs52Processor,
+            PricingAgreementUs52ProcessorCard_InterchangePlus,
             ProcessorFee,
             ServiceUs50_HardwareAdvantagePlan,
         )
@@ -990,7 +990,7 @@ class AsyncPricingIntentsClient:
             await client.boarding.pricing_intents.update(
                 pricing_intent_id="5",
                 country="US",
-                version="5.0",
+                version="5.2",
                 base=BaseUs(
                     address_verification=5,
                     annual_fee=BaseUsAnnualFee(
@@ -1009,9 +1009,9 @@ class AsyncPricingIntentsClient:
                     batch=1500,
                     early_termination=57500,
                 ),
-                processor=PricingAgreementUs50Processor(
-                    card=PricingAgreementUs50ProcessorCard_InterchangePlus(
-                        fees=InterchangePlusFees(
+                processor=PricingAgreementUs52Processor(
+                    card=PricingAgreementUs52ProcessorCard_InterchangePlus(
+                        fees=InterchangePlusUs52Fees(
                             mastercard_visa_discover=ProcessorFee(),
                         ),
                     ),
@@ -1029,8 +1029,8 @@ class AsyncPricingIntentsClient:
                         ),
                     ),
                 ),
-                gateway=GatewayUs50(
-                    fees=GatewayUs50Fees(
+                gateway=GatewayUs52(
+                    fees=GatewayUs52Fees(
                         monthly=2000,
                         setup=5000,
                         per_transaction=2000,

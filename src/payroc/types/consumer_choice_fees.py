@@ -44,6 +44,14 @@ class ConsumerChoiceFees(UniversalBaseModel):
         FieldMetadata(alias="specialityCards"),
         pydantic.Field(alias="specialityCards"),
     ] = None
+    merchant_charge_percentage: typing_extensions.Annotated[
+        typing.Optional[float],
+        FieldMetadata(alias="merchantChargePercentage"),
+        pydantic.Field(
+            alias="merchantChargePercentage",
+            description="Percentage of the total transaction amount that the processor charges the merchant.",
+        ),
+    ] = None
 
     if IS_PYDANTIC_V2:
         model_config: typing.ClassVar[pydantic.ConfigDict] = pydantic.ConfigDict(extra="allow", frozen=True)  # type: ignore # Pydantic v2

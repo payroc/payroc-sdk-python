@@ -9,7 +9,7 @@ from .payment_link_paginated_list_data_item import PaymentLinkPaginatedListDataI
 
 
 class PaymentLinkPaginatedList(PaginatedList):
-    data: typing.Optional[typing.List[PaymentLinkPaginatedListDataItem]] = pydantic.Field(default=None)
+    data: typing.List[PaymentLinkPaginatedListDataItem] = pydantic.Field()
     """
     Array of polymorphic objects that contains payment link information.  
     

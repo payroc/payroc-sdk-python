@@ -9,7 +9,7 @@ from .retrieved_payment import RetrievedPayment
 
 
 class PaymentPaginatedListForRead(PaginatedList):
-    data: typing.Optional[typing.List[RetrievedPayment]] = pydantic.Field(default=None)
+    data: typing.List[RetrievedPayment] = pydantic.Field()
     """
     Array of transactions.
     """

@@ -17,7 +17,9 @@ def test_payrocCloud_signatureInstructions_retrieve() -> None:
     """Test retrieve endpoint with WireMock"""
     test_id = "payroc_cloud.signature_instructions.retrieve.0"
     client = get_client(test_id)
-    client.payroc_cloud.signature_instructions.retrieve(signature_instruction_id="a37439165d134678a9100ebba3b29597")
+    client.payroc_cloud.signature_instructions.retrieve(
+        signature_instruction_id="a37439165d134678a9100ebba3b29597",
+    )
     verify_request_count(test_id, "GET", "/signature-instructions/a37439165d134678a9100ebba3b29597", None, 1)
 
 
@@ -25,5 +27,7 @@ def test_payrocCloud_signatureInstructions_delete() -> None:
     """Test delete endpoint with WireMock"""
     test_id = "payroc_cloud.signature_instructions.delete.0"
     client = get_client(test_id)
-    client.payroc_cloud.signature_instructions.delete(signature_instruction_id="a37439165d134678a9100ebba3b29597")
+    client.payroc_cloud.signature_instructions.delete(
+        signature_instruction_id="a37439165d134678a9100ebba3b29597",
+    )
     verify_request_count(test_id, "DELETE", "/signature-instructions/a37439165d134678a9100ebba3b29597", None, 1)

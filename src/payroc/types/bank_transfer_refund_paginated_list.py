@@ -9,7 +9,7 @@ from .paginated_list import PaginatedList
 
 
 class BankTransferRefundPaginatedList(PaginatedList):
-    data: typing.Optional[typing.List[BankTransferRefund]] = pydantic.Field(default=None)
+    data: typing.List[BankTransferRefund] = pydantic.Field()
     """
     Array of refund transactions.
     """

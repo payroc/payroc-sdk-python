@@ -44,7 +44,9 @@ class FxRate(UniversalBaseModel):
     dcc_offer: typing_extensions.Annotated[
         typing.Optional[DccOffer], FieldMetadata(alias="dccOffer"), pydantic.Field(alias="dccOffer")
     ] = None
-    card_info: typing_extensions.Annotated[CardInfo, FieldMetadata(alias="cardInfo"), pydantic.Field(alias="cardInfo")]
+    card_info: typing_extensions.Annotated[
+        typing.Optional[CardInfo], FieldMetadata(alias="cardInfo"), pydantic.Field(alias="cardInfo")
+    ] = None
 
     if IS_PYDANTIC_V2:
         model_config: typing.ClassVar[pydantic.ConfigDict] = pydantic.ConfigDict(extra="allow", frozen=True)  # type: ignore # Pydantic v2

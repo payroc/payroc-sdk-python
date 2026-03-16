@@ -47,7 +47,7 @@ try:
     print("To run the actual test, you need:")
     print("  1. pytest installed")
     print("  2. Environment variables set:")
-    print("     - PAYROC_API_KEY_PAYMENTS")
+    print("     - PAYROC_API_KEY_PAYMENTS (or PAYROC_API_KEY as fallback)")
     print("     - TERMINAL_ID_AVS")
     
 except ImportError as e:

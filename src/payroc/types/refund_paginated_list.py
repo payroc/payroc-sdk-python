@@ -13,7 +13,7 @@ class RefundPaginatedList(PaginatedList):
     Object that contains information about refund objects.
     """
 
-    data: typing.Optional[typing.List[RetrievedRefund]] = pydantic.Field(default=None)
+    data: typing.List[RetrievedRefund] = pydantic.Field()
     """
     Array of refund objects.
     """

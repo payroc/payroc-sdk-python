@@ -1,5 +1,7 @@
 from .conftest import get_client, verify_request_count
 
+from payroc import Device
+
 
 def test_paymentFeatures_cards_verify_card() -> None:
     """Test verifyCard endpoint with WireMock"""
@@ -13,7 +15,10 @@ def test_paymentFeatures_cards_verify_card() -> None:
             "type": "card",
             "card_details": {
                 "entry_method": "raw",
-                "device": {"model": "bbposChp", "serial_number": "1850010868"},
+                "device": Device(
+                    model="bbposChp",
+                    serial_number="1850010868",
+                ),
                 "raw_data": "A1B2C3D4E5F67890ABCD1234567890ABCDEF1234567890ABCDEF1234567890ABCDEF",
             },
         },
@@ -33,7 +38,10 @@ def test_paymentFeatures_cards_view_ebt_balance() -> None:
             "type": "card",
             "card_details": {
                 "entry_method": "raw",
-                "device": {"model": "bbposChp", "serial_number": "1850010868"},
+                "device": Device(
+                    model="bbposChp",
+                    serial_number="1850010868",
+                ),
                 "raw_data": "A1B2C3D4E5F67890ABCD1234567890ABCDEF1234567890ABCDEF1234567890ABCDEF",
             },
         },
@@ -51,7 +59,10 @@ def test_paymentFeatures_cards_lookup_bin() -> None:
             "type": "card",
             "card_details": {
                 "entry_method": "raw",
-                "device": {"model": "bbposChp", "serial_number": "1850010868"},
+                "device": Device(
+                    model="bbposChp",
+                    serial_number="1850010868",
+                ),
                 "raw_data": "A1B2C3D4E5F67890ABCD1234567890ABCDEF1234567890ABCDEF1234567890ABCDEF",
             },
         },
@@ -73,7 +84,10 @@ def test_paymentFeatures_cards_retrieve_fx_rates() -> None:
             "type": "card",
             "card_details": {
                 "entry_method": "raw",
-                "device": {"model": "bbposChp", "serial_number": "1850010868"},
+                "device": Device(
+                    model="bbposChp",
+                    serial_number="1850010868",
+                ),
                 "raw_data": "A1B2C3D4E5F67890ABCD1234567890ABCDEF1234567890ABCDEF1234567890ABCDEF",
             },
         },

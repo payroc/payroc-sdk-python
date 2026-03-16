@@ -1,5 +1,7 @@
 from .conftest import get_client, verify_request_count
 
+from payroc import PaymentLinkEmailRecipient
+
 
 def test_paymentLinks_sharingEvents_list_() -> None:
     """Test list endpoint with WireMock"""
@@ -38,6 +40,11 @@ def test_paymentLinks_sharingEvents_share() -> None:
         sharing_method="email",
         merchant_copy=True,
         message="Dear Sarah,\n\nYour insurance is expiring this month.\nPlease, pay the renewal fee by the end of the month to renew it.\n",
-        recipients=[{"name": "Sarah Hazel Hopper", "email": "sarah.hopper@example.com"}],
+        recipients=[
+            PaymentLinkEmailRecipient(
+                name="Sarah Hazel Hopper",
+                email="sarah.hopper@example.com",
+            )
+        ],
     )
     verify_request_count(test_id, "POST", "/payment-links/JZURRJBUPS/sharing-events", None, 1)

@@ -17,10 +17,10 @@ class RefundOrder(UniversalBaseModel):
     """
 
     order_id: typing_extensions.Annotated[
-        typing.Optional[str],
+        str,
         FieldMetadata(alias="orderId"),
         pydantic.Field(alias="orderId", description="A unique identifier assigned by the merchant."),
-    ] = None
+    ]
     date_time: typing_extensions.Annotated[
         typing.Optional[dt.datetime],
         FieldMetadata(alias="dateTime"),
@@ -29,17 +29,17 @@ class RefundOrder(UniversalBaseModel):
             description="Date and time that our gateway processed the refund. The value follows the [ISO 8601](https://www.iso.org/iso-8601-date-and-time-format.html) standard.",
         ),
     ] = None
-    description: typing.Optional[str] = pydantic.Field(default=None)
+    description: str = pydantic.Field()
     """
     Description of the transaction.
     """
 
-    amount: typing.Optional[int] = pydantic.Field(default=None)
+    amount: int = pydantic.Field()
     """
     Amount of the refund. The value is in the currency's lowest denomination, for example, cents.
     """
 
-    currency: typing.Optional[Currency] = None
+    currency: Currency
     dcc_offer: typing_extensions.Annotated[
         typing.Optional[DccOffer], FieldMetadata(alias="dccOffer"), pydantic.Field(alias="dccOffer")
     ] = None

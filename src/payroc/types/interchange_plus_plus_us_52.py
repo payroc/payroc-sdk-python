@@ -4,12 +4,17 @@ import typing
 
 import pydantic
 from ..core.pydantic_utilities import IS_PYDANTIC_V2, UniversalBaseModel
+from .interchange_plus_plus_us_52_fees import InterchangePlusPlusUs52Fees
 
 
-class BaseUsMonthly(UniversalBaseModel):
-    amount: typing.Optional[int] = pydantic.Field(default=None)
+class InterchangePlusPlusUs52(UniversalBaseModel):
     """
-    Fee for Platinum Security. The value is in the currency's lowest denomination, for example, cents.
+    Object that contains information about Interchange Plus Plus.
+    """
+
+    fees: InterchangePlusPlusUs52Fees = pydantic.Field()
+    """
+    Object that contains information about the fees.
     """
 
     if IS_PYDANTIC_V2:

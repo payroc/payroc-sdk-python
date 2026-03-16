@@ -1,6 +1,16 @@
-from datetime import date, datetime
+import datetime
 
 from .conftest import get_client, verify_request_count
+
+from payroc import (
+    BankTransferCustomer,
+    BankTransferPaymentRequestOrder,
+    BankTransferRequestBreakdown,
+    CustomField,
+    SchemasCredentialOnFile,
+    TaxRate,
+    Tip,
+)
 
 
 def test_bankTransferPayments_payments_list_() -> None:
@@ -12,10 +22,10 @@ def test_bankTransferPayments_payments_list_() -> None:
         order_id="OrderRef6543",
         name_on_account="Sarah%20Hazel%20Hopper",
         last_4="7890",
-        date_from=datetime.fromisoformat("2024-07-01T00:00:00+00:00"),
-        date_to=datetime.fromisoformat("2024-07-31T23:59:59+00:00"),
+        date_from=datetime.datetime.fromisoformat("2024-07-01T00:00:00+00:00"),
+        date_to=datetime.datetime.fromisoformat("2024-07-31T23:59:59+00:00"),
         settlement_state="settled",
-        settlement_date=date.fromisoformat("2024-07-15"),
+        settlement_date=datetime.date.fromisoformat("2024-07-15"),
         payment_link_id="JZURRJBUPS",
         before="2571",
         after="8516",
@@ -50,29 +60,45 @@ def test_bankTransferPayments_payments_create() -> None:
     client.bank_transfer_payments.payments.create(
         idempotency_key="8e03978e-40d5-43e8-bc93-6894a57f9324",
         processing_terminal_id="1234001",
-        order={
-            "order_id": "OrderRef6543",
-            "description": "Large Pepperoni Pizza",
-            "amount": 4999,
-            "currency": "USD",
-            "breakdown": {
-                "subtotal": 4347,
-                "tip": {"type": "percentage", "percentage": 10},
-                "taxes": [{"type": "rate", "rate": 5, "name": "Sales Tax"}],
-            },
-        },
-        customer={
-            "notification_language": "en",
-            "contact_methods": [{"type": "email", "value": "jane.doe@example.com"}],
-        },
-        credential_on_file={"tokenize": True},
+        order=BankTransferPaymentRequestOrder(
+            order_id="OrderRef6543",
+            description="Large Pepperoni Pizza",
+            amount=4999,
+            currency="USD",
+            breakdown=BankTransferRequestBreakdown(
+                subtotal=4347,
+                tip=Tip(
+                    type="percentage",
+                    percentage=10,
+                ),
+                taxes=[
+                    TaxRate(
+                        type="rate",
+                        rate=5,
+                        name="Sales Tax",
+                    )
+                ],
+            ),
+        ),
+        customer=BankTransferCustomer(
+            notification_language="en",
+            contact_methods=[{"type": "email", "value": "jane.doe@example.com"}],
+        ),
+        credential_on_file=SchemasCredentialOnFile(
+            tokenize=True,
+        ),
         payment_method={
             "type": "ach",
             "name_on_account": "Shara Hazel Hopper",
             "account_number": "1234567890",
             "routing_number": "123456789",
         },
-        custom_fields=[{"name": "yourCustomField", "value": "abc123"}],
+        custom_fields=[
+            CustomField(
+                name="yourCustomField",
+                value="abc123",
+            )
+        ],
     )
     verify_request_count(test_id, "POST", "/bank-transfer-payments", None, 1)
 
@@ -81,7 +107,9 @@ def test_bankTransferPayments_payments_retrieve() -> None:
     """Test retrieve endpoint with WireMock"""
     test_id = "bank_transfer_payments.payments.retrieve.0"
     client = get_client(test_id)
-    client.bank_transfer_payments.payments.retrieve(payment_id="M2MJOG6O2Y")
+    client.bank_transfer_payments.payments.retrieve(
+        payment_id="M2MJOG6O2Y",
+    )
     verify_request_count(test_id, "GET", "/bank-transfer-payments/M2MJOG6O2Y", None, 1)
 
 

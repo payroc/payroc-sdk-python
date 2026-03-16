@@ -9,7 +9,7 @@ from .paginated_list import PaginatedList
 
 
 class BankTransferPaymentPaginatedList(PaginatedList):
-    data: typing.Optional[typing.List[BankTransferPayment]] = pydantic.Field(default=None)
+    data: typing.List[BankTransferPayment] = pydantic.Field()
     """
     Array of payments.
     """

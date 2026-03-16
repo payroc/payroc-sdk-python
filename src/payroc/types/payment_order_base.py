@@ -18,10 +18,10 @@ class PaymentOrderBase(UniversalBaseModel):
     """
 
     order_id: typing_extensions.Annotated[
-        typing.Optional[str],
+        str,
         FieldMetadata(alias="orderId"),
         pydantic.Field(alias="orderId", description="A unique identifier assigned by the merchant."),
-    ] = None
+    ]
     date_time: typing_extensions.Annotated[
         typing.Optional[dt.datetime],
         FieldMetadata(alias="dateTime"),
@@ -35,12 +35,12 @@ class PaymentOrderBase(UniversalBaseModel):
     Description of the transaction.
     """
 
-    amount: typing.Optional[int] = pydantic.Field(default=None)
+    amount: int = pydantic.Field()
     """
     Total amount of the transaction. The value is in the currency’s lowest denomination, for example, cents.
     """
 
-    currency: typing.Optional[Currency] = None
+    currency: Currency
     dcc_offer: typing_extensions.Annotated[
         typing.Optional[DccOffer], FieldMetadata(alias="dccOffer"), pydantic.Field(alias="dccOffer")
     ] = None

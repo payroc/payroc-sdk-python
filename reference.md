@@ -1,6 +1,6 @@
 # Reference
 ## Payment links
-<details><summary><code>client.payment_links.<a href="src/payroc/payment_links/client.py">list</a>(...) -&gt; AsyncPayrocPager[PaymentLinkPaginatedListDataItem, PaymentLinkPaginatedList]</code></summary>
+<details><summary><code>client.payment_links.<a href="src/payroc/payment_links/client.py">list</a>(...) -> PaymentLinkPaginatedList</code></summary>
 <dl>
 <dd>
 
@@ -40,14 +40,16 @@ For each payment link, we also return a paymentLinkId, which you can use for fol
 <dd>
 
 ```python
+from payroc import Payroc
+from payroc.environment import PayrocEnvironment
 import datetime
 
-from payroc import Payroc
-
 client = Payroc(
-    api_key="YOUR_API_KEY",
+    api_key="x-api-key",
+    environment=PayrocEnvironment.PRODUCTION,
 )
-response = client.payment_links.list(
+
+client.payment_links.list(
     processing_terminal_id="1234001",
     merchant_reference="LinkRef6543",
     link_type="multiUse",
@@ -55,21 +57,12 @@ response = client.payment_links.list(
     status="active",
     recipient_name="Sarah Hazel Hopper",
     recipient_email="sarah.hopper@example.com",
-    created_on=datetime.date.fromisoformat(
-        "2024-07-02",
-    ),
-    expires_on=datetime.date.fromisoformat(
-        "2024-08-02",
-    ),
+    created_on=datetime.date.fromisoformat("2024-07-02"),
+    expires_on=datetime.date.fromisoformat("2024-08-02"),
     before="2571",
     after="8516",
     limit=1,
 )
-for item in response:
-    yield item
-# alternatively, you can paginate page-by-page
-for page in response.iter_pages():
-    yield page
 
 ```
 </dd>
@@ -145,7 +138,7 @@ Filter results by the user that entered the amount. Send one of the following va
 <dl>
 <dd>
 
-**created_on:** `typing.Optional[dt.date]` — Filter results by the link's created date. Send a value in **YYYY-MM-DD** format.
+**created_on:** `typing.Optional[datetime.date]` — Filter results by the link's created date. Send a value in **YYYY-MM-DD** format.
     
 </dd>
 </dl>
@@ -153,7 +146,7 @@ Filter results by the user that entered the amount. Send one of the following va
 <dl>
 <dd>
 
-**expires_on:** `typing.Optional[dt.date]` — Filter results by the link's expiry date. Send a value in **YYYY-MM-DD** format.
+**expires_on:** `typing.Optional[datetime.date]` — Filter results by the link's expiry date. Send a value in **YYYY-MM-DD** format.
     
 </dd>
 </dl>
@@ -205,7 +198,7 @@ You can’t send the after parameter in the same request as the before parameter
 </dl>
 </details>
 
-<details><summary><code>client.payment_links.<a href="src/payroc/payment_links/client.py">create</a>(...) -&gt; AsyncHttpResponse[CreatePaymentLinksResponse]</code></summary>
+<details><summary><code>client.payment_links.<a href="src/payroc/payment_links/client.py">create</a>(...) -> CreatePaymentLinksResponse</code></summary>
 <dl>
 <dd>
 
@@ -242,35 +235,31 @@ If your request is successful, our gateway returns a paymentLinkId, which you ca
 <dd>
 
 ```python
-import datetime
-
-from payroc import (
-    Payroc,
-    SingleUsePaymentLinkOrder,
-    SingleUsePaymentLinkOrderCharge_Prompt,
-)
-from payroc.payment_links import CreatePaymentLinksRequestBody_SingleUse
+from payroc import Payroc, MultiUsePaymentLinkOrder
+from payroc.environment import PayrocEnvironment
 
 client = Payroc(
-    api_key="YOUR_API_KEY",
+    api_key="x-api-key",
+    environment=PayrocEnvironment.PRODUCTION,
 )
+
 client.payment_links.create(
     processing_terminal_id="1234001",
     idempotency_key="8e03978e-40d5-43e8-bc93-6894a57f9324",
-    request=CreatePaymentLinksRequestBody_SingleUse(
-        merchant_reference="LinkRef7654",
-        order=SingleUsePaymentLinkOrder(
-            order_id="OrderRef7654",
-            charge=SingleUsePaymentLinkOrderCharge_Prompt(
-                currency="AED",
-            ),
+    request={
+        "type": "multiUse",
+        "merchant_reference": "LinkRef6543",
+        "order": MultiUsePaymentLinkOrder(
+            charge={
+                "type": "prompt",
+                "currency": "AED"
+            },
         ),
-        auth_type="sale",
-        payment_methods=["card"],
-        expires_on=datetime.date.fromisoformat(
-            "2024-08-02",
-        ),
-    ),
+        "auth_type": "sale",
+        "payment_methods": [
+            "card"
+        ]
+    },
 )
 
 ```
@@ -323,7 +312,7 @@ client.payment_links.create(
 </dl>
 </details>
 
-<details><summary><code>client.payment_links.<a href="src/payroc/payment_links/client.py">retrieve</a>(...) -&gt; AsyncHttpResponse[RetrievePaymentLinksResponse]</code></summary>
+<details><summary><code>client.payment_links.<a href="src/payroc/payment_links/client.py">retrieve</a>(...) -> RetrievePaymentLinksResponse</code></summary>
 <dl>
 <dd>
 
@@ -362,10 +351,13 @@ Our gateway returns the following information about the payment link:
 
 ```python
 from payroc import Payroc
+from payroc.environment import PayrocEnvironment
 
 client = Payroc(
-    api_key="YOUR_API_KEY",
+    api_key="x-api-key",
+    environment=PayrocEnvironment.PRODUCTION,
 )
+
 client.payment_links.retrieve(
     payment_link_id="JZURRJBUPS",
 )
@@ -404,7 +396,7 @@ client.payment_links.retrieve(
 </dl>
 </details>
 
-<details><summary><code>client.payment_links.<a href="src/payroc/payment_links/client.py">partially_update</a>(...) -&gt; AsyncHttpResponse[PartiallyUpdatePaymentLinksResponse]</code></summary>
+<details><summary><code>client.payment_links.<a href="src/payroc/payment_links/client.py">partially_update</a>(...) -> PartiallyUpdatePaymentLinksResponse</code></summary>
 <dl>
 <dd>
 
@@ -451,40 +443,22 @@ You can update the following properties of a single-use link:
 <dd>
 
 ```python
-from payroc import (
-    PatchDocument_Copy,
-    PatchDocument_Move,
-    PatchDocument_Remove,
-    Payroc,
-)
+from payroc import Payroc
+from payroc.environment import PayrocEnvironment
 
 client = Payroc(
-    api_key="YOUR_API_KEY",
+    api_key="x-api-key",
+    environment=PayrocEnvironment.PRODUCTION,
 )
+
 client.payment_links.partially_update(
     payment_link_id="JZURRJBUPS",
     idempotency_key="8e03978e-40d5-43e8-bc93-6894a57f9324",
     request=[
-        PatchDocument_Remove(
-            path="path",
-        ),
-        PatchDocument_Remove(
-            path="path",
-        ),
-        PatchDocument_Remove(
-            path="path",
-        ),
-        PatchDocument_Move(
-            from_="from",
-            path="path",
-        ),
-        PatchDocument_Copy(
-            from_="from",
-            path="path",
-        ),
-        PatchDocument_Remove(
-            path="path",
-        ),
+        {
+            "op": "remove",
+            "path": "path"
+        }
     ],
 )
 
@@ -538,7 +512,7 @@ client.payment_links.partially_update(
 </dl>
 </details>
 
-<details><summary><code>client.payment_links.<a href="src/payroc/payment_links/client.py">deactivate</a>(...) -&gt; AsyncHttpResponse[DeactivatePaymentLinksResponse]</code></summary>
+<details><summary><code>client.payment_links.<a href="src/payroc/payment_links/client.py">deactivate</a>(...) -> DeactivatePaymentLinksResponse</code></summary>
 <dl>
 <dd>
 
@@ -572,10 +546,13 @@ If your request is successful, our gateway deactivates the payment link. The cus
 
 ```python
 from payroc import Payroc
+from payroc.environment import PayrocEnvironment
 
 client = Payroc(
-    api_key="YOUR_API_KEY",
+    api_key="x-api-key",
+    environment=PayrocEnvironment.PRODUCTION,
 )
+
 client.payment_links.deactivate(
     payment_link_id="JZURRJBUPS",
 )
@@ -615,7 +592,7 @@ client.payment_links.deactivate(
 </details>
 
 ## Hosted Fields
-<details><summary><code>client.hosted_fields.<a href="src/payroc/hosted_fields/client.py">create</a>(...) -&gt; AsyncHttpResponse[HostedFieldsCreateSessionResponse]</code></summary>
+<details><summary><code>client.hosted_fields.<a href="src/payroc/hosted_fields/client.py">create</a>(...) -> HostedFieldsCreateSessionResponse</code></summary>
 <dl>
 <dd>
 
@@ -649,10 +626,13 @@ For more information about adding Hosted Fields to a webpage, go to [Hosted Fiel
 
 ```python
 from payroc import Payroc
+from payroc.environment import PayrocEnvironment
 
 client = Payroc(
-    api_key="YOUR_API_KEY",
+    api_key="x-api-key",
+    environment=PayrocEnvironment.PRODUCTION,
 )
+
 client.hosted_fields.create(
     processing_terminal_id="1234001",
     idempotency_key="8e03978e-40d5-43e8-bc93-6894a57f9324",
@@ -740,7 +720,7 @@ If a merchant wants to update a customer's payment details that are linked to a 
 </details>
 
 ## ApplePaySessions
-<details><summary><code>client.apple_pay_sessions.<a href="src/payroc/apple_pay_sessions/client.py">create</a>(...) -&gt; AsyncHttpResponse[ApplePayResponseSession]</code></summary>
+<details><summary><code>client.apple_pay_sessions.<a href="src/payroc/apple_pay_sessions/client.py">create</a>(...) -> ApplePayResponseSession</code></summary>
 <dl>
 <dd>
 
@@ -772,10 +752,13 @@ In the response, we return the startSessionObject that you send to Apple when yo
 
 ```python
 from payroc import Payroc
+from payroc.environment import PayrocEnvironment
 
 client = Payroc(
-    api_key="YOUR_API_KEY",
+    api_key="x-api-key",
+    environment=PayrocEnvironment.PRODUCTION,
 )
+
 client.apple_pay_sessions.create(
     processing_terminal_id="1234001",
     apple_domain_id="DUHDZJHGYY",
@@ -833,7 +816,7 @@ client.apple_pay_sessions.create(
 </details>
 
 ## Attachments
-<details><summary><code>client.attachments.<a href="src/payroc/attachments/client.py">upload_to_processing_account</a>(...) -&gt; AsyncHttpResponse[Attachment]</code></summary>
+<details><summary><code>client.attachments.<a href="src/payroc/attachments/client.py">upload_to_processing_account</a>(...) -> Attachment</code></summary>
 <dl>
 <dd>
 
@@ -872,16 +855,18 @@ In the response, our gateway returns information about the attachment including 
 
 ```python
 from payroc import Payroc
-from payroc.attachments import (
-    UploadToProcessingAccountAttachmentsRequestAttachment,
-)
+from payroc.environment import PayrocEnvironment
+from payroc.attachments import UploadToProcessingAccountAttachmentsRequestAttachment
 
 client = Payroc(
-    api_key="YOUR_API_KEY",
+    api_key="x-api-key",
+    environment=PayrocEnvironment.PRODUCTION,
 )
+
 client.attachments.upload_to_processing_account(
     processing_account_id="38765",
     idempotency_key="8e03978e-40d5-43e8-bc93-6894a57f9324",
+    file="example_file",
     attachment=UploadToProcessingAccountAttachmentsRequestAttachment(
         type="bankingEvidence",
     ),
@@ -925,9 +910,7 @@ client.attachments.upload_to_processing_account(
 <dl>
 <dd>
 
-**file:** `from __future__ import annotations
-
-core.File` — See core.File for more documentation
+**file:** `core.File` — File that you want to upload.
     
 </dd>
 </dl>
@@ -947,7 +930,7 @@ core.File` — See core.File for more documentation
 </dl>
 </details>
 
-<details><summary><code>client.attachments.<a href="src/payroc/attachments/client.py">retrieve</a>(...) -&gt; AsyncHttpResponse[Attachment]</code></summary>
+<details><summary><code>client.attachments.<a href="src/payroc/attachments/client.py">retrieve</a>(...) -> Attachment</code></summary>
 <dl>
 <dd>
 
@@ -979,10 +962,13 @@ Our gateway returns information about the attachment, including its upload statu
 
 ```python
 from payroc import Payroc
+from payroc.environment import PayrocEnvironment
 
 client = Payroc(
-    api_key="YOUR_API_KEY",
+    api_key="x-api-key",
+    environment=PayrocEnvironment.PRODUCTION,
 )
+
 client.attachments.retrieve(
     attachment_id="12876",
 )
@@ -1022,7 +1008,7 @@ client.attachments.retrieve(
 </details>
 
 ## Auth
-<details><summary><code>client.auth.<a href="src/payroc/auth/client.py">retrieve_token</a>(...) -&gt; AsyncHttpResponse[GetTokenResponse]</code></summary>
+<details><summary><code>client.auth.<a href="src/payroc/auth/client.py">retrieve_token</a>(...) -> GetTokenResponse</code></summary>
 <dl>
 <dd>
 
@@ -1050,10 +1036,13 @@ Obtain an access token using client credentials
 
 ```python
 from payroc import Payroc
+from payroc.environment import PayrocEnvironment
 
 client = Payroc(
-    api_key="YOUR_API_KEY",
+    api_key="x-api-key",
+    environment=PayrocEnvironment.PRODUCTION,
 )
+
 client.auth.retrieve_token(
     api_key="x-api-key",
 )
@@ -1093,7 +1082,7 @@ client.auth.retrieve_token(
 </details>
 
 ## BankTransferPayments Payments
-<details><summary><code>client.bank_transfer_payments.payments.<a href="src/payroc/bank_transfer_payments/payments/client.py">list</a>(...) -&gt; AsyncPayrocPager[BankTransferPayment, BankTransferPaymentPaginatedList]</code></summary>
+<details><summary><code>client.bank_transfer_payments.payments.<a href="src/payroc/bank_transfer_payments/payments/client.py">list</a>(...) -> BankTransferPaymentPaginatedList</code></summary>
 <dl>
 <dd>
 
@@ -1133,38 +1122,29 @@ For each transaction, we also return the paymentId and an optional secureTokenId
 <dd>
 
 ```python
+from payroc import Payroc
+from payroc.environment import PayrocEnvironment
 import datetime
 
-from payroc import Payroc
-
 client = Payroc(
-    api_key="YOUR_API_KEY",
+    api_key="x-api-key",
+    environment=PayrocEnvironment.PRODUCTION,
 )
-response = client.bank_transfer_payments.payments.list(
+
+client.bank_transfer_payments.payments.list(
     processing_terminal_id="1234001",
     order_id="OrderRef6543",
     name_on_account="Sarah%20Hazel%20Hopper",
     last_4="7890",
-    date_from=datetime.datetime.fromisoformat(
-        "2024-07-01 00:00:00+00:00",
-    ),
-    date_to=datetime.datetime.fromisoformat(
-        "2024-07-31 23:59:59+00:00",
-    ),
+    date_from=datetime.datetime.fromisoformat("2024-07-01T00:00:00+00:00"),
+    date_to=datetime.datetime.fromisoformat("2024-07-31T23:59:59+00:00"),
     settlement_state="settled",
-    settlement_date=datetime.date.fromisoformat(
-        "2024-07-15",
-    ),
+    settlement_date=datetime.date.fromisoformat("2024-07-15"),
     payment_link_id="JZURRJBUPS",
     before="2571",
     after="8516",
     limit=1,
 )
-for item in response:
-    yield item
-# alternatively, you can paginate page-by-page
-for page in response.iter_pages():
-    yield page
 
 ```
 </dd>
@@ -1212,12 +1192,7 @@ for page in response.iter_pages():
 <dl>
 <dd>
 
-**type:** `typing.Optional[
-    typing.Union[
-        ListPaymentsRequestTypeItem,
-        typing.Sequence[ListPaymentsRequestTypeItem],
-    ]
-]` — Filter results by transaction type.
+**type:** `typing.Optional[typing.Union[ListPaymentsRequestTypeItem, typing.Sequence[ListPaymentsRequestTypeItem]]]` — Filter results by transaction type.
     
 </dd>
 </dl>
@@ -1225,12 +1200,7 @@ for page in response.iter_pages():
 <dl>
 <dd>
 
-**status:** `typing.Optional[
-    typing.Union[
-        ListPaymentsRequestStatusItem,
-        typing.Sequence[ListPaymentsRequestStatusItem],
-    ]
-]` — Filter results by the status of the payment.
+**status:** `typing.Optional[typing.Union[ListPaymentsRequestStatusItem, typing.Sequence[ListPaymentsRequestStatusItem]]]` — Filter results by the status of the payment.
     
 </dd>
 </dl>
@@ -1238,7 +1208,7 @@ for page in response.iter_pages():
 <dl>
 <dd>
 
-**date_from:** `typing.Optional[dt.datetime]` — Filter results by payments that the merchant ran after a specific date. The value follows the [ISO 8601](https://www.iso.org/iso-8601-date-and-time-format.html) standard.
+**date_from:** `typing.Optional[datetime.datetime]` — Filter results by payments that the merchant ran after a specific date. The value follows the [ISO 8601](https://www.iso.org/iso-8601-date-and-time-format.html) standard.
     
 </dd>
 </dl>
@@ -1246,7 +1216,7 @@ for page in response.iter_pages():
 <dl>
 <dd>
 
-**date_to:** `typing.Optional[dt.datetime]` — Filter results by payments that the merchant ran before a specific date. The value follows the [ISO 8601](https://www.iso.org/iso-8601-date-and-time-format.html) standard.
+**date_to:** `typing.Optional[datetime.datetime]` — Filter results by payments that the merchant ran before a specific date. The value follows the [ISO 8601](https://www.iso.org/iso-8601-date-and-time-format.html) standard.
     
 </dd>
 </dl>
@@ -1262,7 +1232,7 @@ for page in response.iter_pages():
 <dl>
 <dd>
 
-**settlement_date:** `typing.Optional[dt.date]` — Filter results by the settlement date. Send a value in **YYYY-MM-DD** format.
+**settlement_date:** `typing.Optional[datetime.date]` — Filter results by the settlement date. Send a value in **YYYY-MM-DD** format.
     
 </dd>
 </dl>
@@ -1322,7 +1292,7 @@ You can’t send the after parameter in the same request as the before parameter
 </dl>
 </details>
 
-<details><summary><code>client.bank_transfer_payments.payments.<a href="src/payroc/bank_transfer_payments/payments/client.py">create</a>(...) -&gt; AsyncHttpResponse[BankTransferPayment]</code></summary>
+<details><summary><code>client.bank_transfer_payments.payments.<a href="src/payroc/bank_transfer_payments/payments/client.py">create</a>(...) -> BankTransferPayment</code></summary>
 <dl>
 <dd>
 
@@ -1362,24 +1332,14 @@ You can also use [secure tokens](https://docs.payroc.com/api/schema/payments/sec
 <dd>
 
 ```python
-from payroc import (
-    BankTransferCustomer,
-    BankTransferPaymentRequestOrder,
-    BankTransferRequestBreakdown,
-    ContactMethod_Email,
-    CustomField,
-    Payroc,
-    SchemasCredentialOnFile,
-    TaxRate,
-    Tip,
-)
-from payroc.bank_transfer_payments.payments import (
-    BankTransferPaymentRequestPaymentMethod_Ach,
-)
+from payroc import Payroc, BankTransferPaymentRequestOrder, BankTransferRequestBreakdown, Tip, TaxRate, BankTransferCustomer, SchemasCredentialOnFile, CustomField
+from payroc.environment import PayrocEnvironment
 
 client = Payroc(
-    api_key="YOUR_API_KEY",
+    api_key="x-api-key",
+    environment=PayrocEnvironment.PRODUCTION,
 )
+
 client.bank_transfer_payments.payments.create(
     idempotency_key="8e03978e-40d5-43e8-bc93-6894a57f9324",
     processing_terminal_id="1234001",
@@ -1392,12 +1352,12 @@ client.bank_transfer_payments.payments.create(
             subtotal=4347,
             tip=Tip(
                 type="percentage",
-                percentage=10.0,
+                percentage=10,
             ),
             taxes=[
                 TaxRate(
                     type="rate",
-                    rate=5.0,
+                    rate=5,
                     name="Sales Tax",
                 )
             ],
@@ -1406,19 +1366,21 @@ client.bank_transfer_payments.payments.create(
     customer=BankTransferCustomer(
         notification_language="en",
         contact_methods=[
-            ContactMethod_Email(
-                value="jane.doe@example.com",
-            )
+            {
+                "type": "email",
+                "value": "jane.doe@example.com"
+            }
         ],
     ),
     credential_on_file=SchemasCredentialOnFile(
         tokenize=True,
     ),
-    payment_method=BankTransferPaymentRequestPaymentMethod_Ach(
-        name_on_account="Shara Hazel Hopper",
-        account_number="1234567890",
-        routing_number="123456789",
-    ),
+    payment_method={
+        "type": "ach",
+        "name_on_account": "Shara Hazel Hopper",
+        "account_number": "1234567890",
+        "routing_number": "123456789"
+    },
     custom_fields=[
         CustomField(
             name="yourCustomField",
@@ -1497,7 +1459,7 @@ The value of the type parameter determines which variant you should use:
 <dl>
 <dd>
 
-**custom_fields:** `typing.Optional[typing.Sequence[CustomField]]` — Array of customField objects.
+**custom_fields:** `typing.Optional[typing.List[CustomField]]` — Array of customField objects.
     
 </dd>
 </dl>
@@ -1517,7 +1479,7 @@ The value of the type parameter determines which variant you should use:
 </dl>
 </details>
 
-<details><summary><code>client.bank_transfer_payments.payments.<a href="src/payroc/bank_transfer_payments/payments/client.py">retrieve</a>(...) -&gt; AsyncHttpResponse[BankTransferPayment]</code></summary>
+<details><summary><code>client.bank_transfer_payments.payments.<a href="src/payroc/bank_transfer_payments/payments/client.py">retrieve</a>(...) -> BankTransferPayment</code></summary>
 <dl>
 <dd>
 
@@ -1558,10 +1520,13 @@ If the merchant saved the customer’s bank account details, our gateway returns
 
 ```python
 from payroc import Payroc
+from payroc.environment import PayrocEnvironment
 
 client = Payroc(
-    api_key="YOUR_API_KEY",
+    api_key="x-api-key",
+    environment=PayrocEnvironment.PRODUCTION,
 )
+
 client.bank_transfer_payments.payments.retrieve(
     payment_id="M2MJOG6O2Y",
 )
@@ -1600,7 +1565,7 @@ client.bank_transfer_payments.payments.retrieve(
 </dl>
 </details>
 
-<details><summary><code>client.bank_transfer_payments.payments.<a href="src/payroc/bank_transfer_payments/payments/client.py">represent</a>(...) -&gt; AsyncHttpResponse[BankTransferPayment]</code></summary>
+<details><summary><code>client.bank_transfer_payments.payments.<a href="src/payroc/bank_transfer_payments/payments/client.py">represent</a>(...) -> BankTransferPayment</code></summary>
 <dl>
 <dd>
 
@@ -1637,21 +1602,22 @@ If your request is successful, our gateway re-presents the payment.
 
 ```python
 from payroc import Payroc
-from payroc.bank_transfer_payments.payments import (
-    RepresentmentPaymentMethod_Ach,
-)
+from payroc.environment import PayrocEnvironment
 
 client = Payroc(
-    api_key="YOUR_API_KEY",
+    api_key="x-api-key",
+    environment=PayrocEnvironment.PRODUCTION,
 )
+
 client.bank_transfer_payments.payments.represent(
     payment_id="M2MJOG6O2Y",
     idempotency_key="8e03978e-40d5-43e8-bc93-6894a57f9324",
-    payment_method=RepresentmentPaymentMethod_Ach(
-        name_on_account="Shara Hazel Hopper",
-        account_number="1234567890",
-        routing_number="123456789",
-    ),
+    payment_method={
+        "type": "ach",
+        "name_on_account": "Shara Hazel Hopper",
+        "account_number": "1234567890",
+        "routing_number": "123456789"
+    },
 )
 
 ```
@@ -1711,7 +1677,7 @@ The value of the type parameter determines which variant you should use:
 </details>
 
 ## BankTransferPayments Refunds
-<details><summary><code>client.bank_transfer_payments.refunds.<a href="src/payroc/bank_transfer_payments/refunds/client.py">reverse_payment</a>(...) -&gt; AsyncHttpResponse[BankTransferPayment]</code></summary>
+<details><summary><code>client.bank_transfer_payments.refunds.<a href="src/payroc/bank_transfer_payments/refunds/client.py">reverse_payment</a>(...) -> BankTransferPayment</code></summary>
 <dl>
 <dd>
 
@@ -1745,10 +1711,13 @@ If your request is successful, our gateway removes the bank transfer payment fro
 
 ```python
 from payroc import Payroc
+from payroc.environment import PayrocEnvironment
 
 client = Payroc(
-    api_key="YOUR_API_KEY",
+    api_key="x-api-key",
+    environment=PayrocEnvironment.PRODUCTION,
 )
+
 client.bank_transfer_payments.refunds.reverse_payment(
     payment_id="M2MJOG6O2Y",
     idempotency_key="8e03978e-40d5-43e8-bc93-6894a57f9324",
@@ -1796,7 +1765,7 @@ client.bank_transfer_payments.refunds.reverse_payment(
 </dl>
 </details>
 
-<details><summary><code>client.bank_transfer_payments.refunds.<a href="src/payroc/bank_transfer_payments/refunds/client.py">refund</a>(...) -&gt; AsyncHttpResponse[BankTransferPayment]</code></summary>
+<details><summary><code>client.bank_transfer_payments.refunds.<a href="src/payroc/bank_transfer_payments/refunds/client.py">refund</a>(...) -> BankTransferPayment</code></summary>
 <dl>
 <dd>
 
@@ -1834,10 +1803,13 @@ If your refund is successful, our gateway returns the payment amount to the cust
 
 ```python
 from payroc import Payroc
+from payroc.environment import PayrocEnvironment
 
 client = Payroc(
-    api_key="YOUR_API_KEY",
+    api_key="x-api-key",
+    environment=PayrocEnvironment.PRODUCTION,
 )
+
 client.bank_transfer_payments.refunds.refund(
     payment_id="M2MJOG6O2Y",
     idempotency_key="8e03978e-40d5-43e8-bc93-6894a57f9324",
@@ -1903,7 +1875,7 @@ client.bank_transfer_payments.refunds.refund(
 </dl>
 </details>
 
-<details><summary><code>client.bank_transfer_payments.refunds.<a href="src/payroc/bank_transfer_payments/refunds/client.py">list</a>(...) -&gt; AsyncPayrocPager[BankTransferRefund, BankTransferRefundPaginatedList]</code></summary>
+<details><summary><code>client.bank_transfer_payments.refunds.<a href="src/payroc/bank_transfer_payments/refunds/client.py">list</a>(...) -> BankTransferRefundPaginatedList</code></summary>
 <dl>
 <dd>
 
@@ -1941,37 +1913,28 @@ For referenced refunds, our gateway also returns details about the payment that 
 <dd>
 
 ```python
+from payroc import Payroc
+from payroc.environment import PayrocEnvironment
 import datetime
 
-from payroc import Payroc
-
 client = Payroc(
-    api_key="YOUR_API_KEY",
+    api_key="x-api-key",
+    environment=PayrocEnvironment.PRODUCTION,
 )
-response = client.bank_transfer_payments.refunds.list(
+
+client.bank_transfer_payments.refunds.list(
     processing_terminal_id="1234001",
     order_id="OrderRef6543",
     name_on_account="Sarah%20Hazel%20Hopper",
     last_4="7062",
-    date_from=datetime.datetime.fromisoformat(
-        "2024-07-01 00:00:00+00:00",
-    ),
-    date_to=datetime.datetime.fromisoformat(
-        "2024-07-31 23:59:59+00:00",
-    ),
+    date_from=datetime.datetime.fromisoformat("2024-07-01T00:00:00+00:00"),
+    date_to=datetime.datetime.fromisoformat("2024-07-31T23:59:59+00:00"),
     settlement_state="settled",
-    settlement_date=datetime.date.fromisoformat(
-        "2024-07-15",
-    ),
+    settlement_date=datetime.date.fromisoformat("2024-07-15"),
     before="2571",
     after="8516",
     limit=1,
 )
-for item in response:
-    yield item
-# alternatively, you can paginate page-by-page
-for page in response.iter_pages():
-    yield page
 
 ```
 </dd>
@@ -2019,11 +1982,7 @@ for page in response.iter_pages():
 <dl>
 <dd>
 
-**type:** `typing.Optional[
-    typing.Union[
-        ListRefundsRequestTypeItem, typing.Sequence[ListRefundsRequestTypeItem]
-    ]
-]` — Filter results by transaction type.
+**type:** `typing.Optional[typing.Union[ListRefundsRequestTypeItem, typing.Sequence[ListRefundsRequestTypeItem]]]` — Filter results by transaction type.
     
 </dd>
 </dl>
@@ -2031,12 +1990,7 @@ for page in response.iter_pages():
 <dl>
 <dd>
 
-**status:** `typing.Optional[
-    typing.Union[
-        ListRefundsRequestStatusItem,
-        typing.Sequence[ListRefundsRequestStatusItem],
-    ]
-]` — Filter results by the status of the refund.
+**status:** `typing.Optional[typing.Union[ListRefundsRequestStatusItem, typing.Sequence[ListRefundsRequestStatusItem]]]` — Filter results by the status of the refund.
     
 </dd>
 </dl>
@@ -2044,7 +1998,7 @@ for page in response.iter_pages():
 <dl>
 <dd>
 
-**date_from:** `typing.Optional[dt.datetime]` — Filter results by refunds that the merchant ran after a specific date. The value follows the [ISO 8601](https://www.iso.org/iso-8601-date-and-time-format.html) standard.
+**date_from:** `typing.Optional[datetime.datetime]` — Filter results by refunds that the merchant ran after a specific date. The value follows the [ISO 8601](https://www.iso.org/iso-8601-date-and-time-format.html) standard.
     
 </dd>
 </dl>
@@ -2052,7 +2006,7 @@ for page in response.iter_pages():
 <dl>
 <dd>
 
-**date_to:** `typing.Optional[dt.datetime]` — Filter results by refunds that the merchant ran before a specific date. The value follows the [ISO 8601](https://www.iso.org/iso-8601-date-and-time-format.html) standard.
+**date_to:** `typing.Optional[datetime.datetime]` — Filter results by refunds that the merchant ran before a specific date. The value follows the [ISO 8601](https://www.iso.org/iso-8601-date-and-time-format.html) standard.
     
 </dd>
 </dl>
@@ -2068,7 +2022,7 @@ for page in response.iter_pages():
 <dl>
 <dd>
 
-**settlement_date:** `typing.Optional[dt.date]` — Filter results by the settlement date. Send a value in **YYYY-MM-DD** format.
+**settlement_date:** `typing.Optional[datetime.date]` — Filter results by the settlement date. Send a value in **YYYY-MM-DD** format.
     
 </dd>
 </dl>
@@ -2120,7 +2074,7 @@ You can’t send the after parameter in the same request as the before parameter
 </dl>
 </details>
 
-<details><summary><code>client.bank_transfer_payments.refunds.<a href="src/payroc/bank_transfer_payments/refunds/client.py">create</a>(...) -&gt; AsyncHttpResponse[BankTransferRefund]</code></summary>
+<details><summary><code>client.bank_transfer_payments.refunds.<a href="src/payroc/bank_transfer_payments/refunds/client.py">create</a>(...) -> BankTransferRefund</code></summary>
 <dl>
 <dd>
 
@@ -2156,20 +2110,14 @@ In the response, our gateway returns information about the refund and a refundId
 <dd>
 
 ```python
-from payroc import (
-    BankTransferCustomer,
-    BankTransferRefundOrder,
-    ContactMethod_Email,
-    CustomField,
-    Payroc,
-)
-from payroc.bank_transfer_payments.refunds import (
-    BankTransferUnreferencedRefundRefundMethod_Ach,
-)
+from payroc import Payroc, BankTransferRefundOrder, BankTransferCustomer, CustomField
+from payroc.environment import PayrocEnvironment
 
 client = Payroc(
-    api_key="YOUR_API_KEY",
+    api_key="x-api-key",
+    environment=PayrocEnvironment.PRODUCTION,
 )
+
 client.bank_transfer_payments.refunds.create(
     idempotency_key="8e03978e-40d5-43e8-bc93-6894a57f9324",
     processing_terminal_id="1234001",
@@ -2182,16 +2130,18 @@ client.bank_transfer_payments.refunds.create(
     customer=BankTransferCustomer(
         notification_language="en",
         contact_methods=[
-            ContactMethod_Email(
-                value="jane.doe@example.com",
-            )
+            {
+                "type": "email",
+                "value": "jane.doe@example.com"
+            }
         ],
     ),
-    refund_method=BankTransferUnreferencedRefundRefundMethod_Ach(
-        name_on_account="Shara Hazel Hopper",
-        account_number="1234567890",
-        routing_number="123456789",
-    ),
+    refund_method={
+        "type": "ach",
+        "name_on_account": "Shara Hazel Hopper",
+        "account_number": "1234567890",
+        "routing_number": "123456789"
+    },
     custom_fields=[
         CustomField(
             name="yourCustomField",
@@ -2260,7 +2210,7 @@ The value of the type parameter determines which variant you should use:
 <dl>
 <dd>
 
-**custom_fields:** `typing.Optional[typing.Sequence[CustomField]]` — Array of customField objects.
+**custom_fields:** `typing.Optional[typing.List[CustomField]]` — Array of customField objects.
     
 </dd>
 </dl>
@@ -2280,7 +2230,7 @@ The value of the type parameter determines which variant you should use:
 </dl>
 </details>
 
-<details><summary><code>client.bank_transfer_payments.refunds.<a href="src/payroc/bank_transfer_payments/refunds/client.py">retrieve</a>(...) -&gt; AsyncHttpResponse[BankTransferRefund]</code></summary>
+<details><summary><code>client.bank_transfer_payments.refunds.<a href="src/payroc/bank_transfer_payments/refunds/client.py">retrieve</a>(...) -> BankTransferRefund</code></summary>
 <dl>
 <dd>
 
@@ -2319,10 +2269,13 @@ If the refund is a referenced refund, our gateway also returns details about the
 
 ```python
 from payroc import Payroc
+from payroc.environment import PayrocEnvironment
 
 client = Payroc(
-    api_key="YOUR_API_KEY",
+    api_key="x-api-key",
+    environment=PayrocEnvironment.PRODUCTION,
 )
+
 client.bank_transfer_payments.refunds.retrieve(
     refund_id="CD3HN88U9F",
 )
@@ -2361,7 +2314,7 @@ client.bank_transfer_payments.refunds.retrieve(
 </dl>
 </details>
 
-<details><summary><code>client.bank_transfer_payments.refunds.<a href="src/payroc/bank_transfer_payments/refunds/client.py">reverse_refund</a>(...) -&gt; AsyncHttpResponse[BankTransferRefund]</code></summary>
+<details><summary><code>client.bank_transfer_payments.refunds.<a href="src/payroc/bank_transfer_payments/refunds/client.py">reverse_refund</a>(...) -> BankTransferRefund</code></summary>
 <dl>
 <dd>
 
@@ -2395,10 +2348,13 @@ If your request is successful, the gateway removes the refund from the merchant�
 
 ```python
 from payroc import Payroc
+from payroc.environment import PayrocEnvironment
 
 client = Payroc(
-    api_key="YOUR_API_KEY",
+    api_key="x-api-key",
+    environment=PayrocEnvironment.PRODUCTION,
 )
+
 client.bank_transfer_payments.refunds.reverse_refund(
     refund_id="CD3HN88U9F",
     idempotency_key="8e03978e-40d5-43e8-bc93-6894a57f9324",
@@ -2447,7 +2403,7 @@ client.bank_transfer_payments.refunds.reverse_refund(
 </details>
 
 ## Boarding Owners
-<details><summary><code>client.boarding.owners.<a href="src/payroc/boarding/owners/client.py">retrieve</a>(...) -&gt; AsyncHttpResponse[Owner]</code></summary>
+<details><summary><code>client.boarding.owners.<a href="src/payroc/boarding/owners/client.py">retrieve</a>(...) -> Owner</code></summary>
 <dl>
 <dd>
 
@@ -2484,10 +2440,13 @@ Our gateway returns the following information about an owner:
 
 ```python
 from payroc import Payroc
+from payroc.environment import PayrocEnvironment
 
 client = Payroc(
-    api_key="YOUR_API_KEY",
+    api_key="x-api-key",
+    environment=PayrocEnvironment.PRODUCTION,
 )
+
 client.boarding.owners.retrieve(
     owner_id=1,
 )
@@ -2526,7 +2485,7 @@ client.boarding.owners.retrieve(
 </dl>
 </details>
 
-<details><summary><code>client.boarding.owners.<a href="src/payroc/boarding/owners/client.py">update</a>(...) -&gt; AsyncHttpResponse[None]</code></summary>
+<details><summary><code>client.boarding.owners.<a href="src/payroc/boarding/owners/client.py">update</a>(...)</code></summary>
 <dl>
 <dd>
 
@@ -2566,27 +2525,21 @@ You can update the following details about an owner:
 <dd>
 
 ```python
+from payroc import Payroc, Address, Identifier, OwnerRelationship
+from payroc.environment import PayrocEnvironment
 import datetime
 
-from payroc import (
-    Address,
-    ContactMethod_Email,
-    Identifier,
-    OwnerRelationship,
-    Payroc,
+client = Payroc(
+    api_key="x-api-key",
+    environment=PayrocEnvironment.PRODUCTION,
 )
 
-client = Payroc(
-    api_key="YOUR_API_KEY",
-)
 client.boarding.owners.update(
     owner_id_=1,
     first_name="Jane",
     middle_name="Helen",
     last_name="Doe",
-    date_of_birth=datetime.date.fromisoformat(
-        "1964-03-22",
-    ),
+    date_of_birth=datetime.date.fromisoformat("1964-03-22"),
     address=Address(
         address_1="1 Example Ave.",
         address_2="Example Address Line 2",
@@ -2603,9 +2556,10 @@ client.boarding.owners.update(
         )
     ],
     contact_methods=[
-        ContactMethod_Email(
-            value="jane.doe@example.com",
-        )
+        {
+            "type": "email",
+            "value": "jane.doe@example.com"
+        }
     ],
     relationship=OwnerRelationship(
         equity_percentage=48.5,
@@ -2629,7 +2583,7 @@ client.boarding.owners.update(
 <dl>
 <dd>
 
-**owner_id_:** `int` — Unique identifier that we assigned to the owner.
+**owner_id:** `int` — Unique identifier that we assigned to the owner.
     
 </dd>
 </dl>
@@ -2637,81 +2591,7 @@ client.boarding.owners.update(
 <dl>
 <dd>
 
-**first_name:** `str` — Owner's first name.
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**last_name:** `str` — Owner's last name.
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**date_of_birth:** `dt.date` — Owner's date of birth. The format of this value is **YYYY-MM-DD**.
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**address:** `Address` 
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**identifiers:** `typing.Sequence[Identifier]` — Array of IDs.
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**contact_methods:** `typing.Sequence[ContactMethod]` 
-
-Array of polymorphic objects, which contain contact information.  
-
-**Note:** If you are adding information about an owner, you must provide at least an email address. If you are adding information about a contact, you must provide at least a contact number.   
-
-The value of the type parameter determines which variant you should use:  
--	`email` - Email address 
--	`phone` - Phone number
--	`mobile` - Mobile number
--	`fax` - Fax number
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**relationship:** `OwnerRelationship` — Object that contains information about the owner's relationship to the business.
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**owner_id:** `typing.Optional[int]` — Unique identifier that we assigned to the owner.
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**middle_name:** `typing.Optional[str]` — Owner's middle name.
+**request:** `Owner` 
     
 </dd>
 </dl>
@@ -2731,7 +2611,7 @@ The value of the type parameter determines which variant you should use:
 </dl>
 </details>
 
-<details><summary><code>client.boarding.owners.<a href="src/payroc/boarding/owners/client.py">delete</a>(...) -&gt; AsyncHttpResponse[None]</code></summary>
+<details><summary><code>client.boarding.owners.<a href="src/payroc/boarding/owners/client.py">delete</a>(...)</code></summary>
 <dl>
 <dd>
 
@@ -2765,10 +2645,13 @@ To delete an owner, you need their ownerId. Our gateway returned the ownerId in 
 
 ```python
 from payroc import Payroc
+from payroc.environment import PayrocEnvironment
 
 client = Payroc(
-    api_key="YOUR_API_KEY",
+    api_key="x-api-key",
+    environment=PayrocEnvironment.PRODUCTION,
 )
+
 client.boarding.owners.delete(
     owner_id=1,
 )
@@ -2808,7 +2691,7 @@ client.boarding.owners.delete(
 </details>
 
 ## Boarding PricingIntents
-<details><summary><code>client.boarding.pricing_intents.<a href="src/payroc/boarding/pricing_intents/client.py">list</a>(...) -&gt; AsyncPayrocPager[PricingIntent, PaginatedPricingIntent]</code></summary>
+<details><summary><code>client.boarding.pricing_intents.<a href="src/payroc/boarding/pricing_intents/client.py">list</a>(...) -> PaginatedPricingIntent</code></summary>
 <dl>
 <dd>
 
@@ -2845,20 +2728,18 @@ For each pricing intent, we also return its pricingIntentId which you can use to
 
 ```python
 from payroc import Payroc
+from payroc.environment import PayrocEnvironment
 
 client = Payroc(
-    api_key="YOUR_API_KEY",
+    api_key="x-api-key",
+    environment=PayrocEnvironment.PRODUCTION,
 )
-response = client.boarding.pricing_intents.list(
+
+client.boarding.pricing_intents.list(
     before="2571",
     after="8516",
     limit=1,
 )
-for item in response:
-    yield item
-# alternatively, you can paginate page-by-page
-for page in response.iter_pages():
-    yield page
 
 ```
 </dd>
@@ -2918,7 +2799,7 @@ You can’t send the after parameter in the same request as the before parameter
 </dl>
 </details>
 
-<details><summary><code>client.boarding.pricing_intents.<a href="src/payroc/boarding/pricing_intents/client.py">create</a>(...) -&gt; AsyncHttpResponse[PricingIntent]</code></summary>
+<details><summary><code>client.boarding.pricing_intents.<a href="src/payroc/boarding/pricing_intents/client.py">create</a>(...) -> PricingIntent</code></summary>
 <dl>
 <dd>
 
@@ -2958,26 +2839,18 @@ In the response, our gateway returns information about the pricing intent and th
 <dd>
 
 ```python
-from payroc import (
-    BaseUs,
-    BaseUsAnnualFee,
-    BaseUsPlatinumSecurity_Monthly,
-    Payroc,
-    PricingAgreementUs50Processor,
-    PricingAgreementUs50ProcessorCard_RewardPayChoice,
-    RewardPayChoiceFees,
-    RewardPayChoiceFeesCredit,
-    RewardPayChoiceFeesDebit,
-    ServiceUs50_HardwareAdvantagePlan,
-)
+from payroc import Payroc, BaseUs, BaseUsAnnualFee, PricingAgreementUs52Processor, InterchangePlusUs52Fees, ProcessorFee
+from payroc.environment import PayrocEnvironment
 
 client = Payroc(
-    api_key="YOUR_API_KEY",
+    api_key="x-api-key",
+    environment=PayrocEnvironment.PRODUCTION,
 )
+
 client.boarding.pricing_intents.create(
     idempotency_key="8e03978e-40d5-43e8-bc93-6894a57f9324",
     country="US",
-    version="5.0",
+    version="5.2",
     base=BaseUs(
         address_verification=5,
         annual_fee=BaseUsAnnualFee(
@@ -2987,7 +2860,9 @@ client.boarding.pricing_intents.create(
         regulatory_assistance_program=15,
         pci_non_compliance=4995,
         merchant_advantage=10,
-        platinum_security=BaseUsPlatinumSecurity_Monthly(),
+        platinum_security={
+            "billing_frequency": "monthly"
+        },
         maintenance=500,
         minimum=100,
         voice_authorization=95,
@@ -2996,25 +2871,24 @@ client.boarding.pricing_intents.create(
         batch=1500,
         early_termination=57500,
     ),
-    processor=PricingAgreementUs50Processor(
-        card=PricingAgreementUs50ProcessorCard_RewardPayChoice(
-            fees=RewardPayChoiceFees(
-                monthly_subscription=1,
-                debit=RewardPayChoiceFeesDebit(
-                    volume=1.25,
-                    transaction=1,
-                ),
-                credit=RewardPayChoiceFeesCredit(),
-            ),
-        ),
+    processor=PricingAgreementUs52Processor(
+        card={
+            "plan_type": "interchangePlus",
+            "fees": InterchangePlusUs52Fees(
+                mastercard_visa_discover=ProcessorFee(),
+            )
+        },
     ),
     services=[
-        ServiceUs50_HardwareAdvantagePlan(
-            enabled=True,
-        )
+        {
+            "name": "hardwareAdvantagePlan",
+            "enabled": True
+        }
     ],
     key="Your-Unique-Identifier",
-    metadata={"yourCustomField": "abc123"},
+    metadata={
+        "yourCustomField": "abc123"
+    },
 )
 
 ```
@@ -3039,100 +2913,7 @@ client.boarding.pricing_intents.create(
 <dl>
 <dd>
 
-**key:** `str` — Unique identifier that you can assign to the pricing intent for your own records.
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**country:** `PricingAgreementUs50Country` — Two-digit code for the country that the pricing intent applies to. The format follows the [ISO-3166-1](https://www.iso.org/iso-3166-country-codes.html) standard.
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**version:** `PricingAgreementUs50Version` — Version of the MPA.
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**base:** `BaseUs` 
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**id:** `typing.Optional[str]` — Unique identifier of the pricing intent.
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**created_date:** `typing.Optional[dt.datetime]` — Date and time that we received your request to create the pricing intent. We return this value in the [ISO-8601](https://www.iso.org/iso-8601-date-and-time-format.html) format.
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**last_updated_date:** `typing.Optional[dt.datetime]` — Date and time that the pricing intent was last modified. We return this value in the [ISO-8601](https://www.iso.org/iso-8601-date-and-time-format.html) format.
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**status:** `typing.Optional[BaseIntentStatus]` 
-
-Status of the pricing intent. The value can be one of the following:
-- `active` - We have approved the pricing intent.
-- `pendingReview` - We have not yet reviewed the pricing intent.
-- `rejected` - We have rejected the pricing intent.
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**metadata:** `typing.Optional[typing.Dict[str, str]]` — [Metadata](https://docs.payroc.com/api/metadata) object that contains your custom data.
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**processor:** `typing.Optional[PricingAgreementUs50Processor]` — Object that contains information about U.S. processor fees.
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**gateway:** `typing.Optional[GatewayUs50]` 
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**services:** `typing.Optional[ServicesUs50]` 
+**request:** `PricingIntent` 
     
 </dd>
 </dl>
@@ -3152,7 +2933,7 @@ Status of the pricing intent. The value can be one of the following:
 </dl>
 </details>
 
-<details><summary><code>client.boarding.pricing_intents.<a href="src/payroc/boarding/pricing_intents/client.py">retrieve</a>(...) -&gt; AsyncHttpResponse[PricingIntent]</code></summary>
+<details><summary><code>client.boarding.pricing_intents.<a href="src/payroc/boarding/pricing_intents/client.py">retrieve</a>(...) -> PricingIntent</code></summary>
 <dl>
 <dd>
 
@@ -3189,10 +2970,13 @@ Our gateway returns the following information about the pricing intent:
 
 ```python
 from payroc import Payroc
+from payroc.environment import PayrocEnvironment
 
 client = Payroc(
-    api_key="YOUR_API_KEY",
+    api_key="x-api-key",
+    environment=PayrocEnvironment.PRODUCTION,
 )
+
 client.boarding.pricing_intents.retrieve(
     pricing_intent_id="5",
 )
@@ -3231,7 +3015,7 @@ client.boarding.pricing_intents.retrieve(
 </dl>
 </details>
 
-<details><summary><code>client.boarding.pricing_intents.<a href="src/payroc/boarding/pricing_intents/client.py">update</a>(...) -&gt; AsyncHttpResponse[None]</code></summary>
+<details><summary><code>client.boarding.pricing_intents.<a href="src/payroc/boarding/pricing_intents/client.py">update</a>(...)</code></summary>
 <dl>
 <dd>
 
@@ -3268,29 +3052,18 @@ You can update the following details about a pricing intent:
 <dd>
 
 ```python
-from payroc import (
-    Ach,
-    AchFees,
-    BaseUs,
-    BaseUsAnnualFee,
-    BaseUsPlatinumSecurity_Monthly,
-    GatewayUs50,
-    GatewayUs50Fees,
-    InterchangePlusFees,
-    Payroc,
-    PricingAgreementUs50Processor,
-    PricingAgreementUs50ProcessorCard_InterchangePlus,
-    ProcessorFee,
-    ServiceUs50_HardwareAdvantagePlan,
-)
+from payroc import Payroc, BaseUs, BaseUsAnnualFee, PricingAgreementUs52Processor, InterchangePlusUs52Fees, ProcessorFee, Ach, AchFees, GatewayUs52, GatewayUs52Fees
+from payroc.environment import PayrocEnvironment
 
 client = Payroc(
-    api_key="YOUR_API_KEY",
+    api_key="x-api-key",
+    environment=PayrocEnvironment.PRODUCTION,
 )
+
 client.boarding.pricing_intents.update(
     pricing_intent_id="5",
     country="US",
-    version="5.0",
+    version="5.2",
     base=BaseUs(
         address_verification=5,
         annual_fee=BaseUsAnnualFee(
@@ -3300,7 +3073,9 @@ client.boarding.pricing_intents.update(
         regulatory_assistance_program=15,
         pci_non_compliance=4995,
         merchant_advantage=10,
-        platinum_security=BaseUsPlatinumSecurity_Monthly(),
+        platinum_security={
+            "billing_frequency": "monthly"
+        },
         maintenance=500,
         minimum=100,
         voice_authorization=95,
@@ -3309,12 +3084,13 @@ client.boarding.pricing_intents.update(
         batch=1500,
         early_termination=57500,
     ),
-    processor=PricingAgreementUs50Processor(
-        card=PricingAgreementUs50ProcessorCard_InterchangePlus(
-            fees=InterchangePlusFees(
+    processor=PricingAgreementUs52Processor(
+        card={
+            "plan_type": "interchangePlus",
+            "fees": InterchangePlusUs52Fees(
                 mastercard_visa_discover=ProcessorFee(),
-            ),
-        ),
+            )
+        },
         ach=Ach(
             fees=AchFees(
                 transaction=50,
@@ -3325,12 +3101,12 @@ client.boarding.pricing_intents.update(
                 monthly_minimum=20000,
                 account_verification=10,
                 discount_rate_under_10000=5.25,
-                discount_rate_above_10000=10.0,
+                discount_rate_above_10000=10,
             ),
         ),
     ),
-    gateway=GatewayUs50(
-        fees=GatewayUs50Fees(
+    gateway=GatewayUs52(
+        fees=GatewayUs52Fees(
             monthly=2000,
             setup=5000,
             per_transaction=2000,
@@ -3338,12 +3114,15 @@ client.boarding.pricing_intents.update(
         ),
     ),
     services=[
-        ServiceUs50_HardwareAdvantagePlan(
-            enabled=True,
-        )
+        {
+            "name": "hardwareAdvantagePlan",
+            "enabled": True
+        }
     ],
     key="Your-Unique-Identifier",
-    metadata={"yourCustomField": "abc123"},
+    metadata={
+        "yourCustomField": "abc123"
+    },
 )
 
 ```
@@ -3368,100 +3147,7 @@ client.boarding.pricing_intents.update(
 <dl>
 <dd>
 
-**key:** `str` — Unique identifier that you can assign to the pricing intent for your own records.
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**country:** `PricingAgreementUs50Country` — Two-digit code for the country that the pricing intent applies to. The format follows the [ISO-3166-1](https://www.iso.org/iso-3166-country-codes.html) standard.
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**version:** `PricingAgreementUs50Version` — Version of the MPA.
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**base:** `BaseUs` 
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**id:** `typing.Optional[str]` — Unique identifier of the pricing intent.
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**created_date:** `typing.Optional[dt.datetime]` — Date and time that we received your request to create the pricing intent. We return this value in the [ISO-8601](https://www.iso.org/iso-8601-date-and-time-format.html) format.
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**last_updated_date:** `typing.Optional[dt.datetime]` — Date and time that the pricing intent was last modified. We return this value in the [ISO-8601](https://www.iso.org/iso-8601-date-and-time-format.html) format.
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**status:** `typing.Optional[BaseIntentStatus]` 
-
-Status of the pricing intent. The value can be one of the following:
-- `active` - We have approved the pricing intent.
-- `pendingReview` - We have not yet reviewed the pricing intent.
-- `rejected` - We have rejected the pricing intent.
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**metadata:** `typing.Optional[typing.Dict[str, str]]` — [Metadata](https://docs.payroc.com/api/metadata) object that contains your custom data.
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**processor:** `typing.Optional[PricingAgreementUs50Processor]` — Object that contains information about U.S. processor fees.
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**gateway:** `typing.Optional[GatewayUs50]` 
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**services:** `typing.Optional[ServicesUs50]` 
+**request:** `PricingIntent` 
     
 </dd>
 </dl>
@@ -3481,7 +3167,7 @@ Status of the pricing intent. The value can be one of the following:
 </dl>
 </details>
 
-<details><summary><code>client.boarding.pricing_intents.<a href="src/payroc/boarding/pricing_intents/client.py">delete</a>(...) -&gt; AsyncHttpResponse[None]</code></summary>
+<details><summary><code>client.boarding.pricing_intents.<a href="src/payroc/boarding/pricing_intents/client.py">delete</a>(...)</code></summary>
 <dl>
 <dd>
 
@@ -3515,10 +3201,13 @@ To delete a pricing intent, you need its pricingIntentId. Our gateway returned t
 
 ```python
 from payroc import Payroc
+from payroc.environment import PayrocEnvironment
 
 client = Payroc(
-    api_key="YOUR_API_KEY",
+    api_key="x-api-key",
+    environment=PayrocEnvironment.PRODUCTION,
 )
+
 client.boarding.pricing_intents.delete(
     pricing_intent_id="5",
 )
@@ -3557,7 +3246,7 @@ client.boarding.pricing_intents.delete(
 </dl>
 </details>
 
-<details><summary><code>client.boarding.pricing_intents.<a href="src/payroc/boarding/pricing_intents/client.py">partially_update</a>(...) -&gt; AsyncHttpResponse[PricingIntent]</code></summary>
+<details><summary><code>client.boarding.pricing_intents.<a href="src/payroc/boarding/pricing_intents/client.py">partially_update</a>(...) -> PricingIntent</code></summary>
 <dl>
 <dd>
 
@@ -3596,40 +3285,30 @@ You can update the following details about a pricing intent:
 <dd>
 
 ```python
-from payroc import (
-    PatchDocument_Copy,
-    PatchDocument_Move,
-    PatchDocument_Remove,
-    Payroc,
-)
+from payroc import Payroc
+from payroc.environment import PayrocEnvironment
 
 client = Payroc(
-    api_key="YOUR_API_KEY",
+    api_key="x-api-key",
+    environment=PayrocEnvironment.PRODUCTION,
 )
+
 client.boarding.pricing_intents.partially_update(
     pricing_intent_id="5",
     idempotency_key="8e03978e-40d5-43e8-bc93-6894a57f9324",
     request=[
-        PatchDocument_Remove(
-            path="path",
-        ),
-        PatchDocument_Remove(
-            path="path",
-        ),
-        PatchDocument_Remove(
-            path="path",
-        ),
-        PatchDocument_Move(
-            from_="from",
-            path="path",
-        ),
-        PatchDocument_Copy(
-            from_="from",
-            path="path",
-        ),
-        PatchDocument_Remove(
-            path="path",
-        ),
+        {
+            "op": "remove",
+            "path": "path"
+        },
+        {
+            "op": "remove",
+            "path": "path"
+        },
+        {
+            "op": "remove",
+            "path": "path"
+        }
     ],
 )
 
@@ -3684,7 +3363,7 @@ client.boarding.pricing_intents.partially_update(
 </details>
 
 ## Boarding MerchantPlatforms
-<details><summary><code>client.boarding.merchant_platforms.<a href="src/payroc/boarding/merchant_platforms/client.py">list</a>(...) -&gt; AsyncPayrocPager[MerchantPlatform, PaginatedMerchants]</code></summary>
+<details><summary><code>client.boarding.merchant_platforms.<a href="src/payroc/boarding/merchant_platforms/client.py">list</a>(...) -> PaginatedMerchants</code></summary>
 <dl>
 <dd>
 
@@ -3721,20 +3400,18 @@ For each merchant platform, we also return its merchantPlatformId and its linked
 
 ```python
 from payroc import Payroc
+from payroc.environment import PayrocEnvironment
 
 client = Payroc(
-    api_key="YOUR_API_KEY",
+    api_key="x-api-key",
+    environment=PayrocEnvironment.PRODUCTION,
 )
-response = client.boarding.merchant_platforms.list(
+
+client.boarding.merchant_platforms.list(
     before="2571",
     after="8516",
     limit=1,
 )
-for item in response:
-    yield item
-# alternatively, you can paginate page-by-page
-for page in response.iter_pages():
-    yield page
 
 ```
 </dd>
@@ -3794,7 +3471,7 @@ You can’t send the after parameter in the same request as the before parameter
 </dl>
 </details>
 
-<details><summary><code>client.boarding.merchant_platforms.<a href="src/payroc/boarding/merchant_platforms/client.py">create</a>(...) -&gt; AsyncHttpResponse[MerchantPlatform]</code></summary>
+<details><summary><code>client.boarding.merchant_platforms.<a href="src/payroc/boarding/merchant_platforms/client.py">create</a>(...) -> MerchantPlatform</code></summary>
 <dl>
 <dd>
 
@@ -3834,41 +3511,15 @@ You need to keep these to perform follow-on actions, for example, you need the p
 <dd>
 
 ```python
+from payroc import Payroc, Business, LegalAddress, CreateProcessingAccount, Owner, Address, Identifier, OwnerRelationship, Processing, ProcessingTransactionAmounts, ProcessingMonthlyAmounts, ProcessingVolumeBreakdown, ProcessingAch, ProcessingAchRefunds, ProcessingAchLimits, ProcessingCardAcceptance, ProcessingCardAcceptanceSpecialityCards, ProcessingCardAcceptanceSpecialityCardsAmericanExpressDirect, ProcessingCardAcceptanceSpecialityCardsElectronicBenefitsTransfer, ProcessingCardAcceptanceSpecialityCardsOther, CreateFunding, FundingAccount, Contact
+from payroc.environment import PayrocEnvironment
 import datetime
 
-from payroc import (
-    Address,
-    Business,
-    Contact,
-    ContactMethod_Email,
-    CreateFunding,
-    CreateProcessingAccount,
-    FundingAccount,
-    Identifier,
-    LegalAddress,
-    Owner,
-    OwnerRelationship,
-    PaymentMethodsItem_Ach,
-    Payroc,
-    Pricing_Intent,
-    Processing,
-    ProcessingAch,
-    ProcessingAchLimits,
-    ProcessingAchRefunds,
-    ProcessingCardAcceptance,
-    ProcessingCardAcceptanceSpecialityCards,
-    ProcessingCardAcceptanceSpecialityCardsAmericanExpressDirect,
-    ProcessingCardAcceptanceSpecialityCardsElectronicBenefitsTransfer,
-    ProcessingCardAcceptanceSpecialityCardsOther,
-    ProcessingMonthlyAmounts,
-    ProcessingTransactionAmounts,
-    ProcessingVolumeBreakdown,
-    Signature_RequestedViaDirectLink,
+client = Payroc(
+    api_key="x-api-key",
+    environment=PayrocEnvironment.PRODUCTION,
 )
 
-client = Payroc(
-    api_key="YOUR_API_KEY",
-)
 client.boarding.merchant_platforms.create(
     idempotency_key="8e03978e-40d5-43e8-bc93-6894a57f9324",
     business=Business(
@@ -3889,9 +3540,10 @@ client.boarding.merchant_platforms.create(
             )
         ],
         contact_methods=[
-            ContactMethod_Email(
-                value="jane.doe@example.com",
-            )
+            {
+                "type": "email",
+                "value": "jane.doe@example.com"
+            }
         ],
     ),
     processing_accounts=[
@@ -3902,9 +3554,7 @@ client.boarding.merchant_platforms.create(
                     first_name="Jane",
                     middle_name="Helen",
                     last_name="Doe",
-                    date_of_birth=datetime.date.fromisoformat(
-                        "1964-03-22",
-                    ),
+                    date_of_birth=datetime.date.fromisoformat("1964-03-22"),
                     address=Address(
                         address_1="1 Example Ave.",
                         address_2="Example Address Line 2",
@@ -3921,9 +3571,10 @@ client.boarding.merchant_platforms.create(
                         )
                     ],
                     contact_methods=[
-                        ContactMethod_Email(
-                            value="jane.doe@example.com",
-                        )
+                        {
+                            "type": "email",
+                            "value": "jane.doe@example.com"
+                        }
                     ],
                     relationship=OwnerRelationship(
                         equity_percentage=48.5,
@@ -3937,9 +3588,7 @@ client.boarding.merchant_platforms.create(
             business_type="restaurant",
             category_code=5999,
             merchandise_or_service_sold="Pizza",
-            business_start_date=datetime.date.fromisoformat(
-                "2020-01-01",
-            ),
+            business_start_date=datetime.date.fromisoformat("2020-01-01"),
             timezone="America/Chicago",
             address=Address(
                 address_1="1 Example Ave.",
@@ -3951,9 +3600,10 @@ client.boarding.merchant_platforms.create(
                 postal_code="60056",
             ),
             contact_methods=[
-                ContactMethod_Email(
-                    value="jane.doe@example.com",
-                )
+                {
+                    "type": "email",
+                    "value": "jane.doe@example.com"
+                }
             ],
             processing=Processing(
                 transaction_amounts=ProcessingTransactionAmounts(
@@ -3970,7 +3620,10 @@ client.boarding.merchant_platforms.create(
                     ecommerce=20,
                 ),
                 is_seasonal=True,
-                months_of_operation=["jan", "feb"],
+                months_of_operation=[
+                    "jan",
+                    "feb"
+                ],
                 ach=ProcessingAch(
                     naics="5812",
                     previously_terminated_for_ach=False,
@@ -3984,13 +3637,19 @@ client.boarding.merchant_platforms.create(
                         daily_deposit=200000,
                         monthly_deposit=6000000,
                     ),
-                    transaction_types=["prearrangedPayment", "other"],
+                    transaction_types=[
+                        "prearrangedPayment",
+                        "other"
+                    ],
                     transaction_types_other="anotherTransactionType",
                 ),
                 card_acceptance=ProcessingCardAcceptance(
                     debit_only=False,
                     hsa_fsa=False,
-                    cards_accepted=["visa", "mastercard"],
+                    cards_accepted=[
+                        "visa",
+                        "mastercard"
+                    ],
                     speciality_cards=ProcessingCardAcceptanceSpecialityCards(
                         american_express_direct=ProcessingCardAcceptanceSpecialityCardsAmericanExpressDirect(
                             enabled=True,
@@ -4017,15 +3676,24 @@ client.boarding.merchant_platforms.create(
                         type="checking",
                         use="creditAndDebit",
                         name_on_account="Jane Doe",
-                        payment_methods=[PaymentMethodsItem_Ach()],
-                        metadata={"yourCustomField": "abc123"},
+                        payment_methods=[
+                            {
+                                "type": "ach"
+                            }
+                        ],
+                        metadata={
+                            "yourCustomField": "abc123"
+                        },
                     )
                 ],
             ),
-            pricing=Pricing_Intent(
-                pricing_intent_id="6123",
-            ),
-            signature=Signature_RequestedViaDirectLink(),
+            pricing={
+                "type": "intent",
+                "pricing_intent_id": "6123"
+            },
+            signature={
+                "type": "requestedViaDirectLink"
+            },
             contacts=[
                 Contact(
                     type="manager",
@@ -4039,16 +3707,21 @@ client.boarding.merchant_platforms.create(
                         )
                     ],
                     contact_methods=[
-                        ContactMethod_Email(
-                            value="jane.doe@example.com",
-                        )
+                        {
+                            "type": "email",
+                            "value": "jane.doe@example.com"
+                        }
                     ],
                 )
             ],
-            metadata={"customerId": "2345"},
+            metadata={
+                "customerId": "2345"
+            },
         )
     ],
-    metadata={"customerId": "2345"},
+    metadata={
+        "customerId": "2345"
+    },
 )
 
 ```
@@ -4081,7 +3754,7 @@ client.boarding.merchant_platforms.create(
 <dl>
 <dd>
 
-**processing_accounts:** `typing.Sequence[CreateProcessingAccount]` — Array of processingAccounts objects.
+**processing_accounts:** `typing.List[CreateProcessingAccount]` — Array of processingAccounts objects.
     
 </dd>
 </dl>
@@ -4109,7 +3782,7 @@ client.boarding.merchant_platforms.create(
 </dl>
 </details>
 
-<details><summary><code>client.boarding.merchant_platforms.<a href="src/payroc/boarding/merchant_platforms/client.py">retrieve</a>(...) -&gt; AsyncHttpResponse[MerchantPlatform]</code></summary>
+<details><summary><code>client.boarding.merchant_platforms.<a href="src/payroc/boarding/merchant_platforms/client.py">retrieve</a>(...) -> MerchantPlatform</code></summary>
 <dl>
 <dd>
 
@@ -4146,10 +3819,13 @@ Our gateway returns the following information about the merchant platform:
 
 ```python
 from payroc import Payroc
+from payroc.environment import PayrocEnvironment
 
 client = Payroc(
-    api_key="YOUR_API_KEY",
+    api_key="x-api-key",
+    environment=PayrocEnvironment.PRODUCTION,
 )
+
 client.boarding.merchant_platforms.retrieve(
     merchant_platform_id="12345",
 )
@@ -4188,7 +3864,7 @@ client.boarding.merchant_platforms.retrieve(
 </dl>
 </details>
 
-<details><summary><code>client.boarding.merchant_platforms.<a href="src/payroc/boarding/merchant_platforms/client.py">list_processing_accounts</a>(...) -&gt; AsyncPayrocPager[ProcessingAccount, PaginatedProcessingAccounts]</code></summary>
+<details><summary><code>client.boarding.merchant_platforms.<a href="src/payroc/boarding/merchant_platforms/client.py">list_processing_accounts</a>(...) -> PaginatedProcessingAccounts</code></summary>
 <dl>
 <dd>
 
@@ -4229,22 +3905,20 @@ For each processing account, we also return its processingAccountId, which you c
 
 ```python
 from payroc import Payroc
+from payroc.environment import PayrocEnvironment
 
 client = Payroc(
-    api_key="YOUR_API_KEY",
+    api_key="x-api-key",
+    environment=PayrocEnvironment.PRODUCTION,
 )
-response = client.boarding.merchant_platforms.list_processing_accounts(
+
+client.boarding.merchant_platforms.list_processing_accounts(
     merchant_platform_id="12345",
     before="2571",
     after="8516",
     limit=1,
     include_closed=True,
 )
-for item in response:
-    yield item
-# alternatively, you can paginate page-by-page
-for page in response.iter_pages():
-    yield page
 
 ```
 </dd>
@@ -4323,7 +3997,7 @@ Indicates if you want to return closed processing accounts. This includes proces
 </dl>
 </details>
 
-<details><summary><code>client.boarding.merchant_platforms.<a href="src/payroc/boarding/merchant_platforms/client.py">create_processing_account</a>(...) -&gt; AsyncHttpResponse[ProcessingAccount]</code></summary>
+<details><summary><code>client.boarding.merchant_platforms.<a href="src/payroc/boarding/merchant_platforms/client.py">create_processing_account</a>(...) -> ProcessingAccount</code></summary>
 <dl>
 <dd>
 
@@ -4363,38 +4037,15 @@ When you send a successful request, we review the information about the processi
 <dd>
 
 ```python
+from payroc import Payroc, Owner, Address, Identifier, OwnerRelationship, Processing, ProcessingTransactionAmounts, ProcessingMonthlyAmounts, ProcessingVolumeBreakdown, ProcessingAch, ProcessingAchRefunds, ProcessingAchLimits, ProcessingCardAcceptance, ProcessingCardAcceptanceSpecialityCards, ProcessingCardAcceptanceSpecialityCardsAmericanExpressDirect, ProcessingCardAcceptanceSpecialityCardsElectronicBenefitsTransfer, ProcessingCardAcceptanceSpecialityCardsOther, CreateFunding, FundingAccount, Contact
+from payroc.environment import PayrocEnvironment
 import datetime
 
-from payroc import (
-    Address,
-    Contact,
-    ContactMethod_Email,
-    CreateFunding,
-    FundingAccount,
-    Identifier,
-    Owner,
-    OwnerRelationship,
-    PaymentMethodsItem_Ach,
-    Payroc,
-    Pricing_Intent,
-    Processing,
-    ProcessingAch,
-    ProcessingAchLimits,
-    ProcessingAchRefunds,
-    ProcessingCardAcceptance,
-    ProcessingCardAcceptanceSpecialityCards,
-    ProcessingCardAcceptanceSpecialityCardsAmericanExpressDirect,
-    ProcessingCardAcceptanceSpecialityCardsElectronicBenefitsTransfer,
-    ProcessingCardAcceptanceSpecialityCardsOther,
-    ProcessingMonthlyAmounts,
-    ProcessingTransactionAmounts,
-    ProcessingVolumeBreakdown,
-    Signature_RequestedViaDirectLink,
+client = Payroc(
+    api_key="x-api-key",
+    environment=PayrocEnvironment.PRODUCTION,
 )
 
-client = Payroc(
-    api_key="YOUR_API_KEY",
-)
 client.boarding.merchant_platforms.create_processing_account(
     merchant_platform_id="12345",
     idempotency_key="8e03978e-40d5-43e8-bc93-6894a57f9324",
@@ -4404,9 +4055,7 @@ client.boarding.merchant_platforms.create_processing_account(
             first_name="Jane",
             middle_name="Helen",
             last_name="Doe",
-            date_of_birth=datetime.date.fromisoformat(
-                "1964-03-22",
-            ),
+            date_of_birth=datetime.date.fromisoformat("1964-03-22"),
             address=Address(
                 address_1="1 Example Ave.",
                 address_2="Example Address Line 2",
@@ -4423,9 +4072,10 @@ client.boarding.merchant_platforms.create_processing_account(
                 )
             ],
             contact_methods=[
-                ContactMethod_Email(
-                    value="jane.doe@example.com",
-                )
+                {
+                    "type": "email",
+                    "value": "jane.doe@example.com"
+                }
             ],
             relationship=OwnerRelationship(
                 equity_percentage=51.5,
@@ -4439,9 +4089,7 @@ client.boarding.merchant_platforms.create_processing_account(
     business_type="restaurant",
     category_code=5999,
     merchandise_or_service_sold="Pizza",
-    business_start_date=datetime.date.fromisoformat(
-        "2020-01-01",
-    ),
+    business_start_date=datetime.date.fromisoformat("2020-01-01"),
     timezone="America/Chicago",
     address=Address(
         address_1="1 Example Ave.",
@@ -4453,9 +4101,10 @@ client.boarding.merchant_platforms.create_processing_account(
         postal_code="60056",
     ),
     contact_methods=[
-        ContactMethod_Email(
-            value="jane.doe@example.com",
-        )
+        {
+            "type": "email",
+            "value": "jane.doe@example.com"
+        }
     ],
     processing=Processing(
         transaction_amounts=ProcessingTransactionAmounts(
@@ -4472,7 +4121,10 @@ client.boarding.merchant_platforms.create_processing_account(
             ecommerce=20,
         ),
         is_seasonal=True,
-        months_of_operation=["jan", "feb"],
+        months_of_operation=[
+            "jan",
+            "feb"
+        ],
         ach=ProcessingAch(
             naics="5812",
             previously_terminated_for_ach=False,
@@ -4486,13 +4138,19 @@ client.boarding.merchant_platforms.create_processing_account(
                 daily_deposit=200000,
                 monthly_deposit=6000000,
             ),
-            transaction_types=["prearrangedPayment", "other"],
+            transaction_types=[
+                "prearrangedPayment",
+                "other"
+            ],
             transaction_types_other="anotherTransactionType",
         ),
         card_acceptance=ProcessingCardAcceptance(
             debit_only=False,
             hsa_fsa=False,
-            cards_accepted=["visa", "mastercard"],
+            cards_accepted=[
+                "visa",
+                "mastercard"
+            ],
             speciality_cards=ProcessingCardAcceptanceSpecialityCards(
                 american_express_direct=ProcessingCardAcceptanceSpecialityCardsAmericanExpressDirect(
                     enabled=True,
@@ -4519,15 +4177,24 @@ client.boarding.merchant_platforms.create_processing_account(
                 type="checking",
                 use="creditAndDebit",
                 name_on_account="Jane Doe",
-                payment_methods=[PaymentMethodsItem_Ach()],
-                metadata={"yourCustomField": "abc123"},
+                payment_methods=[
+                    {
+                        "type": "ach"
+                    }
+                ],
+                metadata={
+                    "yourCustomField": "abc123"
+                },
             )
         ],
     ),
-    pricing=Pricing_Intent(
-        pricing_intent_id="6123",
-    ),
-    signature=Signature_RequestedViaDirectLink(),
+    pricing={
+        "type": "intent",
+        "pricing_intent_id": "6123"
+    },
+    signature={
+        "type": "requestedViaDirectLink"
+    },
     contacts=[
         Contact(
             type="manager",
@@ -4541,13 +4208,16 @@ client.boarding.merchant_platforms.create_processing_account(
                 )
             ],
             contact_methods=[
-                ContactMethod_Email(
-                    value="jane.doe@example.com",
-                )
+                {
+                    "type": "email",
+                    "value": "jane.doe@example.com"
+                }
             ],
         )
     ],
-    metadata={"customerId": "2345"},
+    metadata={
+        "customerId": "2345"
+    },
 )
 
 ```
@@ -4580,150 +4250,7 @@ client.boarding.merchant_platforms.create_processing_account(
 <dl>
 <dd>
 
-**doing_business_as:** `str` — Trading name of the business.
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**owners:** `typing.Sequence[Owner]` 
-
-Collection of individuals that are responsible for a processing account. When you create a processing account, you must indicate at least one owner as either of the following:  
-
-- **Control prong** - An individual who has a significant equity stake in the business and can make decisions for the processing account. You can add only one control prong to a processing account.  
-- **Authorized signatory** - An individual who doesn't have an equity stake in the business but can make decisions for the processing account.
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**business_type:** `CreateProcessingAccountBusinessType` — Type of business.
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**category_code:** `int` — Merchant Category Code (MCC) for the type of business.
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**merchandise_or_service_sold:** `str` — Description of the services or merchandise sold by the business.
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**business_start_date:** `dt.date` — Date that the business was established. The format of the value is **YYYY-MM-DD**.
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**timezone:** `Timezone` 
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**address:** `Address` — Polymorphic object that contains address information for the processing account.
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**contact_methods:** `typing.Sequence[ContactMethod]` 
-
-Array of polymorphic objects, which contain contact information.  
-
-**Note:** You must provide an email address.
-
-The value of the type parameter determines which variant you should use:  
--	`email` - Email address 
--	`phone` - Phone number
--	`mobile` - Mobile number
--	`fax` - Fax number.
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**processing:** `Processing` 
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**funding:** `CreateFunding` 
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**pricing:** `Pricing` 
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**signature:** `Signature` 
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**processing_account_id:** `typing.Optional[str]` — Unique identifier of the processing account.
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**website:** `typing.Optional[str]` — Website address of the business.
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**contacts:** `typing.Optional[typing.Sequence[Contact]]` — Array of contact objects.
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**metadata:** `typing.Optional[typing.Dict[str, str]]` — Object that you can send to include custom data in the request. For more information about how to use metadata, go to [Metadata](https://docs.payroc.com/api/metadata).
+**request:** `CreateProcessingAccount` 
     
 </dd>
 </dl>
@@ -4744,7 +4271,7 @@ The value of the type parameter determines which variant you should use:
 </details>
 
 ## Boarding ProcessingAccounts
-<details><summary><code>client.boarding.processing_accounts.<a href="src/payroc/boarding/processing_accounts/client.py">retrieve</a>(...) -&gt; AsyncHttpResponse[ProcessingAccount]</code></summary>
+<details><summary><code>client.boarding.processing_accounts.<a href="src/payroc/boarding/processing_accounts/client.py">retrieve</a>(...) -> ProcessingAccount</code></summary>
 <dl>
 <dd>
 
@@ -4783,10 +4310,13 @@ Our gateway returns the following information about the processing account:
 
 ```python
 from payroc import Payroc
+from payroc.environment import PayrocEnvironment
 
 client = Payroc(
-    api_key="YOUR_API_KEY",
+    api_key="x-api-key",
+    environment=PayrocEnvironment.PRODUCTION,
 )
+
 client.boarding.processing_accounts.retrieve(
     processing_account_id="38765",
 )
@@ -4825,7 +4355,7 @@ client.boarding.processing_accounts.retrieve(
 </dl>
 </details>
 
-<details><summary><code>client.boarding.processing_accounts.<a href="src/payroc/boarding/processing_accounts/client.py">list_processing_account_funding_accounts</a>(...) -&gt; AsyncHttpResponse[typing.List[FundingAccount]]</code></summary>
+<details><summary><code>client.boarding.processing_accounts.<a href="src/payroc/boarding/processing_accounts/client.py">list_processing_account_funding_accounts</a>(...) -> typing.List[FundingAccount]</code></summary>
 <dl>
 <dd>
 
@@ -4861,10 +4391,13 @@ For each funding account, we also return its fundingAccountId, which you can use
 
 ```python
 from payroc import Payroc
+from payroc.environment import PayrocEnvironment
 
 client = Payroc(
-    api_key="YOUR_API_KEY",
+    api_key="x-api-key",
+    environment=PayrocEnvironment.PRODUCTION,
 )
+
 client.boarding.processing_accounts.list_processing_account_funding_accounts(
     processing_account_id="38765",
 )
@@ -4903,7 +4436,7 @@ client.boarding.processing_accounts.list_processing_account_funding_accounts(
 </dl>
 </details>
 
-<details><summary><code>client.boarding.processing_accounts.<a href="src/payroc/boarding/processing_accounts/client.py">list_contacts</a>(...) -&gt; AsyncHttpResponse[PaginatedContacts]</code></summary>
+<details><summary><code>client.boarding.processing_accounts.<a href="src/payroc/boarding/processing_accounts/client.py">list_contacts</a>(...) -> PaginatedContacts</code></summary>
 <dl>
 <dd>
 
@@ -4942,10 +4475,13 @@ For each contact, we also return a contactId, which you can use to perform follo
 
 ```python
 from payroc import Payroc
+from payroc.environment import PayrocEnvironment
 
 client = Payroc(
-    api_key="YOUR_API_KEY",
+    api_key="x-api-key",
+    environment=PayrocEnvironment.PRODUCTION,
 )
+
 client.boarding.processing_accounts.list_contacts(
     processing_account_id="38765",
     before="2571",
@@ -5019,9 +4555,7 @@ You can’t send the after parameter in the same request as the before parameter
 </dl>
 </details>
 
-<details><summary><code>client.boarding.processing_accounts.<a href="src/payroc/boarding/processing_accounts/client.py">get_processing_account_pricing_agreement</a>(...) -&gt; AsyncHttpResponse[
-    GetProcessingAccountPricingAgreementProcessingAccountsResponse
-]</code></summary>
+<details><summary><code>client.boarding.processing_accounts.<a href="src/payroc/boarding/processing_accounts/client.py">get_processing_account_pricing_agreement</a>(...) -> GetProcessingAccountPricingAgreementProcessingAccountsResponse</code></summary>
 <dl>
 <dd>
 
@@ -5060,10 +4594,13 @@ Our gateway returns the following information about the pricing agreement that w
 
 ```python
 from payroc import Payroc
+from payroc.environment import PayrocEnvironment
 
 client = Payroc(
-    api_key="YOUR_API_KEY",
+    api_key="x-api-key",
+    environment=PayrocEnvironment.PRODUCTION,
 )
+
 client.boarding.processing_accounts.get_processing_account_pricing_agreement(
     processing_account_id="38765",
 )
@@ -5102,7 +4639,7 @@ client.boarding.processing_accounts.get_processing_account_pricing_agreement(
 </dl>
 </details>
 
-<details><summary><code>client.boarding.processing_accounts.<a href="src/payroc/boarding/processing_accounts/client.py">list_owners</a>(...) -&gt; AsyncPayrocPager[Owner, PaginatedOwners]</code></summary>
+<details><summary><code>client.boarding.processing_accounts.<a href="src/payroc/boarding/processing_accounts/client.py">list_owners</a>(...) -> PaginatedOwners</code></summary>
 <dl>
 <dd>
 
@@ -5140,21 +4677,19 @@ Our gateway returns the following information about each owner in the list:
 
 ```python
 from payroc import Payroc
+from payroc.environment import PayrocEnvironment
 
 client = Payroc(
-    api_key="YOUR_API_KEY",
+    api_key="x-api-key",
+    environment=PayrocEnvironment.PRODUCTION,
 )
-response = client.boarding.processing_accounts.list_owners(
+
+client.boarding.processing_accounts.list_owners(
     processing_account_id="38765",
     before="2571",
     after="8516",
     limit=1,
 )
-for item in response:
-    yield item
-# alternatively, you can paginate page-by-page
-for page in response.iter_pages():
-    yield page
 
 ```
 </dd>
@@ -5222,7 +4757,7 @@ You can’t send the after parameter in the same request as the before parameter
 </dl>
 </details>
 
-<details><summary><code>client.boarding.processing_accounts.<a href="src/payroc/boarding/processing_accounts/client.py">create_reminder</a>(...) -&gt; AsyncHttpResponse[CreateReminderProcessingAccountsResponse]</code></summary>
+<details><summary><code>client.boarding.processing_accounts.<a href="src/payroc/boarding/processing_accounts/client.py">create_reminder</a>(...) -> CreateReminderProcessingAccountsResponse</code></summary>
 <dl>
 <dd>
 
@@ -5258,17 +4793,19 @@ When you send a successful request, we send an email to the merchant that prompt
 
 ```python
 from payroc import Payroc
-from payroc.boarding.processing_accounts import (
-    CreateReminderProcessingAccountsRequestBody_PricingAgreement,
-)
+from payroc.environment import PayrocEnvironment
 
 client = Payroc(
-    api_key="YOUR_API_KEY",
+    api_key="x-api-key",
+    environment=PayrocEnvironment.PRODUCTION,
 )
+
 client.boarding.processing_accounts.create_reminder(
     processing_account_id="38765",
     idempotency_key="8e03978e-40d5-43e8-bc93-6894a57f9324",
-    request=CreateReminderProcessingAccountsRequestBody_PricingAgreement(),
+    request={
+        "type": "pricingAgreement"
+    },
 )
 
 ```
@@ -5321,7 +4858,7 @@ client.boarding.processing_accounts.create_reminder(
 </dl>
 </details>
 
-<details><summary><code>client.boarding.processing_accounts.<a href="src/payroc/boarding/processing_accounts/client.py">list_terminal_orders</a>(...) -&gt; AsyncHttpResponse[typing.List[TerminalOrder]]</code></summary>
+<details><summary><code>client.boarding.processing_accounts.<a href="src/payroc/boarding/processing_accounts/client.py">list_terminal_orders</a>(...) -> typing.List[TerminalOrder]</code></summary>
 <dl>
 <dd>
 
@@ -5363,22 +4900,20 @@ For each terminal order, we also return its terminalOrderId, which you can use t
 <dd>
 
 ```python
+from payroc import Payroc
+from payroc.environment import PayrocEnvironment
 import datetime
 
-from payroc import Payroc
-
 client = Payroc(
-    api_key="YOUR_API_KEY",
+    api_key="x-api-key",
+    environment=PayrocEnvironment.PRODUCTION,
 )
+
 client.boarding.processing_accounts.list_terminal_orders(
     processing_account_id="38765",
     status="open",
-    from_date_time=datetime.datetime.fromisoformat(
-        "2024-09-08 12:00:00+00:00",
-    ),
-    to_date_time=datetime.datetime.fromisoformat(
-        "2024-12-08 11:00:00+00:00",
-    ),
+    from_date_time=datetime.datetime.fromisoformat("2024-09-08T12:00:00+00:00"),
+    to_date_time=datetime.datetime.fromisoformat("2024-12-08T11:00:00+00:00"),
 )
 
 ```
@@ -5411,7 +4946,7 @@ client.boarding.processing_accounts.list_terminal_orders(
 <dl>
 <dd>
 
-**from_date_time:** `typing.Optional[dt.datetime]` 
+**from_date_time:** `typing.Optional[datetime.datetime]` 
     
 </dd>
 </dl>
@@ -5419,7 +4954,7 @@ client.boarding.processing_accounts.list_terminal_orders(
 <dl>
 <dd>
 
-**to_date_time:** `typing.Optional[dt.datetime]` 
+**to_date_time:** `typing.Optional[datetime.datetime]` 
     
 </dd>
 </dl>
@@ -5439,7 +4974,7 @@ client.boarding.processing_accounts.list_terminal_orders(
 </dl>
 </details>
 
-<details><summary><code>client.boarding.processing_accounts.<a href="src/payroc/boarding/processing_accounts/client.py">create_terminal_order</a>(...) -&gt; AsyncHttpResponse[TerminalOrder]</code></summary>
+<details><summary><code>client.boarding.processing_accounts.<a href="src/payroc/boarding/processing_accounts/client.py">create_terminal_order</a>(...) -> TerminalOrder</code></summary>
 <dl>
 <dd>
 
@@ -5474,28 +5009,15 @@ In the response, our gateway returns information about the terminal order includ
 <dd>
 
 ```python
-from payroc import (
-    OrderItem,
-    OrderItemSolutionSetup,
-    OrderItemSolutionSetupApplicationSettings,
-    OrderItemSolutionSetupApplicationSettingsSecurity,
-    OrderItemSolutionSetupBatchClosure_Automatic,
-    OrderItemSolutionSetupDeviceSettings,
-    OrderItemSolutionSetupGatewaySettings,
-    OrderItemSolutionSetupReceiptNotifications,
-    OrderItemSolutionSetupTaxesItem,
-    OrderItemSolutionSetupTips,
-    Payroc,
-)
-from payroc.boarding.processing_accounts import (
-    CreateTerminalOrderShipping,
-    CreateTerminalOrderShippingAddress,
-    CreateTerminalOrderShippingPreferences,
-)
+from payroc import Payroc, OrderItem, OrderItemSolutionSetup, OrderItemSolutionSetupGatewaySettings, OrderItemSolutionSetupApplicationSettings, OrderItemSolutionSetupApplicationSettingsSecurity, OrderItemSolutionSetupDeviceSettings, OrderItemSolutionSetupReceiptNotifications, OrderItemSolutionSetupTaxesItem, OrderItemSolutionSetupTips
+from payroc.environment import PayrocEnvironment
+from payroc.boarding.processing_accounts import CreateTerminalOrderShipping, CreateTerminalOrderShippingPreferences, CreateTerminalOrderShippingAddress
 
 client = Payroc(
-    api_key="YOUR_API_KEY",
+    api_key="x-api-key",
+    environment=PayrocEnvironment.PRODUCTION,
 )
+
 client.boarding.processing_accounts.create_terminal_order(
     processing_account_id="38765",
     idempotency_key="8e03978e-40d5-43e8-bc93-6894a57f9324",
@@ -5544,14 +5066,16 @@ client.boarding.processing_accounts.create_terminal_order(
                     number_of_mobile_users=2,
                     communication_type="wifi",
                 ),
-                batch_closure=OrderItemSolutionSetupBatchClosure_Automatic(),
+                batch_closure={
+                    "batch_close_type": "automatic"
+                },
                 receipt_notifications=OrderItemSolutionSetupReceiptNotifications(
                     email_receipt=True,
                     sms_receipt=False,
                 ),
                 taxes=[
                     OrderItemSolutionSetupTaxesItem(
-                        tax_rate=6.0,
+                        tax_rate=6,
                         tax_label="Sales Tax",
                     )
                 ],
@@ -5594,7 +5118,7 @@ client.boarding.processing_accounts.create_terminal_order(
 <dl>
 <dd>
 
-**order_items:** `typing.Sequence[OrderItem]` — Array of order items. Provide a minimum of 1 order item and a maximum of 10 order items.
+**order_items:** `typing.List[OrderItem]` — Array of order items. Provide a minimum of 1 order item and a maximum of 10 order items.
     
 </dd>
 </dl>
@@ -5630,7 +5154,7 @@ client.boarding.processing_accounts.create_terminal_order(
 </dl>
 </details>
 
-<details><summary><code>client.boarding.processing_accounts.<a href="src/payroc/boarding/processing_accounts/client.py">list_processing_terminals</a>(...) -&gt; AsyncPayrocPager[ProcessingTerminal, PaginatedProcessingTerminals]</code></summary>
+<details><summary><code>client.boarding.processing_accounts.<a href="src/payroc/boarding/processing_accounts/client.py">list_processing_terminals</a>(...) -> PaginatedProcessingTerminals</code></summary>
 <dl>
 <dd>
 
@@ -5671,21 +5195,19 @@ For each processing terminal, we also return its processingTerminalId, which you
 
 ```python
 from payroc import Payroc
+from payroc.environment import PayrocEnvironment
 
 client = Payroc(
-    api_key="YOUR_API_KEY",
+    api_key="x-api-key",
+    environment=PayrocEnvironment.PRODUCTION,
 )
-response = client.boarding.processing_accounts.list_processing_terminals(
+
+client.boarding.processing_accounts.list_processing_terminals(
     processing_account_id="38765",
     before="2571",
     after="8516",
     limit=1,
 )
-for item in response:
-    yield item
-# alternatively, you can paginate page-by-page
-for page in response.iter_pages():
-    yield page
 
 ```
 </dd>
@@ -5754,7 +5276,7 @@ You can’t send the after parameter in the same request as the before parameter
 </details>
 
 ## Boarding ProcessingTerminals
-<details><summary><code>client.boarding.processing_terminals.<a href="src/payroc/boarding/processing_terminals/client.py">retrieve</a>(...) -&gt; AsyncHttpResponse[ProcessingTerminal]</code></summary>
+<details><summary><code>client.boarding.processing_terminals.<a href="src/payroc/boarding/processing_terminals/client.py">retrieve</a>(...) -> ProcessingTerminal</code></summary>
 <dl>
 <dd>
 
@@ -5796,10 +5318,13 @@ Our gateway returns the following information about the processing terminal:
 
 ```python
 from payroc import Payroc
+from payroc.environment import PayrocEnvironment
 
 client = Payroc(
-    api_key="YOUR_API_KEY",
+    api_key="x-api-key",
+    environment=PayrocEnvironment.PRODUCTION,
 )
+
 client.boarding.processing_terminals.retrieve(
     processing_terminal_id="1234001",
 )
@@ -5838,7 +5363,7 @@ client.boarding.processing_terminals.retrieve(
 </dl>
 </details>
 
-<details><summary><code>client.boarding.processing_terminals.<a href="src/payroc/boarding/processing_terminals/client.py">retrieve_host_configuration</a>(...) -&gt; AsyncHttpResponse[HostConfiguration]</code></summary>
+<details><summary><code>client.boarding.processing_terminals.<a href="src/payroc/boarding/processing_terminals/client.py">retrieve_host_configuration</a>(...) -> HostConfiguration</code></summary>
 <dl>
 <dd>
 
@@ -5868,10 +5393,13 @@ Our gateway returns the configuration settings for the merchant and the payment 
 
 ```python
 from payroc import Payroc
+from payroc.environment import PayrocEnvironment
 
 client = Payroc(
-    api_key="YOUR_API_KEY",
+    api_key="x-api-key",
+    environment=PayrocEnvironment.PRODUCTION,
 )
+
 client.boarding.processing_terminals.retrieve_host_configuration(
     processing_terminal_id="1234001",
 )
@@ -5911,7 +5439,7 @@ client.boarding.processing_terminals.retrieve_host_configuration(
 </details>
 
 ## Boarding Contacts
-<details><summary><code>client.boarding.contacts.<a href="src/payroc/boarding/contacts/client.py">retrieve</a>(...) -&gt; AsyncHttpResponse[Contact]</code></summary>
+<details><summary><code>client.boarding.contacts.<a href="src/payroc/boarding/contacts/client.py">retrieve</a>(...) -> Contact</code></summary>
 <dl>
 <dd>
 
@@ -5948,10 +5476,13 @@ Our gateway returns the following information about a contact:
 
 ```python
 from payroc import Payroc
+from payroc.environment import PayrocEnvironment
 
 client = Payroc(
-    api_key="YOUR_API_KEY",
+    api_key="x-api-key",
+    environment=PayrocEnvironment.PRODUCTION,
 )
+
 client.boarding.contacts.retrieve(
     contact_id=1,
 )
@@ -5990,7 +5521,7 @@ client.boarding.contacts.retrieve(
 </dl>
 </details>
 
-<details><summary><code>client.boarding.contacts.<a href="src/payroc/boarding/contacts/client.py">update</a>(...) -&gt; AsyncHttpResponse[None]</code></summary>
+<details><summary><code>client.boarding.contacts.<a href="src/payroc/boarding/contacts/client.py">update</a>(...)</code></summary>
 <dl>
 <dd>
 
@@ -6028,11 +5559,14 @@ You can update the following details about a contact:
 <dd>
 
 ```python
-from payroc import ContactMethod_Email, Identifier, Payroc
+from payroc import Payroc, Identifier
+from payroc.environment import PayrocEnvironment
 
 client = Payroc(
-    api_key="YOUR_API_KEY",
+    api_key="x-api-key",
+    environment=PayrocEnvironment.PRODUCTION,
 )
+
 client.boarding.contacts.update(
     contact_id_=1,
     type="manager",
@@ -6046,9 +5580,10 @@ client.boarding.contacts.update(
         )
     ],
     contact_methods=[
-        ContactMethod_Email(
-            value="jane.doe@example.com",
-        )
+        {
+            "type": "email",
+            "value": "jane.doe@example.com"
+        }
     ],
 )
 
@@ -6066,7 +5601,7 @@ client.boarding.contacts.update(
 <dl>
 <dd>
 
-**contact_id_:** `int` — Unique identifier for the contact.
+**contact_id:** `int` — Unique identifier for the contact.
     
 </dd>
 </dl>
@@ -6074,65 +5609,7 @@ client.boarding.contacts.update(
 <dl>
 <dd>
 
-**type:** `ContactType` — Type of contact.
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**first_name:** `str` — Contact's first name.
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**last_name:** `str` — Contact's last name.
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**identifiers:** `typing.Sequence[Identifier]` — Array of identifier objects.
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**contact_methods:** `typing.Sequence[ContactMethod]` 
-
-Array of polymorphic objects, which contain contact information.  
-
-**Note:** If you are adding information about an owner, you must provide at least an email address. If you are adding information about a contact, you must provide at least a contact number.   
-
-The value of the type parameter determines which variant you should use:  
--	`email` - Email address 
--	`phone` - Phone number
--	`mobile` - Mobile number
--	`fax` - Fax number
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**contact_id:** `typing.Optional[int]` — Unique identifier of the contact.
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**middle_name:** `typing.Optional[str]` — Contact's middle name.
+**request:** `Contact` 
     
 </dd>
 </dl>
@@ -6152,7 +5629,7 @@ The value of the type parameter determines which variant you should use:
 </dl>
 </details>
 
-<details><summary><code>client.boarding.contacts.<a href="src/payroc/boarding/contacts/client.py">delete</a>(...) -&gt; AsyncHttpResponse[None]</code></summary>
+<details><summary><code>client.boarding.contacts.<a href="src/payroc/boarding/contacts/client.py">delete</a>(...)</code></summary>
 <dl>
 <dd>
 
@@ -6184,10 +5661,13 @@ To delete a contact, you need their contactId. Our gateway returned the contactI
 
 ```python
 from payroc import Payroc
+from payroc.environment import PayrocEnvironment
 
 client = Payroc(
-    api_key="YOUR_API_KEY",
+    api_key="x-api-key",
+    environment=PayrocEnvironment.PRODUCTION,
 )
+
 client.boarding.contacts.delete(
     contact_id=1,
 )
@@ -6227,7 +5707,7 @@ client.boarding.contacts.delete(
 </details>
 
 ## Boarding TerminalOrders
-<details><summary><code>client.boarding.terminal_orders.<a href="src/payroc/boarding/terminal_orders/client.py">retrieve</a>(...) -&gt; AsyncHttpResponse[TerminalOrder]</code></summary>
+<details><summary><code>client.boarding.terminal_orders.<a href="src/payroc/boarding/terminal_orders/client.py">retrieve</a>(...) -> TerminalOrder</code></summary>
 <dl>
 <dd>
 
@@ -6267,10 +5747,13 @@ Our gateway returns the following information about the terminal order:
 
 ```python
 from payroc import Payroc
+from payroc.environment import PayrocEnvironment
 
 client = Payroc(
-    api_key="YOUR_API_KEY",
+    api_key="x-api-key",
+    environment=PayrocEnvironment.PRODUCTION,
 )
+
 client.boarding.terminal_orders.retrieve(
     terminal_order_id="12345",
 )
@@ -6310,7 +5793,7 @@ client.boarding.terminal_orders.retrieve(
 </details>
 
 ## CardPayments Payments
-<details><summary><code>client.card_payments.payments.<a href="src/payroc/card_payments/payments/client.py">list</a>(...) -&gt; AsyncPayrocPager[RetrievedPayment, PaymentPaginatedListForRead]</code></summary>
+<details><summary><code>client.card_payments.payments.<a href="src/payroc/card_payments/payments/client.py">list</a>(...) -> PaymentPaginatedListForRead</code></summary>
 <dl>
 <dd>
 
@@ -6350,14 +5833,16 @@ For each transaction, we also return the paymentId and an optional secureTokenId
 <dd>
 
 ```python
+from payroc import Payroc
+from payroc.environment import PayrocEnvironment
 import datetime
 
-from payroc import Payroc
-
 client = Payroc(
-    api_key="YOUR_API_KEY",
+    api_key="x-api-key",
+    environment=PayrocEnvironment.PRODUCTION,
 )
-response = client.card_payments.payments.list(
+
+client.card_payments.payments.list(
     processing_terminal_id="1234001",
     order_id="OrderRef6543",
     operator="Jane",
@@ -6365,26 +5850,15 @@ response = client.card_payments.payments.list(
     first_6="453985",
     last_4="7062",
     tender="ebt",
-    date_from=datetime.datetime.fromisoformat(
-        "2024-07-01 15:30:00+00:00",
-    ),
-    date_to=datetime.datetime.fromisoformat(
-        "2024-07-03 15:30:00+00:00",
-    ),
+    date_from=datetime.datetime.fromisoformat("2024-07-01T15:30:00+00:00"),
+    date_to=datetime.datetime.fromisoformat("2024-07-03T15:30:00+00:00"),
     settlement_state="settled",
-    settlement_date=datetime.date.fromisoformat(
-        "2024-07-02",
-    ),
+    settlement_date=datetime.date.fromisoformat("2024-07-02"),
     payment_link_id="JZURRJBUPS",
     before="2571",
     after="8516",
     limit=1,
 )
-for item in response:
-    yield item
-# alternatively, you can paginate page-by-page
-for page in response.iter_pages():
-    yield page
 
 ```
 </dd>
@@ -6456,12 +5930,7 @@ for page in response.iter_pages():
 <dl>
 <dd>
 
-**tip_mode:** `typing.Optional[
-    typing.Union[
-        ListPaymentsRequestTipModeItem,
-        typing.Sequence[ListPaymentsRequestTipModeItem],
-    ]
-]` — Filter payments by tip.
+**tip_mode:** `typing.Optional[typing.Union[ListPaymentsRequestTipModeItem, typing.Sequence[ListPaymentsRequestTipModeItem]]]` — Filter payments by tip.
     
 </dd>
 </dl>
@@ -6469,12 +5938,7 @@ for page in response.iter_pages():
 <dl>
 <dd>
 
-**type:** `typing.Optional[
-    typing.Union[
-        ListPaymentsRequestTypeItem,
-        typing.Sequence[ListPaymentsRequestTypeItem],
-    ]
-]` — Filter payments by transaction type.
+**type:** `typing.Optional[typing.Union[ListPaymentsRequestTypeItem, typing.Sequence[ListPaymentsRequestTypeItem]]]` — Filter payments by transaction type.
     
 </dd>
 </dl>
@@ -6482,12 +5946,7 @@ for page in response.iter_pages():
 <dl>
 <dd>
 
-**status:** `typing.Optional[
-    typing.Union[
-        ListPaymentsRequestStatusItem,
-        typing.Sequence[ListPaymentsRequestStatusItem],
-    ]
-]` — Filter payments by the status of the transaction.
+**status:** `typing.Optional[typing.Union[ListPaymentsRequestStatusItem, typing.Sequence[ListPaymentsRequestStatusItem]]]` — Filter payments by the status of the transaction.
     
 </dd>
 </dl>
@@ -6495,7 +5954,7 @@ for page in response.iter_pages():
 <dl>
 <dd>
 
-**date_from:** `typing.Optional[dt.datetime]` — Filter by payments that the processor processed after a specific date. The date format follows the ISO 8601 standard.
+**date_from:** `typing.Optional[datetime.datetime]` — Filter by payments that the processor processed after a specific date. The date format follows the ISO 8601 standard.
     
 </dd>
 </dl>
@@ -6503,7 +5962,7 @@ for page in response.iter_pages():
 <dl>
 <dd>
 
-**date_to:** `typing.Optional[dt.datetime]` — Filter by payments that the processer processed before a specific date. The date format follows the ISO 8601 standard.
+**date_to:** `typing.Optional[datetime.datetime]` — Filter by payments that the processer processed before a specific date. The date format follows the ISO 8601 standard.
     
 </dd>
 </dl>
@@ -6519,7 +5978,7 @@ for page in response.iter_pages():
 <dl>
 <dd>
 
-**settlement_date:** `typing.Optional[dt.date]` — Filter by payments that the processor settled on a specific date in the format **YYYY-MM-DD**.
+**settlement_date:** `typing.Optional[datetime.date]` — Filter by payments that the processor settled on a specific date in the format **YYYY-MM-DD**.
     
 </dd>
 </dl>
@@ -6579,7 +6038,7 @@ You can’t send the after parameter in the same request as the before parameter
 </dl>
 </details>
 
-<details><summary><code>client.card_payments.payments.<a href="src/payroc/card_payments/payments/client.py">create</a>(...) -&gt; AsyncHttpResponse[Payment]</code></summary>
+<details><summary><code>client.card_payments.payments.<a href="src/payroc/card_payments/payments/client.py">create</a>(...) -> Payment</code></summary>
 <dl>
 <dd>
 
@@ -6634,21 +6093,14 @@ Our Create Payment method also supports the following features:
 <dd>
 
 ```python
-from payroc import (
-    Address,
-    CardPayloadCardDetails_Raw,
-    Customer,
-    CustomField,
-    Device,
-    PaymentOrderRequest,
-    Payroc,
-    Shipping,
-)
-from payroc.card_payments.payments import PaymentRequestPaymentMethod_Card
+from payroc import Payroc, PaymentOrderRequest, Customer, Address, Shipping, Device, CustomField
+from payroc.environment import PayrocEnvironment
 
 client = Payroc(
-    api_key="YOUR_API_KEY",
+    api_key="x-api-key",
+    environment=PayrocEnvironment.PRODUCTION,
 )
+
 client.card_payments.payments.create(
     idempotency_key="8e03978e-40d5-43e8-bc93-6894a57f9324",
     channel="web",
@@ -6685,15 +6137,17 @@ client.card_payments.payments.create(
             ),
         ),
     ),
-    payment_method=PaymentRequestPaymentMethod_Card(
-        card_details=CardPayloadCardDetails_Raw(
-            device=Device(
+    payment_method={
+        "type": "card",
+        "card_details": {
+            "entry_method": "raw",
+            "device": Device(
                 model="bbposChp",
                 serial_number="1850010868",
             ),
-            raw_data="A1B2C3D4E5F67890ABCD1234567890ABCDEF1234567890ABCDEF1234567890ABCDEF",
-        ),
-    ),
+            "raw_data": "A1B2C3D4E5F67890ABCD1234567890ABCDEF1234567890ABCDEF1234567890ABCDEF"
+        }
+    },
     custom_fields=[
         CustomField(
             name="yourCustomField",
@@ -6844,7 +6298,7 @@ Indicates if we should immediately settle the sale transaction. The merchant can
 <dl>
 <dd>
 
-**custom_fields:** `typing.Optional[typing.Sequence[CustomField]]` — Array of customField objects.
+**custom_fields:** `typing.Optional[typing.List[CustomField]]` — Array of customField objects.
     
 </dd>
 </dl>
@@ -6864,7 +6318,7 @@ Indicates if we should immediately settle the sale transaction. The merchant can
 </dl>
 </details>
 
-<details><summary><code>client.card_payments.payments.<a href="src/payroc/card_payments/payments/client.py">retrieve</a>(...) -&gt; AsyncHttpResponse[RetrievedPayment]</code></summary>
+<details><summary><code>client.card_payments.payments.<a href="src/payroc/card_payments/payments/client.py">retrieve</a>(...) -> RetrievedPayment</code></summary>
 <dl>
 <dd>
 
@@ -6905,10 +6359,13 @@ If the merchant saved the customer's card details, our gateway returns a secureT
 
 ```python
 from payroc import Payroc
+from payroc.environment import PayrocEnvironment
 
 client = Payroc(
-    api_key="YOUR_API_KEY",
+    api_key="x-api-key",
+    environment=PayrocEnvironment.PRODUCTION,
 )
+
 client.card_payments.payments.retrieve(
     payment_id="M2MJOG6O2Y",
 )
@@ -6947,7 +6404,7 @@ client.card_payments.payments.retrieve(
 </dl>
 </details>
 
-<details><summary><code>client.card_payments.payments.<a href="src/payroc/card_payments/payments/client.py">adjust</a>(...) -&gt; AsyncHttpResponse[Payment]</code></summary>
+<details><summary><code>client.card_payments.payments.<a href="src/payroc/card_payments/payments/client.py">adjust</a>(...) -> Payment</code></summary>
 <dl>
 <dd>
 
@@ -6987,22 +6444,24 @@ Our gateway returns information about the adjusted payment, including informatio
 
 ```python
 from payroc import Payroc
-from payroc.card_payments.payments import (
-    PaymentAdjustmentAdjustmentsItem_Customer,
-    PaymentAdjustmentAdjustmentsItem_Order,
-)
+from payroc.environment import PayrocEnvironment
 
 client = Payroc(
-    api_key="YOUR_API_KEY",
+    api_key="x-api-key",
+    environment=PayrocEnvironment.PRODUCTION,
 )
+
 client.card_payments.payments.adjust(
     payment_id="M2MJOG6O2Y",
     idempotency_key="8e03978e-40d5-43e8-bc93-6894a57f9324",
     adjustments=[
-        PaymentAdjustmentAdjustmentsItem_Customer(),
-        PaymentAdjustmentAdjustmentsItem_Order(
-            amount=4999,
-        ),
+        {
+            "type": "customer"
+        },
+        {
+            "type": "order",
+            "amount": 4999
+        }
     ],
 )
 
@@ -7036,7 +6495,7 @@ client.card_payments.payments.adjust(
 <dl>
 <dd>
 
-**adjustments:** `typing.Sequence[PaymentAdjustmentAdjustmentsItem]` 
+**adjustments:** `typing.List[PaymentAdjustmentAdjustmentsItem]` 
 
 Array of polymorphic objects which contain information about adjustments to a payment.  
 
@@ -7072,7 +6531,7 @@ The value of the type parameter determines which variant you should use:
 </dl>
 </details>
 
-<details><summary><code>client.card_payments.payments.<a href="src/payroc/card_payments/payments/client.py">capture</a>(...) -&gt; AsyncHttpResponse[Payment]</code></summary>
+<details><summary><code>client.card_payments.payments.<a href="src/payroc/card_payments/payments/client.py">capture</a>(...) -> Payment</code></summary>
 <dl>
 <dd>
 
@@ -7112,11 +6571,14 @@ If your request is successful, our gateway takes the amount from the payment car
 <dd>
 
 ```python
-from payroc import ItemizedBreakdownRequest, LineItemRequest, Payroc
+from payroc import Payroc, ItemizedBreakdownRequest, LineItemRequest
+from payroc.environment import PayrocEnvironment
 
 client = Payroc(
-    api_key="YOUR_API_KEY",
+    api_key="x-api-key",
+    environment=PayrocEnvironment.PRODUCTION,
 )
+
 client.card_payments.payments.capture(
     payment_id="M2MJOG6O2Y",
     idempotency_key="8e03978e-40d5-43e8-bc93-6894a57f9324",
@@ -7130,7 +6592,7 @@ client.card_payments.payments.capture(
         items=[
             LineItemRequest(
                 unit_price=4000,
-                quantity=1.0,
+                quantity=1,
             )
         ],
     ),
@@ -7214,7 +6676,7 @@ Amount that the merchant wants to capture. The value is in the currency's lowest
 </details>
 
 ## CardPayments Refunds
-<details><summary><code>client.card_payments.refunds.<a href="src/payroc/card_payments/refunds/client.py">reverse</a>(...) -&gt; AsyncHttpResponse[Payment]</code></summary>
+<details><summary><code>client.card_payments.refunds.<a href="src/payroc/card_payments/refunds/client.py">reverse</a>(...) -> Payment</code></summary>
 <dl>
 <dd>
 
@@ -7248,10 +6710,13 @@ If your request is successful, our gateway removes the payment from the merchant
 
 ```python
 from payroc import Payroc
+from payroc.environment import PayrocEnvironment
 
 client = Payroc(
-    api_key="YOUR_API_KEY",
+    api_key="x-api-key",
+    environment=PayrocEnvironment.PRODUCTION,
 )
+
 client.card_payments.refunds.reverse(
     payment_id="M2MJOG6O2Y",
     idempotency_key="8e03978e-40d5-43e8-bc93-6894a57f9324",
@@ -7319,7 +6784,7 @@ Amount of the payment that the merchant wants to reverse. The value is in the cu
 </dl>
 </details>
 
-<details><summary><code>client.card_payments.refunds.<a href="src/payroc/card_payments/refunds/client.py">create_referenced_refund</a>(...) -&gt; AsyncHttpResponse[Payment]</code></summary>
+<details><summary><code>client.card_payments.refunds.<a href="src/payroc/card_payments/refunds/client.py">create_referenced_refund</a>(...) -> Payment</code></summary>
 <dl>
 <dd>
 
@@ -7358,10 +6823,13 @@ If your refund is successful, our gateway returns the payment amount to the card
 
 ```python
 from payroc import Payroc
+from payroc.environment import PayrocEnvironment
 
 client = Payroc(
-    api_key="YOUR_API_KEY",
+    api_key="x-api-key",
+    environment=PayrocEnvironment.PRODUCTION,
 )
+
 client.card_payments.refunds.create_referenced_refund(
     payment_id="M2MJOG6O2Y",
     idempotency_key="8e03978e-40d5-43e8-bc93-6894a57f9324",
@@ -7435,7 +6903,7 @@ client.card_payments.refunds.create_referenced_refund(
 </dl>
 </details>
 
-<details><summary><code>client.card_payments.refunds.<a href="src/payroc/card_payments/refunds/client.py">list</a>(...) -&gt; AsyncPayrocPager[RetrievedRefund, RefundPaginatedList]</code></summary>
+<details><summary><code>client.card_payments.refunds.<a href="src/payroc/card_payments/refunds/client.py">list</a>(...) -> RefundPaginatedList</code></summary>
 <dl>
 <dd>
 
@@ -7472,14 +6940,16 @@ For referenced refunds, our gateway also returns details about the payment that 
 <dd>
 
 ```python
+from payroc import Payroc
+from payroc.environment import PayrocEnvironment
 import datetime
 
-from payroc import Payroc
-
 client = Payroc(
-    api_key="YOUR_API_KEY",
+    api_key="x-api-key",
+    environment=PayrocEnvironment.PRODUCTION,
 )
-response = client.card_payments.refunds.list(
+
+client.card_payments.refunds.list(
     processing_terminal_id="1234001",
     order_id="OrderRef6543",
     operator="Jane",
@@ -7487,25 +6957,14 @@ response = client.card_payments.refunds.list(
     first_6="453985",
     last_4="7062",
     tender="ebt",
-    date_from=datetime.datetime.fromisoformat(
-        "2024-07-01 15:30:00+00:00",
-    ),
-    date_to=datetime.datetime.fromisoformat(
-        "2024-07-03 15:30:00+00:00",
-    ),
+    date_from=datetime.datetime.fromisoformat("2024-07-01T15:30:00+00:00"),
+    date_to=datetime.datetime.fromisoformat("2024-07-03T15:30:00+00:00"),
     settlement_state="settled",
-    settlement_date=datetime.date.fromisoformat(
-        "2024-07-02",
-    ),
+    settlement_date=datetime.date.fromisoformat("2024-07-02"),
     before="2571",
     after="8516",
     limit=1,
 )
-for item in response:
-    yield item
-# alternatively, you can paginate page-by-page
-for page in response.iter_pages():
-    yield page
 
 ```
 </dd>
@@ -7577,12 +7036,7 @@ for page in response.iter_pages():
 <dl>
 <dd>
 
-**status:** `typing.Optional[
-    typing.Union[
-        ListRefundsRequestStatusItem,
-        typing.Sequence[ListRefundsRequestStatusItem],
-    ]
-]` — Filter refunds by the current status of the refund.
+**status:** `typing.Optional[typing.Union[ListRefundsRequestStatusItem, typing.Sequence[ListRefundsRequestStatusItem]]]` — Filter refunds by the current status of the refund.
     
 </dd>
 </dl>
@@ -7590,7 +7044,7 @@ for page in response.iter_pages():
 <dl>
 <dd>
 
-**date_from:** `typing.Optional[dt.datetime]` — Filter by refunds processed after a specific date. The date format follows the ISO 8601 standard.
+**date_from:** `typing.Optional[datetime.datetime]` — Filter by refunds processed after a specific date. The date format follows the ISO 8601 standard.
     
 </dd>
 </dl>
@@ -7598,7 +7052,7 @@ for page in response.iter_pages():
 <dl>
 <dd>
 
-**date_to:** `typing.Optional[dt.datetime]` — Filter by refunds processed before a specific date. The date format follows the ISO 8601 standard.
+**date_to:** `typing.Optional[datetime.datetime]` — Filter by refunds processed before a specific date. The date format follows the ISO 8601 standard.
     
 </dd>
 </dl>
@@ -7614,7 +7068,7 @@ for page in response.iter_pages():
 <dl>
 <dd>
 
-**settlement_date:** `typing.Optional[dt.date]` — Date the transaction was settled.
+**settlement_date:** `typing.Optional[datetime.date]` — Date the transaction was settled.
     
 </dd>
 </dl>
@@ -7666,7 +7120,7 @@ You can’t send the after parameter in the same request as the before parameter
 </dl>
 </details>
 
-<details><summary><code>client.card_payments.refunds.<a href="src/payroc/card_payments/refunds/client.py">create_unreferenced_refund</a>(...) -&gt; AsyncHttpResponse[RetrievedRefund]</code></summary>
+<details><summary><code>client.card_payments.refunds.<a href="src/payroc/card_payments/refunds/client.py">create_unreferenced_refund</a>(...) -> RetrievedRefund</code></summary>
 <dl>
 <dd>
 
@@ -7703,18 +7157,14 @@ In the response, our gateway returns information about the refund and a refundId
 <dd>
 
 ```python
-from payroc import (
-    CardPayloadCardDetails_Raw,
-    CustomField,
-    Device,
-    Payroc,
-    RefundOrder,
-)
-from payroc.card_payments.refunds import UnreferencedRefundRefundMethod_Card
+from payroc import Payroc, RefundOrder, Device, CustomField
+from payroc.environment import PayrocEnvironment
 
 client = Payroc(
-    api_key="YOUR_API_KEY",
+    api_key="x-api-key",
+    environment=PayrocEnvironment.PRODUCTION,
 )
+
 client.card_payments.refunds.create_unreferenced_refund(
     idempotency_key="8e03978e-40d5-43e8-bc93-6894a57f9324",
     channel="pos",
@@ -7725,15 +7175,17 @@ client.card_payments.refunds.create_unreferenced_refund(
         amount=4999,
         currency="USD",
     ),
-    refund_method=UnreferencedRefundRefundMethod_Card(
-        card_details=CardPayloadCardDetails_Raw(
-            device=Device(
+    refund_method={
+        "type": "card",
+        "card_details": {
+            "entry_method": "raw",
+            "device": Device(
                 model="bbposChp",
                 serial_number="1850010868",
             ),
-            raw_data="A1B2C3D4E5F67890ABCD1234567890ABCDEF1234567890ABCDEF1234567890ABCDEF",
-        ),
-    ),
+            "raw_data": "A1B2C3D4E5F67890ABCD1234567890ABCDEF1234567890ABCDEF1234567890ABCDEF"
+        }
+    },
     custom_fields=[
         CustomField(
             name="yourCustomField",
@@ -7826,7 +7278,7 @@ The value of the type parameter determines which variant you should use:
 <dl>
 <dd>
 
-**custom_fields:** `typing.Optional[typing.Sequence[CustomField]]` — Array of customField objects.
+**custom_fields:** `typing.Optional[typing.List[CustomField]]` — Array of customField objects.
     
 </dd>
 </dl>
@@ -7846,7 +7298,7 @@ The value of the type parameter determines which variant you should use:
 </dl>
 </details>
 
-<details><summary><code>client.card_payments.refunds.<a href="src/payroc/card_payments/refunds/client.py">retrieve</a>(...) -&gt; AsyncHttpResponse[RetrievedRefund]</code></summary>
+<details><summary><code>client.card_payments.refunds.<a href="src/payroc/card_payments/refunds/client.py">retrieve</a>(...) -> RetrievedRefund</code></summary>
 <dl>
 <dd>
 
@@ -7885,10 +7337,13 @@ If the refund is a referenced refund, our gateway also returns details about the
 
 ```python
 from payroc import Payroc
+from payroc.environment import PayrocEnvironment
 
 client = Payroc(
-    api_key="YOUR_API_KEY",
+    api_key="x-api-key",
+    environment=PayrocEnvironment.PRODUCTION,
 )
+
 client.card_payments.refunds.retrieve(
     refund_id="CD3HN88U9F",
 )
@@ -7927,7 +7382,7 @@ client.card_payments.refunds.retrieve(
 </dl>
 </details>
 
-<details><summary><code>client.card_payments.refunds.<a href="src/payroc/card_payments/refunds/client.py">adjust</a>(...) -&gt; AsyncHttpResponse[RetrievedRefund]</code></summary>
+<details><summary><code>client.card_payments.refunds.<a href="src/payroc/card_payments/refunds/client.py">adjust</a>(...) -> RetrievedRefund</code></summary>
 <dl>
 <dd>
 
@@ -7970,18 +7425,22 @@ If the refund is a referenced refund, our gateway also returns details about the
 
 ```python
 from payroc import Payroc
-from payroc.card_payments.refunds import (
-    RefundAdjustmentAdjustmentsItem_Customer,
-)
+from payroc.environment import PayrocEnvironment
 
 client = Payroc(
-    api_key="YOUR_API_KEY",
+    api_key="x-api-key",
+    environment=PayrocEnvironment.PRODUCTION,
 )
+
 client.card_payments.refunds.adjust(
     refund_id="CD3HN88U9F",
     idempotency_key="8e03978e-40d5-43e8-bc93-6894a57f9324",
     operator="Jane",
-    adjustments=[RefundAdjustmentAdjustmentsItem_Customer()],
+    adjustments=[
+        {
+            "type": "customer"
+        }
+    ],
 )
 
 ```
@@ -8014,7 +7473,7 @@ client.card_payments.refunds.adjust(
 <dl>
 <dd>
 
-**adjustments:** `typing.Sequence[RefundAdjustmentAdjustmentsItem]` 
+**adjustments:** `typing.List[RefundAdjustmentAdjustmentsItem]` 
 
 Array of polymorphic objects that contain information about adjustments to the refund.  
 
@@ -8048,7 +7507,7 @@ The value of the type parameter determines which variant you should use:
 </dl>
 </details>
 
-<details><summary><code>client.card_payments.refunds.<a href="src/payroc/card_payments/refunds/client.py">reverse_refund</a>(...) -&gt; AsyncHttpResponse[RetrievedRefund]</code></summary>
+<details><summary><code>client.card_payments.refunds.<a href="src/payroc/card_payments/refunds/client.py">reverse_refund</a>(...) -> RetrievedRefund</code></summary>
 <dl>
 <dd>
 
@@ -8082,10 +7541,13 @@ If your request is successful, the gateway removes the refund from the merchant�
 
 ```python
 from payroc import Payroc
+from payroc.environment import PayrocEnvironment
 
 client = Payroc(
-    api_key="YOUR_API_KEY",
+    api_key="x-api-key",
+    environment=PayrocEnvironment.PRODUCTION,
 )
+
 client.card_payments.refunds.reverse_refund(
     refund_id="CD3HN88U9F",
     idempotency_key="8e03978e-40d5-43e8-bc93-6894a57f9324",
@@ -8134,7 +7596,7 @@ client.card_payments.refunds.reverse_refund(
 </details>
 
 ## Funding FundingRecipients
-<details><summary><code>client.funding.funding_recipients.<a href="src/payroc/funding/funding_recipients/client.py">list</a>(...) -&gt; AsyncPayrocPager[FundingRecipient, PaginatedFundRecipients]</code></summary>
+<details><summary><code>client.funding.funding_recipients.<a href="src/payroc/funding/funding_recipients/client.py">list</a>(...) -> PaginatedFundRecipients</code></summary>
 <dl>
 <dd>
 
@@ -8171,20 +7633,18 @@ For each funding recipient, we also return the recipientId, which you can use to
 
 ```python
 from payroc import Payroc
+from payroc.environment import PayrocEnvironment
 
 client = Payroc(
-    api_key="YOUR_API_KEY",
+    api_key="x-api-key",
+    environment=PayrocEnvironment.PRODUCTION,
 )
-response = client.funding.funding_recipients.list(
+
+client.funding.funding_recipients.list(
     before="2571",
     after="8516",
     limit=1,
 )
-for item in response:
-    yield item
-# alternatively, you can paginate page-by-page
-for page in response.iter_pages():
-    yield page
 
 ```
 </dd>
@@ -8244,7 +7704,7 @@ You can’t send the after parameter in the same request as the before parameter
 </dl>
 </details>
 
-<details><summary><code>client.funding.funding_recipients.<a href="src/payroc/funding/funding_recipients/client.py">create</a>(...) -&gt; AsyncHttpResponse[FundingRecipient]</code></summary>
+<details><summary><code>client.funding.funding_recipients.<a href="src/payroc/funding/funding_recipients/client.py">create</a>(...) -> FundingRecipient</code></summary>
 <dl>
 <dd>
 
@@ -8281,23 +7741,15 @@ Our gateway returns the recipientId of the funding recipient, which you can use 
 <dd>
 
 ```python
+from payroc import Payroc, Address, Owner, Identifier, OwnerRelationship, FundingAccount
+from payroc.environment import PayrocEnvironment
 import datetime
 
-from payroc import (
-    Address,
-    ContactMethod_Email,
-    ContactMethod_Phone,
-    FundingAccount,
-    Identifier,
-    Owner,
-    OwnerRelationship,
-    PaymentMethodsItem_Ach,
-    Payroc,
+client = Payroc(
+    api_key="x-api-key",
+    environment=PayrocEnvironment.PRODUCTION,
 )
 
-client = Payroc(
-    api_key="YOUR_API_KEY",
-)
 client.funding.funding_recipients.create(
     idempotency_key="8e03978e-40d5-43e8-bc93-6894a57f9324",
     recipient_type="privateCorporation",
@@ -8313,22 +7765,24 @@ client.funding.funding_recipients.create(
         postal_code="60056",
     ),
     contact_methods=[
-        ContactMethod_Email(
-            value="jane.doe@example.com",
-        ),
-        ContactMethod_Phone(
-            value="2025550164",
-        ),
+        {
+            "type": "email",
+            "value": "jane.doe@example.com"
+        },
+        {
+            "type": "phone",
+            "value": "2025550164"
+        }
     ],
-    metadata={"yourCustomField": "abc123"},
+    metadata={
+        "yourCustomField": "abc123"
+    },
     owners=[
         Owner(
             first_name="Jane",
             middle_name="Helen",
             last_name="Doe",
-            date_of_birth=datetime.date.fromisoformat(
-                "1964-03-22",
-            ),
+            date_of_birth=datetime.date.fromisoformat("1964-03-22"),
             address=Address(
                 address_1="1 Example Ave.",
                 city="Chicago",
@@ -8343,12 +7797,14 @@ client.funding.funding_recipients.create(
                 )
             ],
             contact_methods=[
-                ContactMethod_Email(
-                    value="jane.doe@example.com",
-                ),
-                ContactMethod_Phone(
-                    value="2025550164",
-                ),
+                {
+                    "type": "email",
+                    "value": "jane.doe@example.com"
+                },
+                {
+                    "type": "phone",
+                    "value": "2025550164"
+                }
             ],
             relationship=OwnerRelationship(
                 equity_percentage=48.5,
@@ -8363,7 +7819,11 @@ client.funding.funding_recipients.create(
             type="checking",
             use="credit",
             name_on_account="Jane Doe",
-            payment_methods=[PaymentMethodsItem_Ach()],
+            payment_methods=[
+                {
+                    "type": "ach"
+                }
+            ],
         )
     ],
 )
@@ -8422,7 +7882,7 @@ client.funding.funding_recipients.create(
 <dl>
 <dd>
 
-**contact_methods:** `typing.Sequence[ContactMethod]` 
+**contact_methods:** `typing.List[ContactMethod]` 
 
 Array of polymorphic objects, which contain contact information.  
 
@@ -8440,7 +7900,7 @@ The value of the type parameter determines which variant you should use:
 <dl>
 <dd>
 
-**owners:** `typing.Sequence[Owner]` — Array of owner objects. Each object contains information about an individual who owns or manages the funding recipient.
+**owners:** `typing.List[Owner]` — Array of owner objects. Each object contains information about an individual who owns or manages the funding recipient.
     
 </dd>
 </dl>
@@ -8448,7 +7908,7 @@ The value of the type parameter determines which variant you should use:
 <dl>
 <dd>
 
-**funding_accounts:** `typing.Sequence[FundingAccount]` — Array of fundingAccount objects that you can use to add funding accounts to the funding recipient.
+**funding_accounts:** `typing.List[FundingAccount]` — Array of fundingAccount objects that you can use to add funding accounts to the funding recipient.
     
 </dd>
 </dl>
@@ -8484,7 +7944,7 @@ The value of the type parameter determines which variant you should use:
 </dl>
 </details>
 
-<details><summary><code>client.funding.funding_recipients.<a href="src/payroc/funding/funding_recipients/client.py">retrieve</a>(...) -&gt; AsyncHttpResponse[FundingRecipient]</code></summary>
+<details><summary><code>client.funding.funding_recipients.<a href="src/payroc/funding/funding_recipients/client.py">retrieve</a>(...) -> FundingRecipient</code></summary>
 <dl>
 <dd>
 
@@ -8522,10 +7982,13 @@ Our gateway returns the following information about the funding recipient:
 
 ```python
 from payroc import Payroc
+from payroc.environment import PayrocEnvironment
 
 client = Payroc(
-    api_key="YOUR_API_KEY",
+    api_key="x-api-key",
+    environment=PayrocEnvironment.PRODUCTION,
 )
+
 client.funding.funding_recipients.retrieve(
     recipient_id=1,
 )
@@ -8564,7 +8027,7 @@ client.funding.funding_recipients.retrieve(
 </dl>
 </details>
 
-<details><summary><code>client.funding.funding_recipients.<a href="src/payroc/funding/funding_recipients/client.py">update</a>(...) -&gt; AsyncHttpResponse[None]</code></summary>
+<details><summary><code>client.funding.funding_recipients.<a href="src/payroc/funding/funding_recipients/client.py">update</a>(...)</code></summary>
 <dl>
 <dd>
 
@@ -8600,20 +8063,14 @@ You can update the following details of a funding recipient:
 <dd>
 
 ```python
-from payroc import (
-    Address,
-    ContactMethod_Email,
-    ContactMethod_Phone,
-    FundingRecipientFundingAccountsItem,
-    FundingRecipientFundingAccountsItemLink,
-    FundingRecipientOwnersItem,
-    FundingRecipientOwnersItemLink,
-    Payroc,
-)
+from payroc import Payroc, Address, FundingRecipientOwnersItem, FundingRecipientOwnersItemLink, FundingRecipientFundingAccountsItem, FundingRecipientFundingAccountsItemLink
+from payroc.environment import PayrocEnvironment
 
 client = Payroc(
-    api_key="YOUR_API_KEY",
+    api_key="x-api-key",
+    environment=PayrocEnvironment.PRODUCTION,
 )
+
 client.funding.funding_recipients.update(
     recipient_id_=1,
     recipient_type="privateCorporation",
@@ -8629,14 +8086,18 @@ client.funding.funding_recipients.update(
         postal_code="60056",
     ),
     contact_methods=[
-        ContactMethod_Email(
-            value="jane.doe@example.com",
-        ),
-        ContactMethod_Phone(
-            value="2025550164",
-        ),
+        {
+            "type": "email",
+            "value": "jane.doe@example.com"
+        },
+        {
+            "type": "phone",
+            "value": "2025550164"
+        }
     ],
-    metadata={"responsiblePerson": "Jane Doe"},
+    metadata={
+        "responsiblePerson": "Jane Doe"
+    },
     owners=[
         FundingRecipientOwnersItem(
             owner_id=12346,
@@ -8674,7 +8135,7 @@ client.funding.funding_recipients.update(
 <dl>
 <dd>
 
-**recipient_id_:** `int` — Unique identifier that we assigned to the funding recipient.
+**recipient_id:** `int` — Unique identifier that we assigned to the funding recipient.
     
 </dd>
 </dl>
@@ -8682,111 +8143,7 @@ client.funding.funding_recipients.update(
 <dl>
 <dd>
 
-**recipient_type:** `FundingRecipientRecipientType` — Type or legal structure of the funding recipient.
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**tax_id:** `str` — Employer identification number (EIN) or Social Security number (SSN).
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**doing_business_as:** `str` — Legal name of the business or organization.
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**address:** `Address` — Polymorphic object that contains address information for a funding recipient.
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**contact_methods:** `typing.Sequence[ContactMethod]` 
-
-Array of polymorphic objects, which contain contact information.  
-
-The value of the type parameter determines which variant you should use:  
--	`email` - Email address 
--	`phone` - Phone number
--	`mobile` - Mobile number
--	`fax` - Fax number
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**recipient_id:** `typing.Optional[int]` — Unique identifier that we assigned to the funding recipient.
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**status:** `typing.Optional[FundingRecipientStatus]` — Indicates if we have approved the funding recipient.
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**created_date:** `typing.Optional[dt.datetime]` — Date the funding recipient was created.
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**last_modified_date:** `typing.Optional[dt.datetime]` — Date the funding recipient was last modified.
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**charity_id:** `typing.Optional[str]` — Government identifier of the charity.
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**metadata:** `typing.Optional[typing.Dict[str, str]]` — [Metadata](https://docs.payroc.com/api/metadata) object you can use to include custom data with your request.
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**owners:** `typing.Optional[typing.Sequence[FundingRecipientOwnersItem]]` — Array of owner objects associated with the funding recipient.
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**funding_accounts:** `typing.Optional[typing.Sequence[FundingRecipientFundingAccountsItem]]` — Array of fundingAccount objects associated with the funding recipient.
+**request:** `FundingRecipient` 
     
 </dd>
 </dl>
@@ -8806,7 +8163,7 @@ The value of the type parameter determines which variant you should use:
 </dl>
 </details>
 
-<details><summary><code>client.funding.funding_recipients.<a href="src/payroc/funding/funding_recipients/client.py">delete</a>(...) -&gt; AsyncHttpResponse[None]</code></summary>
+<details><summary><code>client.funding.funding_recipients.<a href="src/payroc/funding/funding_recipients/client.py">delete</a>(...)</code></summary>
 <dl>
 <dd>
 
@@ -8838,10 +8195,13 @@ To delete a funding recipient, you need its recipientId. Our gateway returned th
 
 ```python
 from payroc import Payroc
+from payroc.environment import PayrocEnvironment
 
 client = Payroc(
-    api_key="YOUR_API_KEY",
+    api_key="x-api-key",
+    environment=PayrocEnvironment.PRODUCTION,
 )
+
 client.funding.funding_recipients.delete(
     recipient_id=1,
 )
@@ -8880,7 +8240,7 @@ client.funding.funding_recipients.delete(
 </dl>
 </details>
 
-<details><summary><code>client.funding.funding_recipients.<a href="src/payroc/funding/funding_recipients/client.py">list_accounts</a>(...) -&gt; AsyncHttpResponse[typing.List[FundingAccount]]</code></summary>
+<details><summary><code>client.funding.funding_recipients.<a href="src/payroc/funding/funding_recipients/client.py">list_accounts</a>(...) -> typing.List[FundingAccount]</code></summary>
 <dl>
 <dd>
 
@@ -8919,10 +8279,13 @@ Our gateway also returns the fundingAccountId, which you can use to run follow-o
 
 ```python
 from payroc import Payroc
+from payroc.environment import PayrocEnvironment
 
 client = Payroc(
-    api_key="YOUR_API_KEY",
+    api_key="x-api-key",
+    environment=PayrocEnvironment.PRODUCTION,
 )
+
 client.funding.funding_recipients.list_accounts(
     recipient_id=1,
 )
@@ -8961,7 +8324,7 @@ client.funding.funding_recipients.list_accounts(
 </dl>
 </details>
 
-<details><summary><code>client.funding.funding_recipients.<a href="src/payroc/funding/funding_recipients/client.py">create_account</a>(...) -&gt; AsyncHttpResponse[FundingAccount]</code></summary>
+<details><summary><code>client.funding.funding_recipients.<a href="src/payroc/funding/funding_recipients/client.py">create_account</a>(...) -> FundingAccount</code></summary>
 <dl>
 <dd>
 
@@ -8999,19 +8362,28 @@ Our gateway returns the fundingAccountId, which you can use to run follow-on act
 <dd>
 
 ```python
-from payroc import PaymentMethodsItem_Ach, Payroc
+from payroc import Payroc
+from payroc.environment import PayrocEnvironment
 
 client = Payroc(
-    api_key="YOUR_API_KEY",
+    api_key="x-api-key",
+    environment=PayrocEnvironment.PRODUCTION,
 )
+
 client.funding.funding_recipients.create_account(
     recipient_id=1,
     idempotency_key="8e03978e-40d5-43e8-bc93-6894a57f9324",
     type="savings",
     use="credit",
     name_on_account="Fred Nerk",
-    payment_methods=[PaymentMethodsItem_Ach()],
-    metadata={"responsiblePerson": "Jane Doe"},
+    payment_methods=[
+        {
+            "type": "ach"
+        }
+    ],
+    metadata={
+        "responsiblePerson": "Jane Doe"
+    },
 )
 
 ```
@@ -9044,92 +8416,7 @@ client.funding.funding_recipients.create_account(
 <dl>
 <dd>
 
-**type:** `FundingAccountType` — Type of funding account.
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**use:** `FundingAccountUse` 
-
-Indicates if we send funds or withdraw funds from the account.  
-- `credit` - Send funds to the account.  
-- `debit` - Withdraw funds from the account.  
-- `creditAndDebit` - Send funds and withdraw funds from the account.  
-
-**Note:** If the funding account is associated with a funding recipient, we accept only a value of `credit`.   
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**name_on_account:** `str` — Name of the account holder.
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**payment_methods:** `PaymentMethods` — Array of paymentMethod objects.
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**funding_account_id:** `typing.Optional[int]` — Unique identifier that we assigned to the funding account.
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**created_date:** `typing.Optional[dt.datetime]` — Date and time that we received your request to create the funding account in our system.
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**last_modified_date:** `typing.Optional[dt.datetime]` — Date and time that the funding account was last modified.
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**status:** `typing.Optional[FundingAccountStatus]` 
-
-Status of the funding account. The value is one of the following:
-- `approved` - We approved the funding account.
-- `rejected` - We rejected the funding account.
-- `pending` - We have not yet approved the funding account.
-- `hold` - Our Risk team have temporarily placed a hold on the funding account.
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**metadata:** `typing.Optional[typing.Dict[str, str]]` — [Metadata](https://docs.payroc.com/api/metadata) object you can use to include custom data with your request.
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**links:** `typing.Optional[typing.Sequence[Link]]` — Array of HATEOAS links.
+**request:** `FundingAccount` 
     
 </dd>
 </dl>
@@ -9149,7 +8436,7 @@ Status of the funding account. The value is one of the following:
 </dl>
 </details>
 
-<details><summary><code>client.funding.funding_recipients.<a href="src/payroc/funding/funding_recipients/client.py">list_owners</a>(...) -&gt; AsyncHttpResponse[typing.List[Owner]]</code></summary>
+<details><summary><code>client.funding.funding_recipients.<a href="src/payroc/funding/funding_recipients/client.py">list_owners</a>(...) -> typing.List[Owner]</code></summary>
 <dl>
 <dd>
 
@@ -9188,10 +8475,13 @@ Our gateway also returns the ownerId, which you can use to perform follow-on act
 
 ```python
 from payroc import Payroc
+from payroc.environment import PayrocEnvironment
 
 client = Payroc(
-    api_key="YOUR_API_KEY",
+    api_key="x-api-key",
+    environment=PayrocEnvironment.PRODUCTION,
 )
+
 client.funding.funding_recipients.list_owners(
     recipient_id=1,
 )
@@ -9230,7 +8520,7 @@ client.funding.funding_recipients.list_owners(
 </dl>
 </details>
 
-<details><summary><code>client.funding.funding_recipients.<a href="src/payroc/funding/funding_recipients/client.py">create_owner</a>(...) -&gt; AsyncHttpResponse[Owner]</code></summary>
+<details><summary><code>client.funding.funding_recipients.<a href="src/payroc/funding/funding_recipients/client.py">create_owner</a>(...) -> Owner</code></summary>
 <dl>
 <dd>
 
@@ -9269,29 +8559,22 @@ In the response, our gateway returns the ownerId, which you can use to run follo
 <dd>
 
 ```python
+from payroc import Payroc, Address, Identifier, OwnerRelationship
+from payroc.environment import PayrocEnvironment
 import datetime
 
-from payroc import (
-    Address,
-    ContactMethod_Email,
-    ContactMethod_Phone,
-    Identifier,
-    OwnerRelationship,
-    Payroc,
+client = Payroc(
+    api_key="x-api-key",
+    environment=PayrocEnvironment.PRODUCTION,
 )
 
-client = Payroc(
-    api_key="YOUR_API_KEY",
-)
 client.funding.funding_recipients.create_owner(
     recipient_id=1,
     idempotency_key="8e03978e-40d5-43e8-bc93-6894a57f9324",
     first_name="Fred",
     middle_name="Jim",
     last_name="Nerk",
-    date_of_birth=datetime.date.fromisoformat(
-        "1980-01-19",
-    ),
+    date_of_birth=datetime.date.fromisoformat("1980-01-19"),
     address=Address(
         address_1="2 Example Ave.",
         city="Chicago",
@@ -9306,12 +8589,14 @@ client.funding.funding_recipients.create_owner(
         )
     ],
     contact_methods=[
-        ContactMethod_Email(
-            value="jane.doe@example.com",
-        ),
-        ContactMethod_Phone(
-            value="2025550164",
-        ),
+        {
+            "type": "email",
+            "value": "jane.doe@example.com"
+        },
+        {
+            "type": "phone",
+            "value": "2025550164"
+        }
     ],
     relationship=OwnerRelationship(
         equity_percentage=51.5,
@@ -9351,81 +8636,7 @@ client.funding.funding_recipients.create_owner(
 <dl>
 <dd>
 
-**first_name:** `str` — Owner's first name.
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**last_name:** `str` — Owner's last name.
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**date_of_birth:** `dt.date` — Owner's date of birth. The format of this value is **YYYY-MM-DD**.
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**address:** `Address` 
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**identifiers:** `typing.Sequence[Identifier]` — Array of IDs.
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**contact_methods:** `typing.Sequence[ContactMethod]` 
-
-Array of polymorphic objects, which contain contact information.  
-
-**Note:** If you are adding information about an owner, you must provide at least an email address. If you are adding information about a contact, you must provide at least a contact number.   
-
-The value of the type parameter determines which variant you should use:  
--	`email` - Email address 
--	`phone` - Phone number
--	`mobile` - Mobile number
--	`fax` - Fax number
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**relationship:** `OwnerRelationship` — Object that contains information about the owner's relationship to the business.
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**owner_id:** `typing.Optional[int]` — Unique identifier that we assigned to the owner.
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**middle_name:** `typing.Optional[str]` — Owner's middle name.
+**request:** `Owner` 
     
 </dd>
 </dl>
@@ -9446,7 +8657,7 @@ The value of the type parameter determines which variant you should use:
 </details>
 
 ## Funding FundingAccounts
-<details><summary><code>client.funding.funding_accounts.<a href="src/payroc/funding/funding_accounts/client.py">list</a>(...) -&gt; AsyncPayrocPager[FundingAccount, ListFundingAccounts]</code></summary>
+<details><summary><code>client.funding.funding_accounts.<a href="src/payroc/funding/funding_accounts/client.py">list</a>(...) -> ListFundingAccounts</code></summary>
 <dl>
 <dd>
 
@@ -9483,20 +8694,18 @@ For each funding account, we also return the fundingAccountId, which you can use
 
 ```python
 from payroc import Payroc
+from payroc.environment import PayrocEnvironment
 
 client = Payroc(
-    api_key="YOUR_API_KEY",
+    api_key="x-api-key",
+    environment=PayrocEnvironment.PRODUCTION,
 )
-response = client.funding.funding_accounts.list(
+
+client.funding.funding_accounts.list(
     before="2571",
     after="8516",
     limit=1,
 )
-for item in response:
-    yield item
-# alternatively, you can paginate page-by-page
-for page in response.iter_pages():
-    yield page
 
 ```
 </dd>
@@ -9556,7 +8765,7 @@ You can’t send the after parameter in the same request as the before parameter
 </dl>
 </details>
 
-<details><summary><code>client.funding.funding_accounts.<a href="src/payroc/funding/funding_accounts/client.py">retrieve</a>(...) -&gt; AsyncHttpResponse[FundingAccount]</code></summary>
+<details><summary><code>client.funding.funding_accounts.<a href="src/payroc/funding/funding_accounts/client.py">retrieve</a>(...) -> FundingAccount</code></summary>
 <dl>
 <dd>
 
@@ -9593,10 +8802,13 @@ Our gateway returns the following information about the funding account:
 
 ```python
 from payroc import Payroc
+from payroc.environment import PayrocEnvironment
 
 client = Payroc(
-    api_key="YOUR_API_KEY",
+    api_key="x-api-key",
+    environment=PayrocEnvironment.PRODUCTION,
 )
+
 client.funding.funding_accounts.retrieve(
     funding_account_id=1,
 )
@@ -9635,7 +8847,7 @@ client.funding.funding_accounts.retrieve(
 </dl>
 </details>
 
-<details><summary><code>client.funding.funding_accounts.<a href="src/payroc/funding/funding_accounts/client.py">update</a>(...) -&gt; AsyncHttpResponse[None]</code></summary>
+<details><summary><code>client.funding.funding_accounts.<a href="src/payroc/funding/funding_accounts/client.py">update</a>(...)</code></summary>
 <dl>
 <dd>
 
@@ -9673,18 +8885,27 @@ You can update the following details about the funding account:
 <dd>
 
 ```python
-from payroc import PaymentMethodsItem_Ach, Payroc
+from payroc import Payroc
+from payroc.environment import PayrocEnvironment
 
 client = Payroc(
-    api_key="YOUR_API_KEY",
+    api_key="x-api-key",
+    environment=PayrocEnvironment.PRODUCTION,
 )
+
 client.funding.funding_accounts.update(
     funding_account_id_=1,
     type="savings",
     use="credit",
     name_on_account="Fred Nerk",
-    payment_methods=[PaymentMethodsItem_Ach()],
-    metadata={"responsiblePerson": "Jane Doe"},
+    payment_methods=[
+        {
+            "type": "ach"
+        }
+    ],
+    metadata={
+        "responsiblePerson": "Jane Doe"
+    },
 )
 
 ```
@@ -9701,7 +8922,7 @@ client.funding.funding_accounts.update(
 <dl>
 <dd>
 
-**funding_account_id_:** `int` — Unique identifier of the funding account.
+**funding_account_id:** `int` — Unique identifier of the funding account.
     
 </dd>
 </dl>
@@ -9709,92 +8930,7 @@ client.funding.funding_accounts.update(
 <dl>
 <dd>
 
-**type:** `FundingAccountType` — Type of funding account.
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**use:** `FundingAccountUse` 
-
-Indicates if we send funds or withdraw funds from the account.  
-- `credit` - Send funds to the account.  
-- `debit` - Withdraw funds from the account.  
-- `creditAndDebit` - Send funds and withdraw funds from the account.  
-
-**Note:** If the funding account is associated with a funding recipient, we accept only a value of `credit`.   
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**name_on_account:** `str` — Name of the account holder.
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**payment_methods:** `PaymentMethods` — Array of paymentMethod objects.
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**funding_account_id:** `typing.Optional[int]` — Unique identifier that we assigned to the funding account.
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**created_date:** `typing.Optional[dt.datetime]` — Date and time that we received your request to create the funding account in our system.
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**last_modified_date:** `typing.Optional[dt.datetime]` — Date and time that the funding account was last modified.
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**status:** `typing.Optional[FundingAccountStatus]` 
-
-Status of the funding account. The value is one of the following:
-- `approved` - We approved the funding account.
-- `rejected` - We rejected the funding account.
-- `pending` - We have not yet approved the funding account.
-- `hold` - Our Risk team have temporarily placed a hold on the funding account.
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**metadata:** `typing.Optional[typing.Dict[str, str]]` — [Metadata](https://docs.payroc.com/api/metadata) object you can use to include custom data with your request.
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**links:** `typing.Optional[typing.Sequence[Link]]` — Array of HATEOAS links.
+**request:** `FundingAccount` 
     
 </dd>
 </dl>
@@ -9814,7 +8950,7 @@ Status of the funding account. The value is one of the following:
 </dl>
 </details>
 
-<details><summary><code>client.funding.funding_accounts.<a href="src/payroc/funding/funding_accounts/client.py">delete</a>(...) -&gt; AsyncHttpResponse[None]</code></summary>
+<details><summary><code>client.funding.funding_accounts.<a href="src/payroc/funding/funding_accounts/client.py">delete</a>(...)</code></summary>
 <dl>
 <dd>
 
@@ -9848,10 +8984,13 @@ To delete a funding account, you need its fundingAccountId. Our gateway returned
 
 ```python
 from payroc import Payroc
+from payroc.environment import PayrocEnvironment
 
 client = Payroc(
-    api_key="YOUR_API_KEY",
+    api_key="x-api-key",
+    environment=PayrocEnvironment.PRODUCTION,
 )
+
 client.funding.funding_accounts.delete(
     funding_account_id=1,
 )
@@ -9891,9 +9030,7 @@ client.funding.funding_accounts.delete(
 </details>
 
 ## Funding FundingInstructions
-<details><summary><code>client.funding.funding_instructions.<a href="src/payroc/funding/funding_instructions/client.py">list</a>(...) -&gt; AsyncPayrocPager[
-    ListFundingInstructionsResponseDataItem, ListFundingInstructionsResponse
-]</code></summary>
+<details><summary><code>client.funding.funding_instructions.<a href="src/payroc/funding/funding_instructions/client.py">list</a>(...) -> ListFundingInstructionsResponse</code></summary>
 <dl>
 <dd>
 
@@ -9930,29 +9067,22 @@ For each funding instruction, we also return the instructionId, which you can us
 <dd>
 
 ```python
+from payroc import Payroc
+from payroc.environment import PayrocEnvironment
 import datetime
 
-from payroc import Payroc
-
 client = Payroc(
-    api_key="YOUR_API_KEY",
+    api_key="x-api-key",
+    environment=PayrocEnvironment.PRODUCTION,
 )
-response = client.funding.funding_instructions.list(
+
+client.funding.funding_instructions.list(
     before="2571",
     after="8516",
     limit=1,
-    date_from=datetime.date.fromisoformat(
-        "2024-07-01",
-    ),
-    date_to=datetime.date.fromisoformat(
-        "2024-07-03",
-    ),
+    date_from=datetime.date.fromisoformat("2024-07-01"),
+    date_to=datetime.date.fromisoformat("2024-07-03"),
 )
-for item in response:
-    yield item
-# alternatively, you can paginate page-by-page
-for page in response.iter_pages():
-    yield page
 
 ```
 </dd>
@@ -9968,7 +9098,7 @@ for page in response.iter_pages():
 <dl>
 <dd>
 
-**date_from:** `dt.date` — Filter by funding instructions sent after a specific date. Send a value in **YYYY-MM-DD** format.
+**date_from:** `datetime.date` — Filter by funding instructions sent after a specific date. Send a value in **YYYY-MM-DD** format.
     
 </dd>
 </dl>
@@ -9976,7 +9106,7 @@ for page in response.iter_pages():
 <dl>
 <dd>
 
-**date_to:** `dt.date` — Filter by funding instructions sent before a specific date. Send a value in **YYYY-MM-DD** format.
+**date_to:** `datetime.date` — Filter by funding instructions sent before a specific date. Send a value in **YYYY-MM-DD** format.
     
 </dd>
 </dl>
@@ -10028,7 +9158,7 @@ You can’t send the after parameter in the same request as the before parameter
 </dl>
 </details>
 
-<details><summary><code>client.funding.funding_instructions.<a href="src/payroc/funding/funding_instructions/client.py">create</a>(...) -&gt; AsyncHttpResponse[Instruction]</code></summary>
+<details><summary><code>client.funding.funding_instructions.<a href="src/payroc/funding/funding_instructions/client.py">create</a>(...) -> Instruction</code></summary>
 <dl>
 <dd>
 
@@ -10064,16 +9194,14 @@ Our gateway returns the instructionId, which you can use to run follow-on action
 <dd>
 
 ```python
-from payroc import (
-    InstructionMerchantsItem,
-    InstructionMerchantsItemRecipientsItem,
-    InstructionMerchantsItemRecipientsItemAmount,
-    Payroc,
-)
+from payroc import Payroc, InstructionMerchantsItem, InstructionMerchantsItemRecipientsItem, InstructionMerchantsItemRecipientsItemAmount
+from payroc.environment import PayrocEnvironment
 
 client = Payroc(
-    api_key="YOUR_API_KEY",
+    api_key="x-api-key",
+    environment=PayrocEnvironment.PRODUCTION,
 )
+
 client.funding.funding_instructions.create(
     idempotency_key="8e03978e-40d5-43e8-bc93-6894a57f9324",
     merchants=[
@@ -10087,12 +9215,16 @@ client.funding.funding_instructions.create(
                         value=120000,
                         currency="USD",
                     ),
-                    metadata={"yourCustomField": "abc123"},
+                    metadata={
+                        "yourCustomField": "abc123"
+                    },
                 )
             ],
         )
     ],
-    metadata={"yourCustomField": "abc123"},
+    metadata={
+        "yourCustomField": "abc123"
+    },
 )
 
 ```
@@ -10117,52 +9249,7 @@ client.funding.funding_instructions.create(
 <dl>
 <dd>
 
-**instruction_id:** `typing.Optional[int]` — Unique identifier that we assigned to the funding instruction.
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**created_date:** `typing.Optional[str]` — Date that we created the funding instruction. The date format follows the [ISO 8601](https://www.iso.org/iso-8601-date-and-time-format.html) standard.
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**last_modified_date:** `typing.Optional[str]` — Date of the most recent change to the funding instruction. The date format follows the [ISO 8601](https://www.iso.org/iso-8601-date-and-time-format.html) standard.
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**status:** `typing.Optional[InstructionStatus]` 
-
-Status of the funding instruction. Our gateway returns one of the following values:  
-- `accepted` - We have received the funding instruction but have not yet reviewed it.  
-- `pending` - We have received the funding instruction and we are reviewing it.  
-- `completed` - We have reviewed and processed the funding instruction.  
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**merchants:** `typing.Optional[typing.Sequence[InstructionMerchantsItem]]` — Array of merchants objects. Each object specifies the merchant whose funding balance we distribute and who you want to send the funds to.
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**metadata:** `typing.Optional[typing.Dict[str, str]]` — [Metadata](https://docs.payroc.com/api/metadata) object you can use to include custom data with your request.
+**request:** `Instruction` 
     
 </dd>
 </dl>
@@ -10182,7 +9269,7 @@ Status of the funding instruction. Our gateway returns one of the following valu
 </dl>
 </details>
 
-<details><summary><code>client.funding.funding_instructions.<a href="src/payroc/funding/funding_instructions/client.py">retrieve</a>(...) -&gt; AsyncHttpResponse[Instruction]</code></summary>
+<details><summary><code>client.funding.funding_instructions.<a href="src/payroc/funding/funding_instructions/client.py">retrieve</a>(...) -> Instruction</code></summary>
 <dl>
 <dd>
 
@@ -10218,10 +9305,13 @@ Our gateway returns the following information about the funding instruction:
 
 ```python
 from payroc import Payroc
+from payroc.environment import PayrocEnvironment
 
 client = Payroc(
-    api_key="YOUR_API_KEY",
+    api_key="x-api-key",
+    environment=PayrocEnvironment.PRODUCTION,
 )
+
 client.funding.funding_instructions.retrieve(
     instruction_id=1,
 )
@@ -10260,7 +9350,7 @@ client.funding.funding_instructions.retrieve(
 </dl>
 </details>
 
-<details><summary><code>client.funding.funding_instructions.<a href="src/payroc/funding/funding_instructions/client.py">update</a>(...) -&gt; AsyncHttpResponse[None]</code></summary>
+<details><summary><code>client.funding.funding_instructions.<a href="src/payroc/funding/funding_instructions/client.py">update</a>(...)</code></summary>
 <dl>
 <dd>
 
@@ -10298,16 +9388,14 @@ You can modify the following information for the funding instruction:
 <dd>
 
 ```python
-from payroc import (
-    InstructionMerchantsItem,
-    InstructionMerchantsItemRecipientsItem,
-    InstructionMerchantsItemRecipientsItemAmount,
-    Payroc,
-)
+from payroc import Payroc, InstructionMerchantsItem, InstructionMerchantsItemRecipientsItem, InstructionMerchantsItemRecipientsItemAmount
+from payroc.environment import PayrocEnvironment
 
 client = Payroc(
-    api_key="YOUR_API_KEY",
+    api_key="x-api-key",
+    environment=PayrocEnvironment.PRODUCTION,
 )
+
 client.funding.funding_instructions.update(
     instruction_id_=1,
     merchants=[
@@ -10321,12 +9409,16 @@ client.funding.funding_instructions.update(
                         value=69950,
                         currency="USD",
                     ),
-                    metadata={"supplier": "IT Support Services"},
+                    metadata={
+                        "supplier": "IT Support Services"
+                    },
                 )
             ],
         )
     ],
-    metadata={"instructionCreatedBy": "Jane Doe"},
+    metadata={
+        "instructionCreatedBy": "Jane Doe"
+    },
 )
 
 ```
@@ -10343,7 +9435,7 @@ client.funding.funding_instructions.update(
 <dl>
 <dd>
 
-**instruction_id_:** `int` — Unique identifier that we assigned to the funding instruction.
+**instruction_id:** `int` — Unique identifier that we assigned to the funding instruction.
     
 </dd>
 </dl>
@@ -10351,52 +9443,7 @@ client.funding.funding_instructions.update(
 <dl>
 <dd>
 
-**instruction_id:** `typing.Optional[int]` — Unique identifier that we assigned to the funding instruction.
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**created_date:** `typing.Optional[str]` — Date that we created the funding instruction. The date format follows the [ISO 8601](https://www.iso.org/iso-8601-date-and-time-format.html) standard.
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**last_modified_date:** `typing.Optional[str]` — Date of the most recent change to the funding instruction. The date format follows the [ISO 8601](https://www.iso.org/iso-8601-date-and-time-format.html) standard.
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**status:** `typing.Optional[InstructionStatus]` 
-
-Status of the funding instruction. Our gateway returns one of the following values:  
-- `accepted` - We have received the funding instruction but have not yet reviewed it.  
-- `pending` - We have received the funding instruction and we are reviewing it.  
-- `completed` - We have reviewed and processed the funding instruction.  
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**merchants:** `typing.Optional[typing.Sequence[InstructionMerchantsItem]]` — Array of merchants objects. Each object specifies the merchant whose funding balance we distribute and who you want to send the funds to.
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**metadata:** `typing.Optional[typing.Dict[str, str]]` — [Metadata](https://docs.payroc.com/api/metadata) object you can use to include custom data with your request.
+**request:** `Instruction` 
     
 </dd>
 </dl>
@@ -10416,7 +9463,7 @@ Status of the funding instruction. Our gateway returns one of the following valu
 </dl>
 </details>
 
-<details><summary><code>client.funding.funding_instructions.<a href="src/payroc/funding/funding_instructions/client.py">delete</a>(...) -&gt; AsyncHttpResponse[None]</code></summary>
+<details><summary><code>client.funding.funding_instructions.<a href="src/payroc/funding/funding_instructions/client.py">delete</a>(...)</code></summary>
 <dl>
 <dd>
 
@@ -10450,10 +9497,13 @@ To delete a funding instruction, you need its instructionId. Our gateway returne
 
 ```python
 from payroc import Payroc
+from payroc.environment import PayrocEnvironment
 
 client = Payroc(
-    api_key="YOUR_API_KEY",
+    api_key="x-api-key",
+    environment=PayrocEnvironment.PRODUCTION,
 )
+
 client.funding.funding_instructions.delete(
     instruction_id=1,
 )
@@ -10493,7 +9543,7 @@ client.funding.funding_instructions.delete(
 </details>
 
 ## Funding FundingActivity
-<details><summary><code>client.funding.funding_activity.<a href="src/payroc/funding/funding_activity/client.py">retrieve_balance</a>(...) -&gt; AsyncHttpResponse[RetrieveBalanceFundingActivityResponse]</code></summary>
+<details><summary><code>client.funding.funding_activity.<a href="src/payroc/funding/funding_activity/client.py">retrieve_balance</a>(...) -> RetrieveBalanceFundingActivityResponse</code></summary>
 <dl>
 <dd>
 
@@ -10528,10 +9578,13 @@ Our gateway returns the following information about each merchant in the list:
 
 ```python
 from payroc import Payroc
+from payroc.environment import PayrocEnvironment
 
 client = Payroc(
-    api_key="YOUR_API_KEY",
+    api_key="x-api-key",
+    environment=PayrocEnvironment.PRODUCTION,
 )
+
 client.funding.funding_activity.retrieve_balance(
     before="2571",
     after="8516",
@@ -10605,7 +9658,7 @@ You can’t send the after parameter in the same request as the before parameter
 </dl>
 </details>
 
-<details><summary><code>client.funding.funding_activity.<a href="src/payroc/funding/funding_activity/client.py">list</a>(...) -&gt; AsyncPayrocPager[ActivityRecord, ListFundingActivityResponse]</code></summary>
+<details><summary><code>client.funding.funding_activity.<a href="src/payroc/funding/funding_activity/client.py">list</a>(...) -> ListFundingActivityResponse</code></summary>
 <dl>
 <dd>
 
@@ -10639,30 +9692,23 @@ Our gateway returns the following information about each activity in the list:
 <dd>
 
 ```python
+from payroc import Payroc
+from payroc.environment import PayrocEnvironment
 import datetime
 
-from payroc import Payroc
-
 client = Payroc(
-    api_key="YOUR_API_KEY",
+    api_key="x-api-key",
+    environment=PayrocEnvironment.PRODUCTION,
 )
-response = client.funding.funding_activity.list(
+
+client.funding.funding_activity.list(
     before="2571",
     after="8516",
     limit=1,
-    date_from=datetime.date.fromisoformat(
-        "2024-07-02",
-    ),
-    date_to=datetime.date.fromisoformat(
-        "2024-07-03",
-    ),
+    date_from=datetime.date.fromisoformat("2024-07-02"),
+    date_to=datetime.date.fromisoformat("2024-07-03"),
     merchant_id="4525644354",
 )
-for item in response:
-    yield item
-# alternatively, you can paginate page-by-page
-for page in response.iter_pages():
-    yield page
 
 ```
 </dd>
@@ -10678,7 +9724,7 @@ for page in response.iter_pages():
 <dl>
 <dd>
 
-**date_from:** `dt.date` — Filter by activity after a specific date. Send a value in **YYYY-MM-DD** format.
+**date_from:** `datetime.date` — Filter by activity after a specific date. Send a value in **YYYY-MM-DD** format.
     
 </dd>
 </dl>
@@ -10686,7 +9732,7 @@ for page in response.iter_pages():
 <dl>
 <dd>
 
-**date_to:** `dt.date` — Filter by activity before a specific date. Send a value in **YYYY-MM-DD** format.
+**date_to:** `datetime.date` — Filter by activity before a specific date. Send a value in **YYYY-MM-DD** format.
     
 </dd>
 </dl>
@@ -10747,7 +9793,7 @@ You can’t send the after parameter in the same request as the before parameter
 </details>
 
 ## Notifications EventSubscriptions
-<details><summary><code>client.notifications.event_subscriptions.<a href="src/payroc/notifications/event_subscriptions/client.py">list</a>(...) -&gt; AsyncPayrocPager[EventSubscription, PaginatedEventSubscriptions]</code></summary>
+<details><summary><code>client.notifications.event_subscriptions.<a href="src/payroc/notifications/event_subscriptions/client.py">list</a>(...) -> PaginatedEventSubscriptions</code></summary>
 <dl>
 <dd>
 
@@ -10787,19 +9833,17 @@ For each event subscription, we also return its id, which you can use to perform
 
 ```python
 from payroc import Payroc
+from payroc.environment import PayrocEnvironment
 
 client = Payroc(
-    api_key="YOUR_API_KEY",
+    api_key="x-api-key",
+    environment=PayrocEnvironment.PRODUCTION,
 )
-response = client.notifications.event_subscriptions.list(
+
+client.notifications.event_subscriptions.list(
     status="registered",
     event="processingAccount.status.changed",
 )
-for item in response:
-    yield item
-# alternatively, you can paginate page-by-page
-for page in response.iter_pages():
-    yield page
 
 ```
 </dd>
@@ -10843,7 +9887,7 @@ for page in response.iter_pages():
 </dl>
 </details>
 
-<details><summary><code>client.notifications.event_subscriptions.<a href="src/payroc/notifications/event_subscriptions/client.py">create</a>(...) -&gt; AsyncHttpResponse[EventSubscription]</code></summary>
+<details><summary><code>client.notifications.event_subscriptions.<a href="src/payroc/notifications/event_subscriptions/client.py">create</a>(...) -> EventSubscription</code></summary>
 <dl>
 <dd>
 
@@ -10874,23 +9918,31 @@ In the response, our gateway returns the id of the event subscription, which you
 <dd>
 
 ```python
-from payroc import Notification_Webhook, Payroc
+from payroc import Payroc
+from payroc.environment import PayrocEnvironment
 
 client = Payroc(
-    api_key="YOUR_API_KEY",
+    api_key="x-api-key",
+    environment=PayrocEnvironment.PRODUCTION,
 )
+
 client.notifications.event_subscriptions.create(
     idempotency_key="8e03978e-40d5-43e8-bc93-6894a57f9324",
     enabled=True,
-    event_types=["processingAccount.status.changed"],
-    notifications=[
-        Notification_Webhook(
-            uri="https://my-server/notification/endpoint",
-            secret="aBcD1234eFgH5678iJkL9012mNoP3456",
-            support_email_address="supportEmailAddress",
-        )
+    event_types=[
+        "processingAccount.status.changed"
     ],
-    metadata={"yourCustomField": "abc123"},
+    notifications=[
+        {
+            "type": "webhook",
+            "uri": "https://my-server/notification/endpoint",
+            "secret": "aBcD1234eFgH5678iJkL9012mNoP3456",
+            "support_email_address": "supportEmailAddress"
+        }
+    ],
+    metadata={
+        "yourCustomField": "abc123"
+    },
 )
 
 ```
@@ -10915,56 +9967,7 @@ client.notifications.event_subscriptions.create(
 <dl>
 <dd>
 
-**enabled:** `bool` 
-
-Indicates if we should notify you when the event occurs. The value is one of the following:  
-- `true` - We notify you when the event occurs.  
-- `false` - We don't notify you when the event occurs.  
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**event_types:** `typing.Sequence[str]` — Array of events that you want to subscribe to. For a list of events, go to [Events List](https://docs.payroc.com/knowledge/events/events-list).
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**notifications:** `typing.Sequence[Notification]` — Array of polymorphic notification objects that contain information about how we contact you when an event occurs.
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**id:** `typing.Optional[int]` — Unique identifier that we assigned to the event subscription.
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**status:** `typing.Optional[EventSubscriptionStatus]` 
-
-Status of the subscription. We return one of the following values:  
-- `registered` - You have set up the subscription, and we will notify you when an event occurs.  
-- `suspended` - We have deactivated the event subscription, and we won't notify you when an event occurs.  
-- `failed` - We couldn't contact your URI endpoint. We email the supportEmailAddress.  
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**metadata:** `typing.Optional[typing.Dict[str, typing.Any]]` — Object that you can send to include custom data in the request. For more information about how to use metadata, go to [Metadata](https://docs.payroc.com/api/metadata).
+**request:** `EventSubscription` 
     
 </dd>
 </dl>
@@ -10984,7 +9987,7 @@ Status of the subscription. We return one of the following values:
 </dl>
 </details>
 
-<details><summary><code>client.notifications.event_subscriptions.<a href="src/payroc/notifications/event_subscriptions/client.py">retrieve</a>(...) -&gt; AsyncHttpResponse[EventSubscription]</code></summary>
+<details><summary><code>client.notifications.event_subscriptions.<a href="src/payroc/notifications/event_subscriptions/client.py">retrieve</a>(...) -> EventSubscription</code></summary>
 <dl>
 <dd>
 
@@ -11016,10 +10019,13 @@ In your request, include the subscriptionId that we sent to you when we created 
 
 ```python
 from payroc import Payroc
+from payroc.environment import PayrocEnvironment
 
 client = Payroc(
-    api_key="YOUR_API_KEY",
+    api_key="x-api-key",
+    environment=PayrocEnvironment.PRODUCTION,
 )
+
 client.notifications.event_subscriptions.retrieve(
     subscription_id=1,
 )
@@ -11061,7 +10067,7 @@ Unique identifier that we assigned to the event subscription.
 </dl>
 </details>
 
-<details><summary><code>client.notifications.event_subscriptions.<a href="src/payroc/notifications/event_subscriptions/client.py">update</a>(...) -&gt; AsyncHttpResponse[None]</code></summary>
+<details><summary><code>client.notifications.event_subscriptions.<a href="src/payroc/notifications/event_subscriptions/client.py">update</a>(...)</code></summary>
 <dl>
 <dd>
 
@@ -11098,23 +10104,31 @@ You can update the following details about an event subscription:
 <dd>
 
 ```python
-from payroc import Notification_Webhook, Payroc
+from payroc import Payroc
+from payroc.environment import PayrocEnvironment
 
 client = Payroc(
-    api_key="YOUR_API_KEY",
+    api_key="x-api-key",
+    environment=PayrocEnvironment.PRODUCTION,
 )
+
 client.notifications.event_subscriptions.update(
     subscription_id=1,
     enabled=True,
-    event_types=["processingAccount.status.changed"],
-    notifications=[
-        Notification_Webhook(
-            uri="https://my-server/notification/endpoint",
-            secret="aBcD1234eFgH5678iJkL9012mNoP3456",
-            support_email_address="supportEmailAddress",
-        )
+    event_types=[
+        "processingAccount.status.changed"
     ],
-    metadata={"yourCustomField": "abc123"},
+    notifications=[
+        {
+            "type": "webhook",
+            "uri": "https://my-server/notification/endpoint",
+            "secret": "aBcD1234eFgH5678iJkL9012mNoP3456",
+            "support_email_address": "supportEmailAddress"
+        }
+    ],
+    metadata={
+        "yourCustomField": "abc123"
+    },
 )
 
 ```
@@ -11142,56 +10156,7 @@ Unique identifier that we assigned to the event subscription.
 <dl>
 <dd>
 
-**enabled:** `bool` 
-
-Indicates if we should notify you when the event occurs. The value is one of the following:  
-- `true` - We notify you when the event occurs.  
-- `false` - We don't notify you when the event occurs.  
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**event_types:** `typing.Sequence[str]` — Array of events that you want to subscribe to. For a list of events, go to [Events List](https://docs.payroc.com/knowledge/events/events-list).
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**notifications:** `typing.Sequence[Notification]` — Array of polymorphic notification objects that contain information about how we contact you when an event occurs.
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**id:** `typing.Optional[int]` — Unique identifier that we assigned to the event subscription.
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**status:** `typing.Optional[EventSubscriptionStatus]` 
-
-Status of the subscription. We return one of the following values:  
-- `registered` - You have set up the subscription, and we will notify you when an event occurs.  
-- `suspended` - We have deactivated the event subscription, and we won't notify you when an event occurs.  
-- `failed` - We couldn't contact your URI endpoint. We email the supportEmailAddress.  
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**metadata:** `typing.Optional[typing.Dict[str, typing.Any]]` — Object that you can send to include custom data in the request. For more information about how to use metadata, go to [Metadata](https://docs.payroc.com/api/metadata).
+**request:** `EventSubscription` 
     
 </dd>
 </dl>
@@ -11211,7 +10176,7 @@ Status of the subscription. We return one of the following values:
 </dl>
 </details>
 
-<details><summary><code>client.notifications.event_subscriptions.<a href="src/payroc/notifications/event_subscriptions/client.py">delete</a>(...) -&gt; AsyncHttpResponse[None]</code></summary>
+<details><summary><code>client.notifications.event_subscriptions.<a href="src/payroc/notifications/event_subscriptions/client.py">delete</a>(...)</code></summary>
 <dl>
 <dd>
 
@@ -11245,10 +10210,13 @@ If you want to stop receiving event notifications but don't want to delete the e
 
 ```python
 from payroc import Payroc
+from payroc.environment import PayrocEnvironment
 
 client = Payroc(
-    api_key="YOUR_API_KEY",
+    api_key="x-api-key",
+    environment=PayrocEnvironment.PRODUCTION,
 )
+
 client.notifications.event_subscriptions.delete(
     subscription_id=1,
 )
@@ -11290,7 +10258,7 @@ Unique identifier that we assigned to the event subscription.
 </dl>
 </details>
 
-<details><summary><code>client.notifications.event_subscriptions.<a href="src/payroc/notifications/event_subscriptions/client.py">partially_update</a>(...) -&gt; AsyncHttpResponse[EventSubscription]</code></summary>
+<details><summary><code>client.notifications.event_subscriptions.<a href="src/payroc/notifications/event_subscriptions/client.py">partially_update</a>(...) -> EventSubscription</code></summary>
 <dl>
 <dd>
 
@@ -11326,40 +10294,22 @@ You can update the following properties of an event subscription:
 <dd>
 
 ```python
-from payroc import (
-    PatchDocument_Copy,
-    PatchDocument_Move,
-    PatchDocument_Remove,
-    Payroc,
-)
+from payroc import Payroc
+from payroc.environment import PayrocEnvironment
 
 client = Payroc(
-    api_key="YOUR_API_KEY",
+    api_key="x-api-key",
+    environment=PayrocEnvironment.PRODUCTION,
 )
+
 client.notifications.event_subscriptions.partially_update(
     subscription_id=1,
     idempotency_key="8e03978e-40d5-43e8-bc93-6894a57f9324",
     request=[
-        PatchDocument_Remove(
-            path="path",
-        ),
-        PatchDocument_Remove(
-            path="path",
-        ),
-        PatchDocument_Remove(
-            path="path",
-        ),
-        PatchDocument_Move(
-            from_="from",
-            path="path",
-        ),
-        PatchDocument_Copy(
-            from_="from",
-            path="path",
-        ),
-        PatchDocument_Remove(
-            path="path",
-        ),
+        {
+            "op": "remove",
+            "path": "path"
+        }
     ],
 )
 
@@ -11417,7 +10367,7 @@ Unique identifier that we assigned to the event subscription.
 </details>
 
 ## PaymentFeatures Cards
-<details><summary><code>client.payment_features.cards.<a href="src/payroc/payment_features/cards/client.py">verify_card</a>(...) -&gt; AsyncHttpResponse[CardVerificationResult]</code></summary>
+<details><summary><code>client.payment_features.cards.<a href="src/payroc/payment_features/cards/client.py">verify_card</a>(...) -> CardVerificationResult</code></summary>
 <dl>
 <dd>
 
@@ -11448,25 +10398,29 @@ In the response, our gateway indicates if the card details are valid and if you 
 <dd>
 
 ```python
-from payroc import CardPayloadCardDetails_Raw, Device, Payroc
-from payroc.payment_features.cards import CardVerificationRequestCard_Card
+from payroc import Payroc, Device
+from payroc.environment import PayrocEnvironment
 
 client = Payroc(
-    api_key="YOUR_API_KEY",
+    api_key="x-api-key",
+    environment=PayrocEnvironment.PRODUCTION,
 )
+
 client.payment_features.cards.verify_card(
     idempotency_key="8e03978e-40d5-43e8-bc93-6894a57f9324",
     processing_terminal_id="1234001",
     operator="Jane",
-    card=CardVerificationRequestCard_Card(
-        card_details=CardPayloadCardDetails_Raw(
-            device=Device(
+    card={
+        "type": "card",
+        "card_details": {
+            "entry_method": "raw",
+            "device": Device(
                 model="bbposChp",
                 serial_number="1850010868",
             ),
-            raw_data="A1B2C3D4E5F67890ABCD1234567890ABCDEF1234567890ABCDEF1234567890ABCDEF",
-        ),
-    ),
+            "raw_data": "A1B2C3D4E5F67890ABCD1234567890ABCDEF1234567890ABCDEF1234567890ABCDEF"
+        }
+    },
 )
 
 ```
@@ -11535,7 +10489,7 @@ client.payment_features.cards.verify_card(
 </dl>
 </details>
 
-<details><summary><code>client.payment_features.cards.<a href="src/payroc/payment_features/cards/client.py">view_ebt_balance</a>(...) -&gt; AsyncHttpResponse[Balance]</code></summary>
+<details><summary><code>client.payment_features.cards.<a href="src/payroc/payment_features/cards/client.py">view_ebt_balance</a>(...) -> Balance</code></summary>
 <dl>
 <dd>
 
@@ -11564,25 +10518,29 @@ If the request is successful, our gateway returns the current balance of an EBT 
 <dd>
 
 ```python
-from payroc import CardPayloadCardDetails_Raw, Device, Payroc
-from payroc.payment_features.cards import BalanceInquiryCard_Card
+from payroc import Payroc, Device
+from payroc.environment import PayrocEnvironment
 
 client = Payroc(
-    api_key="YOUR_API_KEY",
+    api_key="x-api-key",
+    environment=PayrocEnvironment.PRODUCTION,
 )
+
 client.payment_features.cards.view_ebt_balance(
     processing_terminal_id="1234001",
     operator="Jane",
     currency="USD",
-    card=BalanceInquiryCard_Card(
-        card_details=CardPayloadCardDetails_Raw(
-            device=Device(
+    card={
+        "type": "card",
+        "card_details": {
+            "entry_method": "raw",
+            "device": Device(
                 model="bbposChp",
                 serial_number="1850010868",
             ),
-            raw_data="A1B2C3D4E5F67890ABCD1234567890ABCDEF1234567890ABCDEF1234567890ABCDEF",
-        ),
-    ),
+            "raw_data": "A1B2C3D4E5F67890ABCD1234567890ABCDEF1234567890ABCDEF1234567890ABCDEF"
+        }
+    },
 )
 
 ```
@@ -11657,7 +10615,7 @@ The value of the type parameter determines which variant you should use:
 </dl>
 </details>
 
-<details><summary><code>client.payment_features.cards.<a href="src/payroc/payment_features/cards/client.py">lookup_bin</a>(...) -&gt; AsyncHttpResponse[CardInfo]</code></summary>
+<details><summary><code>client.payment_features.cards.<a href="src/payroc/payment_features/cards/client.py">lookup_bin</a>(...) -> CardInfo</code></summary>
 <dl>
 <dd>
 
@@ -11690,23 +10648,27 @@ In the response, our gateway returns the following information about the card:
 <dd>
 
 ```python
-from payroc import CardPayloadCardDetails_Raw, Device, Payroc
-from payroc.payment_features.cards import BinLookupCard_Card
+from payroc import Payroc, Device
+from payroc.environment import PayrocEnvironment
 
 client = Payroc(
-    api_key="YOUR_API_KEY",
+    api_key="x-api-key",
+    environment=PayrocEnvironment.PRODUCTION,
 )
+
 client.payment_features.cards.lookup_bin(
     processing_terminal_id="1234001",
-    card=BinLookupCard_Card(
-        card_details=CardPayloadCardDetails_Raw(
-            device=Device(
+    card={
+        "type": "card",
+        "card_details": {
+            "entry_method": "raw",
+            "device": Device(
                 model="bbposChp",
                 serial_number="1850010868",
             ),
-            raw_data="A1B2C3D4E5F67890ABCD1234567890ABCDEF1234567890ABCDEF1234567890ABCDEF",
-        ),
-    ),
+            "raw_data": "A1B2C3D4E5F67890ABCD1234567890ABCDEF1234567890ABCDEF1234567890ABCDEF"
+        }
+    },
 )
 
 ```
@@ -11775,7 +10737,7 @@ The value of the type parameter determines which variant you should use:
 </dl>
 </details>
 
-<details><summary><code>client.payment_features.cards.<a href="src/payroc/payment_features/cards/client.py">retrieve_fx_rates</a>(...) -&gt; AsyncHttpResponse[FxRate]</code></summary>
+<details><summary><code>client.payment_features.cards.<a href="src/payroc/payment_features/cards/client.py">retrieve_fx_rates</a>(...) -> FxRate</code></summary>
 <dl>
 <dd>
 
@@ -11817,27 +10779,31 @@ If the card is eligible for DCC, our gateway returns the transaction amount in t
 <dd>
 
 ```python
-from payroc import CardPayloadCardDetails_Raw, Device, Payroc
-from payroc.payment_features.cards import FxRateInquiryPaymentMethod_Card
+from payroc import Payroc, Device
+from payroc.environment import PayrocEnvironment
 
 client = Payroc(
-    api_key="YOUR_API_KEY",
+    api_key="x-api-key",
+    environment=PayrocEnvironment.PRODUCTION,
 )
+
 client.payment_features.cards.retrieve_fx_rates(
     channel="web",
     processing_terminal_id="1234001",
     operator="Jane",
     base_amount=10000,
     base_currency="USD",
-    payment_method=FxRateInquiryPaymentMethod_Card(
-        card_details=CardPayloadCardDetails_Raw(
-            device=Device(
+    payment_method={
+        "type": "card",
+        "card_details": {
+            "entry_method": "raw",
+            "device": Device(
                 model="bbposChp",
                 serial_number="1850010868",
             ),
-            raw_data="A1B2C3D4E5F67890ABCD1234567890ABCDEF1234567890ABCDEF1234567890ABCDEF",
-        ),
-    ),
+            "raw_data": "A1B2C3D4E5F67890ABCD1234567890ABCDEF1234567890ABCDEF1234567890ABCDEF"
+        }
+    },
 )
 
 ```
@@ -11922,7 +10888,7 @@ The value of the type parameter determines which variant you should use:
 </details>
 
 ## PaymentFeatures Bank
-<details><summary><code>client.payment_features.bank.<a href="src/payroc/payment_features/bank/client.py">verify</a>(...) -&gt; AsyncHttpResponse[BankAccountVerificationResult]</code></summary>
+<details><summary><code>client.payment_features.bank.<a href="src/payroc/payment_features/bank/client.py">verify</a>(...) -> BankAccountVerificationResult</code></summary>
 <dl>
 <dd>
 
@@ -11957,21 +10923,23 @@ In the response, our gateway indicates if the account details are valid and if y
 
 ```python
 from payroc import Payroc
-from payroc.payment_features.bank import (
-    BankAccountVerificationRequestBankAccount_Ach,
-)
+from payroc.environment import PayrocEnvironment
 
 client = Payroc(
-    api_key="YOUR_API_KEY",
+    api_key="x-api-key",
+    environment=PayrocEnvironment.PRODUCTION,
 )
+
 client.payment_features.bank.verify(
     idempotency_key="8e03978e-40d5-43e8-bc93-6894a57f9324",
     processing_terminal_id="1234001",
-    bank_account=BankAccountVerificationRequestBankAccount_Ach(
-        name_on_account="Shara Hazel Hopper",
-        account_number="1234567890",
-        routing_number="123456789",
-    ),
+    bank_account={
+        "type": "pad",
+        "name_on_account": "Sarah Hazel Hopper",
+        "account_number": "1234567890",
+        "transit_number": "76543",
+        "institution_number": "543"
+    },
 )
 
 ```
@@ -12031,7 +10999,7 @@ The value of the type field determines which variant you should use:
 </details>
 
 ## PaymentLinks SharingEvents
-<details><summary><code>client.payment_links.sharing_events.<a href="src/payroc/payment_links/sharing_events/client.py">list</a>(...) -&gt; AsyncPayrocPager[PaymentLinkEmailShareEvent, SharingEventPaginatedList]</code></summary>
+<details><summary><code>client.payment_links.sharing_events.<a href="src/payroc/payment_links/sharing_events/client.py">list</a>(...) -> SharingEventPaginatedList</code></summary>
 <dl>
 <dd>
 
@@ -12069,11 +11037,14 @@ Our gateway returns the following information for each sharing event in the list
 
 ```python
 from payroc import Payroc
+from payroc.environment import PayrocEnvironment
 
 client = Payroc(
-    api_key="YOUR_API_KEY",
+    api_key="x-api-key",
+    environment=PayrocEnvironment.PRODUCTION,
 )
-response = client.payment_links.sharing_events.list(
+
+client.payment_links.sharing_events.list(
     payment_link_id="JZURRJBUPS",
     recipient_name="Sarah Hazel Hopper",
     recipient_email="sarah.hopper@example.com",
@@ -12081,11 +11052,6 @@ response = client.payment_links.sharing_events.list(
     after="8516",
     limit=1,
 )
-for item in response:
-    yield item
-# alternatively, you can paginate page-by-page
-for page in response.iter_pages():
-    yield page
 
 ```
 </dd>
@@ -12169,7 +11135,7 @@ You can’t send the after parameter in the same request as the before parameter
 </dl>
 </details>
 
-<details><summary><code>client.payment_links.sharing_events.<a href="src/payroc/payment_links/sharing_events/client.py">share</a>(...) -&gt; AsyncHttpResponse[PaymentLinkEmailShareEvent]</code></summary>
+<details><summary><code>client.payment_links.sharing_events.<a href="src/payroc/payment_links/sharing_events/client.py">share</a>(...) -> PaymentLinkEmailShareEvent</code></summary>
 <dl>
 <dd>
 
@@ -12204,11 +11170,14 @@ In the response, our gateway returns a sharingEventId, which you can use to [Lis
 <dd>
 
 ```python
-from payroc import PaymentLinkEmailRecipient, Payroc
+from payroc import Payroc, PaymentLinkEmailRecipient
+from payroc.environment import PayrocEnvironment
 
 client = Payroc(
-    api_key="YOUR_API_KEY",
+    api_key="x-api-key",
+    environment=PayrocEnvironment.PRODUCTION,
 )
+
 client.payment_links.sharing_events.share(
     payment_link_id="JZURRJBUPS",
     idempotency_key="8e03978e-40d5-43e8-bc93-6894a57f9324",
@@ -12253,47 +11222,7 @@ client.payment_links.sharing_events.share(
 <dl>
 <dd>
 
-**sharing_method:** `PaymentLinkEmailShareEventSharingMethod` — Method that the merchant uses to share the payment link.
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**recipients:** `typing.Sequence[PaymentLinkEmailRecipient]` — Array that contains the recipients of the payment link.
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**sharing_event_id:** `typing.Optional[str]` — Unique identifier that we assigned to the sharing event.
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**date_time:** `typing.Optional[dt.datetime]` — Date and time that the merchant shared the link. Our gateway returns this value in the [ISO 8601](https://www.iso.org/iso-8601-date-and-time-format.html) format.
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**merchant_copy:** `typing.Optional[bool]` — Indicates if we send a copy of the email to the merchant. By default, we don't send a copy to the merchant.
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**message:** `typing.Optional[str]` — Message that the merchant sends with the payment link.
+**request:** `PaymentLinkEmailShareEvent` — Polymorphic object that contains information about how to share a payment link.
     
 </dd>
 </dl>
@@ -12314,7 +11243,7 @@ client.payment_links.sharing_events.share(
 </details>
 
 ## PayrocCloud PaymentInstructions
-<details><summary><code>client.payroc_cloud.payment_instructions.<a href="src/payroc/payroc_cloud/payment_instructions/client.py">submit</a>(...) -&gt; AsyncHttpResponse[PaymentInstruction]</code></summary>
+<details><summary><code>client.payroc_cloud.payment_instructions.<a href="src/payroc/payroc_cloud/payment_instructions/client.py">submit</a>(...) -> PaymentInstruction</code></summary>
 <dl>
 <dd>
 
@@ -12347,11 +11276,14 @@ When you send a successful request, our gateway returns information about the pa
 <dd>
 
 ```python
-from payroc import CustomizationOptions, PaymentInstructionOrder, Payroc
+from payroc import Payroc, PaymentInstructionOrder, CustomizationOptions
+from payroc.environment import PayrocEnvironment
 
 client = Payroc(
-    api_key="YOUR_API_KEY",
+    api_key="x-api-key",
+    environment=PayrocEnvironment.PRODUCTION,
 )
+
 client.payroc_cloud.payment_instructions.submit(
     serial_number="1850010868",
     idempotency_key="8e03978e-40d5-43e8-bc93-6894a57f9324",
@@ -12492,7 +11424,7 @@ Indicates if we should immediately settle the sale transaction. The merchant can
 </dl>
 </details>
 
-<details><summary><code>client.payroc_cloud.payment_instructions.<a href="src/payroc/payroc_cloud/payment_instructions/client.py">retrieve</a>(...) -&gt; AsyncHttpResponse[PaymentInstruction]</code></summary>
+<details><summary><code>client.payroc_cloud.payment_instructions.<a href="src/payroc/payroc_cloud/payment_instructions/client.py">retrieve</a>(...) -> PaymentInstruction</code></summary>
 <dl>
 <dd>
 
@@ -12524,10 +11456,13 @@ Our gateway returns the status of the payment instruction. If the payment device
 
 ```python
 from payroc import Payroc
+from payroc.environment import PayrocEnvironment
 
 client = Payroc(
-    api_key="YOUR_API_KEY",
+    api_key="x-api-key",
+    environment=PayrocEnvironment.PRODUCTION,
 )
+
 client.payroc_cloud.payment_instructions.retrieve(
     payment_instruction_id="e743a9165d134678a9100ebba3b29597",
 )
@@ -12566,7 +11501,7 @@ client.payroc_cloud.payment_instructions.retrieve(
 </dl>
 </details>
 
-<details><summary><code>client.payroc_cloud.payment_instructions.<a href="src/payroc/payroc_cloud/payment_instructions/client.py">delete</a>(...) -&gt; AsyncHttpResponse[None]</code></summary>
+<details><summary><code>client.payroc_cloud.payment_instructions.<a href="src/payroc/payroc_cloud/payment_instructions/client.py">delete</a>(...)</code></summary>
 <dl>
 <dd>
 
@@ -12598,10 +11533,13 @@ To cancel a payment instruction, you need its paymentInstructionId. Our gateway 
 
 ```python
 from payroc import Payroc
+from payroc.environment import PayrocEnvironment
 
 client = Payroc(
-    api_key="YOUR_API_KEY",
+    api_key="x-api-key",
+    environment=PayrocEnvironment.PRODUCTION,
 )
+
 client.payroc_cloud.payment_instructions.delete(
     payment_instruction_id="e743a9165d134678a9100ebba3b29597",
 )
@@ -12641,7 +11579,7 @@ client.payroc_cloud.payment_instructions.delete(
 </details>
 
 ## PayrocCloud RefundInstructions
-<details><summary><code>client.payroc_cloud.refund_instructions.<a href="src/payroc/payroc_cloud/refund_instructions/client.py">submit</a>(...) -&gt; AsyncHttpResponse[RefundInstruction]</code></summary>
+<details><summary><code>client.payroc_cloud.refund_instructions.<a href="src/payroc/payroc_cloud/refund_instructions/client.py">submit</a>(...) -> RefundInstruction</code></summary>
 <dl>
 <dd>
 
@@ -12674,11 +11612,14 @@ If the request is successful, our gateway returns information about the refund i
 <dd>
 
 ```python
-from payroc import CustomizationOptions, Payroc, RefundInstructionOrder
+from payroc import Payroc, RefundInstructionOrder, CustomizationOptions
+from payroc.environment import PayrocEnvironment
 
 client = Payroc(
-    api_key="YOUR_API_KEY",
+    api_key="x-api-key",
+    environment=PayrocEnvironment.PRODUCTION,
 )
+
 client.payroc_cloud.refund_instructions.submit(
     serial_number="1850010868",
     idempotency_key="8e03978e-40d5-43e8-bc93-6894a57f9324",
@@ -12785,7 +11726,7 @@ client.payroc_cloud.refund_instructions.submit(
 </dl>
 </details>
 
-<details><summary><code>client.payroc_cloud.refund_instructions.<a href="src/payroc/payroc_cloud/refund_instructions/client.py">retrieve</a>(...) -&gt; AsyncHttpResponse[RefundInstruction]</code></summary>
+<details><summary><code>client.payroc_cloud.refund_instructions.<a href="src/payroc/payroc_cloud/refund_instructions/client.py">retrieve</a>(...) -> RefundInstruction</code></summary>
 <dl>
 <dd>
 
@@ -12817,10 +11758,13 @@ Our gateway returns the status of the refund instruction. If the payment device 
 
 ```python
 from payroc import Payroc
+from payroc.environment import PayrocEnvironment
 
 client = Payroc(
-    api_key="YOUR_API_KEY",
+    api_key="x-api-key",
+    environment=PayrocEnvironment.PRODUCTION,
 )
+
 client.payroc_cloud.refund_instructions.retrieve(
     refund_instruction_id="a37439165d134678a9100ebba3b29597",
 )
@@ -12859,7 +11803,7 @@ client.payroc_cloud.refund_instructions.retrieve(
 </dl>
 </details>
 
-<details><summary><code>client.payroc_cloud.refund_instructions.<a href="src/payroc/payroc_cloud/refund_instructions/client.py">delete</a>(...) -&gt; AsyncHttpResponse[None]</code></summary>
+<details><summary><code>client.payroc_cloud.refund_instructions.<a href="src/payroc/payroc_cloud/refund_instructions/client.py">delete</a>(...)</code></summary>
 <dl>
 <dd>
 
@@ -12891,10 +11835,13 @@ To cancel a refund instruction, you need its refundInstructionId. Our gateway re
 
 ```python
 from payroc import Payroc
+from payroc.environment import PayrocEnvironment
 
 client = Payroc(
-    api_key="YOUR_API_KEY",
+    api_key="x-api-key",
+    environment=PayrocEnvironment.PRODUCTION,
 )
+
 client.payroc_cloud.refund_instructions.delete(
     refund_instruction_id="a37439165d134678a9100ebba3b29597",
 )
@@ -12934,7 +11881,7 @@ client.payroc_cloud.refund_instructions.delete(
 </details>
 
 ## PayrocCloud SignatureInstructions
-<details><summary><code>client.payroc_cloud.signature_instructions.<a href="src/payroc/payroc_cloud/signature_instructions/client.py">submit</a>(...) -&gt; AsyncHttpResponse[SignatureInstruction]</code></summary>
+<details><summary><code>client.payroc_cloud.signature_instructions.<a href="src/payroc/payroc_cloud/signature_instructions/client.py">submit</a>(...) -> SignatureInstruction</code></summary>
 <dl>
 <dd>
 
@@ -12966,10 +11913,13 @@ Our gateway returns information about the signature instruction and a signatureI
 
 ```python
 from payroc import Payroc
+from payroc.environment import PayrocEnvironment
 
 client = Payroc(
-    api_key="YOUR_API_KEY",
+    api_key="x-api-key",
+    environment=PayrocEnvironment.PRODUCTION,
 )
+
 client.payroc_cloud.signature_instructions.submit(
     serial_number="1850010868",
     idempotency_key="8e03978e-40d5-43e8-bc93-6894a57f9324",
@@ -13026,7 +11976,7 @@ client.payroc_cloud.signature_instructions.submit(
 </dl>
 </details>
 
-<details><summary><code>client.payroc_cloud.signature_instructions.<a href="src/payroc/payroc_cloud/signature_instructions/client.py">retrieve</a>(...) -&gt; AsyncHttpResponse[SignatureInstruction]</code></summary>
+<details><summary><code>client.payroc_cloud.signature_instructions.<a href="src/payroc/payroc_cloud/signature_instructions/client.py">retrieve</a>(...) -> SignatureInstruction</code></summary>
 <dl>
 <dd>
 
@@ -13058,10 +12008,13 @@ Our gateway returns the status of the instruction. If the payment device complet
 
 ```python
 from payroc import Payroc
+from payroc.environment import PayrocEnvironment
 
 client = Payroc(
-    api_key="YOUR_API_KEY",
+    api_key="x-api-key",
+    environment=PayrocEnvironment.PRODUCTION,
 )
+
 client.payroc_cloud.signature_instructions.retrieve(
     signature_instruction_id="a37439165d134678a9100ebba3b29597",
 )
@@ -13100,7 +12053,7 @@ client.payroc_cloud.signature_instructions.retrieve(
 </dl>
 </details>
 
-<details><summary><code>client.payroc_cloud.signature_instructions.<a href="src/payroc/payroc_cloud/signature_instructions/client.py">delete</a>(...) -&gt; AsyncHttpResponse[None]</code></summary>
+<details><summary><code>client.payroc_cloud.signature_instructions.<a href="src/payroc/payroc_cloud/signature_instructions/client.py">delete</a>(...)</code></summary>
 <dl>
 <dd>
 
@@ -13130,10 +12083,13 @@ To cancel a signature instruction, you need its signatureInstructionId. Our gate
 
 ```python
 from payroc import Payroc
+from payroc.environment import PayrocEnvironment
 
 client = Payroc(
-    api_key="YOUR_API_KEY",
+    api_key="x-api-key",
+    environment=PayrocEnvironment.PRODUCTION,
 )
+
 client.payroc_cloud.signature_instructions.delete(
     signature_instruction_id="a37439165d134678a9100ebba3b29597",
 )
@@ -13173,7 +12129,7 @@ client.payroc_cloud.signature_instructions.delete(
 </details>
 
 ## PayrocCloud Signatures
-<details><summary><code>client.payroc_cloud.signatures.<a href="src/payroc/payroc_cloud/signatures/client.py">retrieve</a>(...) -&gt; AsyncHttpResponse[RetrieveSignaturesResponse]</code></summary>
+<details><summary><code>client.payroc_cloud.signatures.<a href="src/payroc/payroc_cloud/signatures/client.py">retrieve</a>(...) -> RetrieveSignaturesResponse</code></summary>
 <dl>
 <dd>
 
@@ -13206,10 +12162,13 @@ Our gateway returns the following information about the signature:
 
 ```python
 from payroc import Payroc
+from payroc.environment import PayrocEnvironment
 
 client = Payroc(
-    api_key="YOUR_API_KEY",
+    api_key="x-api-key",
+    environment=PayrocEnvironment.PRODUCTION,
 )
+
 client.payroc_cloud.signatures.retrieve(
     signature_id="JDN4ILZB0T",
 )
@@ -13249,7 +12208,7 @@ client.payroc_cloud.signatures.retrieve(
 </details>
 
 ## RepeatPayments PaymentPlans
-<details><summary><code>client.repeat_payments.payment_plans.<a href="src/payroc/repeat_payments/payment_plans/client.py">list</a>(...) -&gt; AsyncPayrocPager[PaymentPlan, PaymentPlanPaginatedList]</code></summary>
+<details><summary><code>client.repeat_payments.payment_plans.<a href="src/payroc/repeat_payments/payment_plans/client.py">list</a>(...) -> PaymentPlanPaginatedList</code></summary>
 <dl>
 <dd>
 
@@ -13288,21 +12247,19 @@ For each payment plan, we return the paymentPlanId, which you can use to perform
 
 ```python
 from payroc import Payroc
+from payroc.environment import PayrocEnvironment
 
 client = Payroc(
-    api_key="YOUR_API_KEY",
+    api_key="x-api-key",
+    environment=PayrocEnvironment.PRODUCTION,
 )
-response = client.repeat_payments.payment_plans.list(
+
+client.repeat_payments.payment_plans.list(
     processing_terminal_id="1234001",
     before="2571",
     after="8516",
     limit=1,
 )
-for item in response:
-    yield item
-# alternatively, you can paginate page-by-page
-for page in response.iter_pages():
-    yield page
 
 ```
 </dd>
@@ -13370,7 +12327,7 @@ You can’t send the after parameter in the same request as the before parameter
 </dl>
 </details>
 
-<details><summary><code>client.repeat_payments.payment_plans.<a href="src/payroc/repeat_payments/payment_plans/client.py">create</a>(...) -&gt; AsyncHttpResponse[PaymentPlan]</code></summary>
+<details><summary><code>client.repeat_payments.payment_plans.<a href="src/payroc/repeat_payments/payment_plans/client.py">create</a>(...) -> PaymentPlan</code></summary>
 <dl>
 <dd>
 
@@ -13413,17 +12370,14 @@ The request includes the following settings:
 <dd>
 
 ```python
-from payroc import (
-    PaymentPlanOrderBreakdown,
-    PaymentPlanRecurringOrder,
-    PaymentPlanSetupOrder,
-    Payroc,
-    RetrievedTax,
-)
+from payroc import Payroc, PaymentPlanSetupOrder, PaymentPlanOrderBreakdown, RetrievedTax, PaymentPlanRecurringOrder
+from payroc.environment import PayrocEnvironment
 
 client = Payroc(
-    api_key="YOUR_API_KEY",
+    api_key="x-api-key",
+    environment=PayrocEnvironment.PRODUCTION,
 )
+
 client.repeat_payments.payment_plans.create(
     processing_terminal_id_="1234001",
     idempotency_key="8e03978e-40d5-43e8-bc93-6894a57f9324",
@@ -13436,7 +12390,9 @@ client.repeat_payments.payment_plans.create(
     frequency="monthly",
     on_update="continue",
     on_delete="complete",
-    custom_field_names=["yourCustomField"],
+    custom_field_names=[
+        "yourCustomField"
+    ],
     setup_order=PaymentPlanSetupOrder(
         amount=4999,
         description="Initial setup fee for Premium Club subscription",
@@ -13445,7 +12401,7 @@ client.repeat_payments.payment_plans.create(
             taxes=[
                 RetrievedTax(
                     name="Sales Tax",
-                    rate=5.0,
+                    rate=5,
                 )
             ],
         ),
@@ -13458,7 +12414,7 @@ client.repeat_payments.payment_plans.create(
             taxes=[
                 RetrievedTax(
                     name="Sales Tax",
-                    rate=5.0,
+                    rate=5,
                 )
             ],
         ),
@@ -13479,7 +12435,7 @@ client.repeat_payments.payment_plans.create(
 <dl>
 <dd>
 
-**processing_terminal_id_:** `str` — Unique identifier that we assigned to the terminal.
+**processing_terminal_id:** `str` — Unique identifier that we assigned to the terminal.
     
 </dd>
 </dl>
@@ -13495,119 +12451,7 @@ client.repeat_payments.payment_plans.create(
 <dl>
 <dd>
 
-**payment_plan_id:** `str` — Unique identifier that the merchant assigns to the payment plan.
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**name:** `str` — Name of the payment plan.
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**currency:** `Currency` 
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**type:** `PaymentPlanBaseType` 
-
-Indicates how the merchant takes the payment from the customer's account.
-- `manual` - The merchant manually collects payments from the customer.
-- `automatic` - The terminal automatically collects payments from the customer.
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**frequency:** `PaymentPlanBaseFrequency` — Indicates how often the merchant or the terminal collects a payment from the customer.
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**on_update:** `PaymentPlanBaseOnUpdate` 
-
-Indicates whether any changes that the merchant makes to the payment plan apply to existing subscriptions.
-- `update` - Changes apply to existing subscriptions.
-- `continue` - Changes don't apply to existing subscriptions.
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**on_delete:** `PaymentPlanBaseOnDelete` 
-
-Indicates what happens to existing subscriptions if the merchant deletes the payment plan.
-- `complete` - Stops existing subscriptions.
-- `continue` - Continues existing subscriptions.
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**setup_order:** `typing.Optional[PaymentPlanSetupOrder]` 
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**recurring_order:** `typing.Optional[PaymentPlanRecurringOrder]` 
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**processing_terminal_id:** `typing.Optional[str]` — Unique identifier of the terminal that the payment plan is assigned to.
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**description:** `typing.Optional[str]` — Description of the payment plan.
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**length:** `typing.Optional[int]` 
-
-Number of payments for the payment plan.  
-
-To indicate that the payment plan should run indefinitely, send a value of `0`.
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**custom_field_names:** `typing.Optional[typing.Sequence[str]]` — Array of custom fields that you can use in subscriptions linked to the payment plan.
+**request:** `PaymentPlan` 
     
 </dd>
 </dl>
@@ -13627,7 +12471,7 @@ To indicate that the payment plan should run indefinitely, send a value of `0`.
 </dl>
 </details>
 
-<details><summary><code>client.repeat_payments.payment_plans.<a href="src/payroc/repeat_payments/payment_plans/client.py">retrieve</a>(...) -&gt; AsyncHttpResponse[PaymentPlan]</code></summary>
+<details><summary><code>client.repeat_payments.payment_plans.<a href="src/payroc/repeat_payments/payment_plans/client.py">retrieve</a>(...) -> PaymentPlan</code></summary>
 <dl>
 <dd>
 
@@ -13666,10 +12510,13 @@ Our gateway returns the following information about the payment plan:
 
 ```python
 from payroc import Payroc
+from payroc.environment import PayrocEnvironment
 
 client = Payroc(
-    api_key="YOUR_API_KEY",
+    api_key="x-api-key",
+    environment=PayrocEnvironment.PRODUCTION,
 )
+
 client.repeat_payments.payment_plans.retrieve(
     processing_terminal_id="1234001",
     payment_plan_id="PlanRef8765",
@@ -13717,7 +12564,7 @@ client.repeat_payments.payment_plans.retrieve(
 </dl>
 </details>
 
-<details><summary><code>client.repeat_payments.payment_plans.<a href="src/payroc/repeat_payments/payment_plans/client.py">delete</a>(...) -&gt; AsyncHttpResponse[None]</code></summary>
+<details><summary><code>client.repeat_payments.payment_plans.<a href="src/payroc/repeat_payments/payment_plans/client.py">delete</a>(...)</code></summary>
 <dl>
 <dd>
 
@@ -13756,10 +12603,13 @@ The value you sent for the onDelete parameter when you created the payment plan 
 
 ```python
 from payroc import Payroc
+from payroc.environment import PayrocEnvironment
 
 client = Payroc(
-    api_key="YOUR_API_KEY",
+    api_key="x-api-key",
+    environment=PayrocEnvironment.PRODUCTION,
 )
+
 client.repeat_payments.payment_plans.delete(
     processing_terminal_id="1234001",
     payment_plan_id="PlanRef8765",
@@ -13807,7 +12657,7 @@ client.repeat_payments.payment_plans.delete(
 </dl>
 </details>
 
-<details><summary><code>client.repeat_payments.payment_plans.<a href="src/payroc/repeat_payments/payment_plans/client.py">partially_update</a>(...) -&gt; AsyncHttpResponse[PaymentPlan]</code></summary>
+<details><summary><code>client.repeat_payments.payment_plans.<a href="src/payroc/repeat_payments/payment_plans/client.py">partially_update</a>(...) -> PaymentPlan</code></summary>
 <dl>
 <dd>
 
@@ -13844,41 +12694,31 @@ The value you sent for the onUpdate parameter when you created the payment plan 
 <dd>
 
 ```python
-from payroc import (
-    PatchDocument_Copy,
-    PatchDocument_Move,
-    PatchDocument_Remove,
-    Payroc,
-)
+from payroc import Payroc
+from payroc.environment import PayrocEnvironment
 
 client = Payroc(
-    api_key="YOUR_API_KEY",
+    api_key="x-api-key",
+    environment=PayrocEnvironment.PRODUCTION,
 )
+
 client.repeat_payments.payment_plans.partially_update(
     processing_terminal_id="1234001",
     payment_plan_id="PlanRef8765",
     idempotency_key="8e03978e-40d5-43e8-bc93-6894a57f9324",
     request=[
-        PatchDocument_Remove(
-            path="path",
-        ),
-        PatchDocument_Remove(
-            path="path",
-        ),
-        PatchDocument_Remove(
-            path="path",
-        ),
-        PatchDocument_Move(
-            from_="from",
-            path="path",
-        ),
-        PatchDocument_Copy(
-            from_="from",
-            path="path",
-        ),
-        PatchDocument_Remove(
-            path="path",
-        ),
+        {
+            "op": "remove",
+            "path": "path"
+        },
+        {
+            "op": "remove",
+            "path": "path"
+        },
+        {
+            "op": "remove",
+            "path": "path"
+        }
     ],
 )
 
@@ -13941,7 +12781,7 @@ client.repeat_payments.payment_plans.partially_update(
 </details>
 
 ## RepeatPayments Subscriptions
-<details><summary><code>client.repeat_payments.subscriptions.<a href="src/payroc/repeat_payments/subscriptions/client.py">list</a>(...) -&gt; AsyncPayrocPager[Subscription, SubscriptionPaginatedList]</code></summary>
+<details><summary><code>client.repeat_payments.subscriptions.<a href="src/payroc/repeat_payments/subscriptions/client.py">list</a>(...) -> SubscriptionPaginatedList</code></summary>
 <dl>
 <dd>
 
@@ -13982,35 +12822,28 @@ For each subscription, we also return the subscriptionId, the paymentPlanId, and
 <dd>
 
 ```python
+from payroc import Payroc
+from payroc.environment import PayrocEnvironment
 import datetime
 
-from payroc import Payroc
-
 client = Payroc(
-    api_key="YOUR_API_KEY",
+    api_key="x-api-key",
+    environment=PayrocEnvironment.PRODUCTION,
 )
-response = client.repeat_payments.subscriptions.list(
+
+client.repeat_payments.subscriptions.list(
     processing_terminal_id="1234001",
     customer_name="Sarah%20Hazel%20Hopper",
     last_4="7062",
     payment_plan="Premium%20Club",
     frequency="weekly",
     status="active",
-    end_date=datetime.date.fromisoformat(
-        "2025-07-01",
-    ),
-    next_due_date=datetime.date.fromisoformat(
-        "2024-08-01",
-    ),
+    end_date=datetime.date.fromisoformat("2025-07-01"),
+    next_due_date=datetime.date.fromisoformat("2024-08-01"),
     before="2571",
     after="8516",
     limit=1,
 )
-for item in response:
-    yield item
-# alternatively, you can paginate page-by-page
-for page in response.iter_pages():
-    yield page
 
 ```
 </dd>
@@ -14074,7 +12907,7 @@ for page in response.iter_pages():
 <dl>
 <dd>
 
-**end_date:** `typing.Optional[dt.date]` 
+**end_date:** `typing.Optional[datetime.date]` 
 
 Format: `YYYY-MM-DD`  
 Filter subscriptions that end on a specific date.
@@ -14085,7 +12918,7 @@ Filter subscriptions that end on a specific date.
 <dl>
 <dd>
 
-**next_due_date:** `typing.Optional[dt.date]` 
+**next_due_date:** `typing.Optional[datetime.date]` 
 
 Format: `YYYY-MM-DD`  
 Filter subscriptions by the date that the next payment is collected.
@@ -14140,7 +12973,7 @@ You can’t send the after parameter in the same request as the before parameter
 </dl>
 </details>
 
-<details><summary><code>client.repeat_payments.subscriptions.<a href="src/payroc/repeat_payments/subscriptions/client.py">create</a>(...) -&gt; AsyncHttpResponse[Subscription]</code></summary>
+<details><summary><code>client.repeat_payments.subscriptions.<a href="src/payroc/repeat_payments/subscriptions/client.py">create</a>(...) -> Subscription</code></summary>
 <dl>
 <dd>
 
@@ -14184,30 +13017,24 @@ You can also update the settings that the subscription inherited from the paymen
 <dd>
 
 ```python
+from payroc import Payroc, SubscriptionPaymentOrderRequest, SubscriptionRecurringOrderRequest, SubscriptionOrderBreakdownRequest, TaxRate
+from payroc.environment import PayrocEnvironment
 import datetime
 
-from payroc import (
-    Payroc,
-    SubscriptionOrderBreakdownRequest,
-    SubscriptionPaymentOrderRequest,
-    SubscriptionRecurringOrderRequest,
-    TaxRate,
-)
-from payroc.repeat_payments.subscriptions import (
-    SubscriptionRequestPaymentMethod_SecureToken,
+client = Payroc(
+    api_key="x-api-key",
+    environment=PayrocEnvironment.PRODUCTION,
 )
 
-client = Payroc(
-    api_key="YOUR_API_KEY",
-)
 client.repeat_payments.subscriptions.create(
     processing_terminal_id="1234001",
     idempotency_key="8e03978e-40d5-43e8-bc93-6894a57f9324",
     subscription_id="SubRef7654",
     payment_plan_id="PlanRef8765",
-    payment_method=SubscriptionRequestPaymentMethod_SecureToken(
-        token="1234567890123456789",
-    ),
+    payment_method={
+        "type": "secureToken",
+        "token": "1234567890123456789"
+    },
     name="Premium Club",
     description="Premium Club subscription",
     setup_order=SubscriptionPaymentOrderRequest(
@@ -14223,18 +13050,14 @@ client.repeat_payments.subscriptions.create(
             taxes=[
                 TaxRate(
                     type="rate",
-                    rate=5.0,
+                    rate=5,
                     name="Sales Tax",
                 )
             ],
         ),
     ),
-    start_date=datetime.date.fromisoformat(
-        "2024-07-02",
-    ),
-    end_date=datetime.date.fromisoformat(
-        "2025-07-01",
-    ),
+    start_date=datetime.date.fromisoformat("2024-07-02"),
+    end_date=datetime.date.fromisoformat("2025-07-01"),
     length=12,
     pause_collection_for=0,
 )
@@ -14293,7 +13116,7 @@ client.repeat_payments.subscriptions.create(
 <dl>
 <dd>
 
-**start_date:** `dt.date` 
+**start_date:** `datetime.date` 
 
 Format: **YYYY-MM-DD**  
 Subscription's start date.
@@ -14342,7 +13165,7 @@ This value replaces the description inherited from the payment plan.
 <dl>
 <dd>
 
-**end_date:** `typing.Optional[dt.date]` 
+**end_date:** `typing.Optional[datetime.date]` 
 
 Format: **YYYY-MM-DD**  
 Subscription's end date.  
@@ -14379,7 +13202,7 @@ For example, if the merchant wants to offer a free trial period.
 <dl>
 <dd>
 
-**custom_fields:** `typing.Optional[typing.Sequence[CustomField]]` — Array of customField objects.
+**custom_fields:** `typing.Optional[typing.List[CustomField]]` — Array of customField objects.
     
 </dd>
 </dl>
@@ -14399,7 +13222,7 @@ For example, if the merchant wants to offer a free trial period.
 </dl>
 </details>
 
-<details><summary><code>client.repeat_payments.subscriptions.<a href="src/payroc/repeat_payments/subscriptions/client.py">retrieve</a>(...) -&gt; AsyncHttpResponse[Subscription]</code></summary>
+<details><summary><code>client.repeat_payments.subscriptions.<a href="src/payroc/repeat_payments/subscriptions/client.py">retrieve</a>(...) -> Subscription</code></summary>
 <dl>
 <dd>
 
@@ -14441,10 +13264,13 @@ We also return the paymentPlanId and the secureTokenId, which you can use to per
 
 ```python
 from payroc import Payroc
+from payroc.environment import PayrocEnvironment
 
 client = Payroc(
-    api_key="YOUR_API_KEY",
+    api_key="x-api-key",
+    environment=PayrocEnvironment.PRODUCTION,
 )
+
 client.repeat_payments.subscriptions.retrieve(
     processing_terminal_id="1234001",
     subscription_id="SubRef7654",
@@ -14492,7 +13318,7 @@ client.repeat_payments.subscriptions.retrieve(
 </dl>
 </details>
 
-<details><summary><code>client.repeat_payments.subscriptions.<a href="src/payroc/repeat_payments/subscriptions/client.py">partially_update</a>(...) -&gt; AsyncHttpResponse[Subscription]</code></summary>
+<details><summary><code>client.repeat_payments.subscriptions.<a href="src/payroc/repeat_payments/subscriptions/client.py">partially_update</a>(...) -> Subscription</code></summary>
 <dl>
 <dd>
 
@@ -14536,25 +13362,31 @@ You can update all of the properties of the subscription except for the followin
 <dd>
 
 ```python
-from payroc import PatchDocument_Remove, Payroc
+from payroc import Payroc
+from payroc.environment import PayrocEnvironment
 
 client = Payroc(
-    api_key="YOUR_API_KEY",
+    api_key="x-api-key",
+    environment=PayrocEnvironment.PRODUCTION,
 )
+
 client.repeat_payments.subscriptions.partially_update(
     processing_terminal_id="1234001",
     subscription_id="SubRef7654",
     idempotency_key="8e03978e-40d5-43e8-bc93-6894a57f9324",
     request=[
-        PatchDocument_Remove(
-            path="path",
-        ),
-        PatchDocument_Remove(
-            path="path",
-        ),
-        PatchDocument_Remove(
-            path="path",
-        ),
+        {
+            "op": "remove",
+            "path": "path"
+        },
+        {
+            "op": "remove",
+            "path": "path"
+        },
+        {
+            "op": "remove",
+            "path": "path"
+        }
     ],
 )
 
@@ -14616,7 +13448,7 @@ client.repeat_payments.subscriptions.partially_update(
 </dl>
 </details>
 
-<details><summary><code>client.repeat_payments.subscriptions.<a href="src/payroc/repeat_payments/subscriptions/client.py">deactivate</a>(...) -&gt; AsyncHttpResponse[Subscription]</code></summary>
+<details><summary><code>client.repeat_payments.subscriptions.<a href="src/payroc/repeat_payments/subscriptions/client.py">deactivate</a>(...) -> Subscription</code></summary>
 <dl>
 <dd>
 
@@ -14652,10 +13484,13 @@ To reactivate the subscription, use our [Reactivate Subscription](https://docs.p
 
 ```python
 from payroc import Payroc
+from payroc.environment import PayrocEnvironment
 
 client = Payroc(
-    api_key="YOUR_API_KEY",
+    api_key="x-api-key",
+    environment=PayrocEnvironment.PRODUCTION,
 )
+
 client.repeat_payments.subscriptions.deactivate(
     processing_terminal_id="1234001",
     subscription_id="SubRef7654",
@@ -14703,7 +13538,7 @@ client.repeat_payments.subscriptions.deactivate(
 </dl>
 </details>
 
-<details><summary><code>client.repeat_payments.subscriptions.<a href="src/payroc/repeat_payments/subscriptions/client.py">reactivate</a>(...) -&gt; AsyncHttpResponse[Subscription]</code></summary>
+<details><summary><code>client.repeat_payments.subscriptions.<a href="src/payroc/repeat_payments/subscriptions/client.py">reactivate</a>(...) -> Subscription</code></summary>
 <dl>
 <dd>
 
@@ -14739,10 +13574,13 @@ To deactivate the subscription, use our [Deactivate Subscription](https://docs.p
 
 ```python
 from payroc import Payroc
+from payroc.environment import PayrocEnvironment
 
 client = Payroc(
-    api_key="YOUR_API_KEY",
+    api_key="x-api-key",
+    environment=PayrocEnvironment.PRODUCTION,
 )
+
 client.repeat_payments.subscriptions.reactivate(
     processing_terminal_id="1234001",
     subscription_id="SubRef7654",
@@ -14790,7 +13628,7 @@ client.repeat_payments.subscriptions.reactivate(
 </dl>
 </details>
 
-<details><summary><code>client.repeat_payments.subscriptions.<a href="src/payroc/repeat_payments/subscriptions/client.py">pay</a>(...) -&gt; AsyncHttpResponse[SubscriptionPayment]</code></summary>
+<details><summary><code>client.repeat_payments.subscriptions.<a href="src/payroc/repeat_payments/subscriptions/client.py">pay</a>(...) -> SubscriptionPayment</code></summary>
 <dl>
 <dd>
 
@@ -14826,10 +13664,13 @@ In the response, our gateway returns information about the payment and a payment
 
 ```python
 from payroc import Payroc, SubscriptionPaymentOrder
+from payroc.environment import PayrocEnvironment
 
 client = Payroc(
-    api_key="YOUR_API_KEY",
+    api_key="x-api-key",
+    environment=PayrocEnvironment.PRODUCTION,
 )
+
 client.repeat_payments.subscriptions.pay(
     processing_terminal_id="1234001",
     subscription_id="SubRef7654",
@@ -14896,7 +13737,7 @@ client.repeat_payments.subscriptions.pay(
 <dl>
 <dd>
 
-**custom_fields:** `typing.Optional[typing.Sequence[CustomField]]` — Array of customField objects.
+**custom_fields:** `typing.Optional[typing.List[CustomField]]` — Array of customField objects.
     
 </dd>
 </dl>
@@ -14917,7 +13758,7 @@ client.repeat_payments.subscriptions.pay(
 </details>
 
 ## Reporting Settlement
-<details><summary><code>client.reporting.settlement.<a href="src/payroc/reporting/settlement/client.py">list_batches</a>(...) -&gt; AsyncPayrocPager[Batch, ListBatchesSettlementResponse]</code></summary>
+<details><summary><code>client.reporting.settlement.<a href="src/payroc/reporting/settlement/client.py">list_batches</a>(...) -> ListBatchesSettlementResponse</code></summary>
 <dl>
 <dd>
 
@@ -14954,27 +13795,22 @@ Our gateway returns the following information about each batch in the list:
 <dd>
 
 ```python
+from payroc import Payroc
+from payroc.environment import PayrocEnvironment
 import datetime
 
-from payroc import Payroc
-
 client = Payroc(
-    api_key="YOUR_API_KEY",
+    api_key="x-api-key",
+    environment=PayrocEnvironment.PRODUCTION,
 )
-response = client.reporting.settlement.list_batches(
+
+client.reporting.settlement.list_batches(
     before="2571",
     after="8516",
     limit=1,
-    date=datetime.date.fromisoformat(
-        "2027-07-02",
-    ),
+    date=datetime.date.fromisoformat("2027-07-02"),
     merchant_id="4525644354",
 )
-for item in response:
-    yield item
-# alternatively, you can paginate page-by-page
-for page in response.iter_pages():
-    yield page
 
 ```
 </dd>
@@ -14990,7 +13826,7 @@ for page in response.iter_pages():
 <dl>
 <dd>
 
-**date:** `dt.date` — Filter batches by the date that they were submitted. The format of this value is **YYYY-MM-DD**.
+**date:** `datetime.date` — Filter batches by the date that they were submitted. The format of this value is **YYYY-MM-DD**.
     
 </dd>
 </dl>
@@ -15050,7 +13886,7 @@ You can’t send the after parameter in the same request as the before parameter
 </dl>
 </details>
 
-<details><summary><code>client.reporting.settlement.<a href="src/payroc/reporting/settlement/client.py">retrieve_batch</a>(...) -&gt; AsyncHttpResponse[Batch]</code></summary>
+<details><summary><code>client.reporting.settlement.<a href="src/payroc/reporting/settlement/client.py">retrieve_batch</a>(...) -> Batch</code></summary>
 <dl>
 <dd>
 
@@ -15085,10 +13921,13 @@ Our gateway returns the following information about the batch:
 
 ```python
 from payroc import Payroc
+from payroc.environment import PayrocEnvironment
 
 client = Payroc(
-    api_key="YOUR_API_KEY",
+    api_key="x-api-key",
+    environment=PayrocEnvironment.PRODUCTION,
 )
+
 client.reporting.settlement.retrieve_batch(
     batch_id=1,
 )
@@ -15127,7 +13966,7 @@ client.reporting.settlement.retrieve_batch(
 </dl>
 </details>
 
-<details><summary><code>client.reporting.settlement.<a href="src/payroc/reporting/settlement/client.py">list_transactions</a>(...) -&gt; AsyncPayrocPager[Transaction, ListTransactionsSettlementResponse]</code></summary>
+<details><summary><code>client.reporting.settlement.<a href="src/payroc/reporting/settlement/client.py">list_transactions</a>(...) -> ListTransactionsSettlementResponse</code></summary>
 <dl>
 <dd>
 
@@ -15167,29 +14006,24 @@ Our gateway returns the following information about each transaction in the list
 <dd>
 
 ```python
+from payroc import Payroc
+from payroc.environment import PayrocEnvironment
 import datetime
 
-from payroc import Payroc
-
 client = Payroc(
-    api_key="YOUR_API_KEY",
+    api_key="x-api-key",
+    environment=PayrocEnvironment.PRODUCTION,
 )
-response = client.reporting.settlement.list_transactions(
+
+client.reporting.settlement.list_transactions(
     before="2571",
     after="8516",
     limit=1,
-    date=datetime.date.fromisoformat(
-        "2024-07-02",
-    ),
+    date=datetime.date.fromisoformat("2024-07-02"),
     batch_id=1,
     merchant_id="4525644354",
     transaction_type="Capture",
 )
-for item in response:
-    yield item
-# alternatively, you can paginate page-by-page
-for page in response.iter_pages():
-    yield page
 
 ```
 </dd>
@@ -15237,7 +14071,7 @@ You can’t send the after parameter in the same request as the before parameter
 <dl>
 <dd>
 
-**date:** `typing.Optional[dt.date]` 
+**date:** `typing.Optional[datetime.date]` 
 
 Filter transactions by the date that the merchant submitted the batch that contains the transaction. The format of this value is **YYYY-MM-DD**.  
 
@@ -15289,7 +14123,7 @@ You must provide either the batchId or the date.
 </dl>
 </details>
 
-<details><summary><code>client.reporting.settlement.<a href="src/payroc/reporting/settlement/client.py">retrieve_transaction</a>(...) -&gt; AsyncHttpResponse[Transaction]</code></summary>
+<details><summary><code>client.reporting.settlement.<a href="src/payroc/reporting/settlement/client.py">retrieve_transaction</a>(...) -> Transaction</code></summary>
 <dl>
 <dd>
 
@@ -15326,10 +14160,13 @@ Our gateway returns the following information about the transaction:
 
 ```python
 from payroc import Payroc
+from payroc.environment import PayrocEnvironment
 
 client = Payroc(
-    api_key="YOUR_API_KEY",
+    api_key="x-api-key",
+    environment=PayrocEnvironment.PRODUCTION,
 )
+
 client.reporting.settlement.retrieve_transaction(
     transaction_id=1,
 )
@@ -15368,7 +14205,7 @@ client.reporting.settlement.retrieve_transaction(
 </dl>
 </details>
 
-<details><summary><code>client.reporting.settlement.<a href="src/payroc/reporting/settlement/client.py">list_authorizations</a>(...) -&gt; AsyncPayrocPager[Authorization, ListAuthorizationsSettlementResponse]</code></summary>
+<details><summary><code>client.reporting.settlement.<a href="src/payroc/reporting/settlement/client.py">list_authorizations</a>(...) -> ListAuthorizationsSettlementResponse</code></summary>
 <dl>
 <dd>
 
@@ -15405,28 +14242,23 @@ Our gateway returns the following information about each authorization in the li
 <dd>
 
 ```python
+from payroc import Payroc
+from payroc.environment import PayrocEnvironment
 import datetime
 
-from payroc import Payroc
-
 client = Payroc(
-    api_key="YOUR_API_KEY",
+    api_key="x-api-key",
+    environment=PayrocEnvironment.PRODUCTION,
 )
-response = client.reporting.settlement.list_authorizations(
+
+client.reporting.settlement.list_authorizations(
     before="2571",
     after="8516",
     limit=1,
-    date=datetime.date.fromisoformat(
-        "2024-07-02",
-    ),
+    date=datetime.date.fromisoformat("2024-07-02"),
     batch_id=1,
     merchant_id="4525644354",
 )
-for item in response:
-    yield item
-# alternatively, you can paginate page-by-page
-for page in response.iter_pages():
-    yield page
 
 ```
 </dd>
@@ -15474,7 +14306,7 @@ You can’t send the after parameter in the same request as the before parameter
 <dl>
 <dd>
 
-**date:** `typing.Optional[dt.date]` 
+**date:** `typing.Optional[datetime.date]` 
 
 Filter transactions by the date that the merchant submitted the batch that contains the transaction. The format of this value is **YYYY-MM-DD**.  
 
@@ -15518,7 +14350,7 @@ You must provide either the batchId or the date.
 </dl>
 </details>
 
-<details><summary><code>client.reporting.settlement.<a href="src/payroc/reporting/settlement/client.py">retrieve_authorization</a>(...) -&gt; AsyncHttpResponse[Authorization]</code></summary>
+<details><summary><code>client.reporting.settlement.<a href="src/payroc/reporting/settlement/client.py">retrieve_authorization</a>(...) -> Authorization</code></summary>
 <dl>
 <dd>
 
@@ -15554,10 +14386,13 @@ Our gateway returns the following information about the authorization:
 
 ```python
 from payroc import Payroc
+from payroc.environment import PayrocEnvironment
 
 client = Payroc(
-    api_key="YOUR_API_KEY",
+    api_key="x-api-key",
+    environment=PayrocEnvironment.PRODUCTION,
 )
+
 client.reporting.settlement.retrieve_authorization(
     authorization_id=1,
 )
@@ -15596,7 +14431,7 @@ client.reporting.settlement.retrieve_authorization(
 </dl>
 </details>
 
-<details><summary><code>client.reporting.settlement.<a href="src/payroc/reporting/settlement/client.py">list_disputes</a>(...) -&gt; AsyncPayrocPager[Dispute, ListDisputesSettlementResponse]</code></summary>
+<details><summary><code>client.reporting.settlement.<a href="src/payroc/reporting/settlement/client.py">list_disputes</a>(...) -> ListDisputesSettlementResponse</code></summary>
 <dl>
 <dd>
 
@@ -15631,27 +14466,22 @@ Our gateway returns the following information about each dispute in the list:
 <dd>
 
 ```python
+from payroc import Payroc
+from payroc.environment import PayrocEnvironment
 import datetime
 
-from payroc import Payroc
-
 client = Payroc(
-    api_key="YOUR_API_KEY",
+    api_key="x-api-key",
+    environment=PayrocEnvironment.PRODUCTION,
 )
-response = client.reporting.settlement.list_disputes(
+
+client.reporting.settlement.list_disputes(
     before="2571",
     after="8516",
     limit=1,
-    date=datetime.date.fromisoformat(
-        "2024-07-02",
-    ),
+    date=datetime.date.fromisoformat("2024-07-02"),
     merchant_id="4525644354",
 )
-for item in response:
-    yield item
-# alternatively, you can paginate page-by-page
-for page in response.iter_pages():
-    yield page
 
 ```
 </dd>
@@ -15667,7 +14497,7 @@ for page in response.iter_pages():
 <dl>
 <dd>
 
-**date:** `dt.date` — Filter results by the date that the dispute was submitted.
+**date:** `datetime.date` — Filter results by the date that the dispute was submitted.
     
 </dd>
 </dl>
@@ -15727,7 +14557,7 @@ You can’t send the after parameter in the same request as the before parameter
 </dl>
 </details>
 
-<details><summary><code>client.reporting.settlement.<a href="src/payroc/reporting/settlement/client.py">list_disputes_statuses</a>(...) -&gt; AsyncHttpResponse[typing.List[DisputeStatus]]</code></summary>
+<details><summary><code>client.reporting.settlement.<a href="src/payroc/reporting/settlement/client.py">list_disputes_statuses</a>(...) -> typing.List[DisputeStatus]</code></summary>
 <dl>
 <dd>
 
@@ -15759,10 +14589,13 @@ Our gateway returns a list that contains each status change, the date it was cha
 
 ```python
 from payroc import Payroc
+from payroc.environment import PayrocEnvironment
 
 client = Payroc(
-    api_key="YOUR_API_KEY",
+    api_key="x-api-key",
+    environment=PayrocEnvironment.PRODUCTION,
 )
+
 client.reporting.settlement.list_disputes_statuses(
     dispute_id=1,
 )
@@ -15801,7 +14634,7 @@ client.reporting.settlement.list_disputes_statuses(
 </dl>
 </details>
 
-<details><summary><code>client.reporting.settlement.<a href="src/payroc/reporting/settlement/client.py">list_ach_deposits</a>(...) -&gt; AsyncPayrocPager[AchDeposit, ListAchDepositsSettlementResponse]</code></summary>
+<details><summary><code>client.reporting.settlement.<a href="src/payroc/reporting/settlement/client.py">list_ach_deposits</a>(...) -> ListAchDepositsSettlementResponse</code></summary>
 <dl>
 <dd>
 
@@ -15839,27 +14672,22 @@ Our gateway returns the following information about each ACH deposit in the list
 <dd>
 
 ```python
+from payroc import Payroc
+from payroc.environment import PayrocEnvironment
 import datetime
 
-from payroc import Payroc
-
 client = Payroc(
-    api_key="YOUR_API_KEY",
+    api_key="x-api-key",
+    environment=PayrocEnvironment.PRODUCTION,
 )
-response = client.reporting.settlement.list_ach_deposits(
+
+client.reporting.settlement.list_ach_deposits(
     before="2571",
     after="8516",
     limit=1,
-    date=datetime.date.fromisoformat(
-        "2024-07-02",
-    ),
+    date=datetime.date.fromisoformat("2024-07-02"),
     merchant_id="4525644354",
 )
-for item in response:
-    yield item
-# alternatively, you can paginate page-by-page
-for page in response.iter_pages():
-    yield page
 
 ```
 </dd>
@@ -15875,7 +14703,7 @@ for page in response.iter_pages():
 <dl>
 <dd>
 
-**date:** `dt.date` — Filter results by the date that the merchant received the ACH deposit.
+**date:** `datetime.date` — Filter results by the date that the merchant received the ACH deposit.
     
 </dd>
 </dl>
@@ -15935,7 +14763,7 @@ You can’t send the after parameter in the same request as the before parameter
 </dl>
 </details>
 
-<details><summary><code>client.reporting.settlement.<a href="src/payroc/reporting/settlement/client.py">retrieve_ach_deposit</a>(...) -&gt; AsyncHttpResponse[AchDeposit]</code></summary>
+<details><summary><code>client.reporting.settlement.<a href="src/payroc/reporting/settlement/client.py">retrieve_ach_deposit</a>(...) -> AchDeposit</code></summary>
 <dl>
 <dd>
 
@@ -15971,10 +14799,13 @@ Our gateway returns the following information about the ACH deposit:
 
 ```python
 from payroc import Payroc
+from payroc.environment import PayrocEnvironment
 
 client = Payroc(
-    api_key="YOUR_API_KEY",
+    api_key="x-api-key",
+    environment=PayrocEnvironment.PRODUCTION,
 )
+
 client.reporting.settlement.retrieve_ach_deposit(
     ach_deposit_id=1,
 )
@@ -16013,7 +14844,7 @@ client.reporting.settlement.retrieve_ach_deposit(
 </dl>
 </details>
 
-<details><summary><code>client.reporting.settlement.<a href="src/payroc/reporting/settlement/client.py">list_ach_deposit_fees</a>(...) -&gt; AsyncPayrocPager[AchDepositFee, ListAchDepositFeesSettlementResponse]</code></summary>
+<details><summary><code>client.reporting.settlement.<a href="src/payroc/reporting/settlement/client.py">list_ach_deposit_fees</a>(...) -> ListAchDepositFeesSettlementResponse</code></summary>
 <dl>
 <dd>
 
@@ -16042,28 +14873,23 @@ Retrieve a list of ACH deposit fees.
 <dd>
 
 ```python
+from payroc import Payroc
+from payroc.environment import PayrocEnvironment
 import datetime
 
-from payroc import Payroc
-
 client = Payroc(
-    api_key="YOUR_API_KEY",
+    api_key="x-api-key",
+    environment=PayrocEnvironment.PRODUCTION,
 )
-response = client.reporting.settlement.list_ach_deposit_fees(
+
+client.reporting.settlement.list_ach_deposit_fees(
     before="2571",
     after="8516",
     limit=1,
-    date=datetime.date.fromisoformat(
-        "2024-07-02",
-    ),
+    date=datetime.date.fromisoformat("2024-07-02"),
     ach_deposit_id=1,
     merchant_id="4525644354",
 )
-for item in response:
-    yield item
-# alternatively, you can paginate page-by-page
-for page in response.iter_pages():
-    yield page
 
 ```
 </dd>
@@ -16111,7 +14937,7 @@ You can’t send the after parameter in the same request as the before parameter
 <dl>
 <dd>
 
-**date:** `typing.Optional[dt.date]` — Date to retrieve results from. You must provide either the 'achDepositId' or the 'date'.
+**date:** `typing.Optional[datetime.date]` — Date to retrieve results from. You must provide either the 'achDepositId' or the 'date'.
     
 </dd>
 </dl>
@@ -16148,9 +14974,7 @@ You can’t send the after parameter in the same request as the before parameter
 </details>
 
 ## Tokenization SecureTokens
-<details><summary><code>client.tokenization.secure_tokens.<a href="src/payroc/tokenization/secure_tokens/client.py">list</a>(...) -&gt; AsyncPayrocPager[
-    SecureTokenWithAccountType, SecureTokenPaginatedListWithAccountType
-]</code></summary>
+<details><summary><code>client.tokenization.secure_tokens.<a href="src/payroc/tokenization/secure_tokens/client.py">list</a>(...) -> SecureTokenPaginatedListWithAccountType</code></summary>
 <dl>
 <dd>
 
@@ -16190,11 +15014,14 @@ Our gateway returns information about the following for each secure token in the
 
 ```python
 from payroc import Payroc
+from payroc.environment import PayrocEnvironment
 
 client = Payroc(
-    api_key="YOUR_API_KEY",
+    api_key="x-api-key",
+    environment=PayrocEnvironment.PRODUCTION,
 )
-response = client.tokenization.secure_tokens.list(
+
+client.tokenization.secure_tokens.list(
     processing_terminal_id="1234001",
     secure_token_id="MREF_abc1de23-f4a5-6789-bcd0-12e345678901fa",
     customer_name="Sarah%20Hazel%20Hopper",
@@ -16207,11 +15034,6 @@ response = client.tokenization.secure_tokens.list(
     after="8516",
     limit=1,
 )
-for item in response:
-    yield item
-# alternatively, you can paginate page-by-page
-for page in response.iter_pages():
-    yield page
 
 ```
 </dd>
@@ -16335,7 +15157,7 @@ You can’t send the after parameter in the same request as the before parameter
 </dl>
 </details>
 
-<details><summary><code>client.tokenization.secure_tokens.<a href="src/payroc/tokenization/secure_tokens/client.py">create</a>(...) -&gt; AsyncHttpResponse[SecureToken]</code></summary>
+<details><summary><code>client.tokenization.secure_tokens.<a href="src/payroc/tokenization/secure_tokens/client.py">create</a>(...) -> SecureToken</code></summary>
 <dl>
 <dd>
 
@@ -16372,24 +15194,15 @@ If the request is successful, our gateway returns a token that the merchant can 
 <dd>
 
 ```python
+from payroc import Payroc, Customer, Address, Shipping, IpAddress, Device, CustomField
+from payroc.environment import PayrocEnvironment
 import datetime
 
-from payroc import (
-    Address,
-    CardPayloadCardDetails_Raw,
-    ContactMethod_Email,
-    Customer,
-    CustomField,
-    Device,
-    IpAddress,
-    Payroc,
-    Shipping,
-)
-from payroc.tokenization.secure_tokens import TokenizationRequestSource_Card
-
 client = Payroc(
-    api_key="YOUR_API_KEY",
+    api_key="x-api-key",
+    environment=PayrocEnvironment.PRODUCTION,
 )
+
 client.tokenization.secure_tokens.create(
     processing_terminal_id="1234001",
     idempotency_key="8e03978e-40d5-43e8-bc93-6894a57f9324",
@@ -16398,9 +15211,7 @@ client.tokenization.secure_tokens.create(
     customer=Customer(
         first_name="Sarah",
         last_name="Hopper",
-        date_of_birth=datetime.date.fromisoformat(
-            "1990-07-15",
-        ),
+        date_of_birth=datetime.date.fromisoformat("1990-07-15"),
         reference_number="Customer-12",
         billing_address=Address(
             address_1="1 Example Ave.",
@@ -16424,9 +15235,10 @@ client.tokenization.secure_tokens.create(
             ),
         ),
         contact_methods=[
-            ContactMethod_Email(
-                value="jane.doe@example.com",
-            )
+            {
+                "type": "email",
+                "value": "jane.doe@example.com"
+            }
         ],
         notification_language="en",
     ),
@@ -16434,15 +15246,17 @@ client.tokenization.secure_tokens.create(
         type="ipv4",
         value="104.18.24.203",
     ),
-    source=TokenizationRequestSource_Card(
-        card_details=CardPayloadCardDetails_Raw(
-            device=Device(
+    source={
+        "type": "card",
+        "card_details": {
+            "entry_method": "raw",
+            "device": Device(
                 model="bbposChp",
                 serial_number="1850010868",
             ),
-            raw_data="A1B2C3D4E5F67890ABCD1234567890ABCDEF1234567890ABCDEF1234567890ABCDEF",
-        ),
-    ),
+            "raw_data": "A1B2C3D4E5F67890ABCD1234567890ABCDEF1234567890ABCDEF1234567890ABCDEF"
+        }
+    },
     custom_fields=[
         CustomField(
             name="yourCustomField",
@@ -16560,7 +15374,7 @@ The value of the type parameter determines which variant you should use:
 <dl>
 <dd>
 
-**custom_fields:** `typing.Optional[typing.Sequence[CustomField]]` — Array of customField objects.
+**custom_fields:** `typing.Optional[typing.List[CustomField]]` — Array of customField objects.
     
 </dd>
 </dl>
@@ -16580,7 +15394,7 @@ The value of the type parameter determines which variant you should use:
 </dl>
 </details>
 
-<details><summary><code>client.tokenization.secure_tokens.<a href="src/payroc/tokenization/secure_tokens/client.py">retrieve</a>(...) -&gt; AsyncHttpResponse[SecureTokenWithAccountType]</code></summary>
+<details><summary><code>client.tokenization.secure_tokens.<a href="src/payroc/tokenization/secure_tokens/client.py">retrieve</a>(...) -> SecureTokenWithAccountType</code></summary>
 <dl>
 <dd>
 
@@ -16618,10 +15432,13 @@ Our gateway returns the following information about the secure token:
 
 ```python
 from payroc import Payroc
+from payroc.environment import PayrocEnvironment
 
 client = Payroc(
-    api_key="YOUR_API_KEY",
+    api_key="x-api-key",
+    environment=PayrocEnvironment.PRODUCTION,
 )
+
 client.tokenization.secure_tokens.retrieve(
     processing_terminal_id="1234001",
     secure_token_id="MREF_abc1de23-f4a5-6789-bcd0-12e345678901fa",
@@ -16669,7 +15486,7 @@ client.tokenization.secure_tokens.retrieve(
 </dl>
 </details>
 
-<details><summary><code>client.tokenization.secure_tokens.<a href="src/payroc/tokenization/secure_tokens/client.py">delete</a>(...) -&gt; AsyncHttpResponse[None]</code></summary>
+<details><summary><code>client.tokenization.secure_tokens.<a href="src/payroc/tokenization/secure_tokens/client.py">delete</a>(...)</code></summary>
 <dl>
 <dd>
 
@@ -16703,10 +15520,13 @@ When you delete a secure token, you can’t recover it, and you can’t reuse it
 
 ```python
 from payroc import Payroc
+from payroc.environment import PayrocEnvironment
 
 client = Payroc(
-    api_key="YOUR_API_KEY",
+    api_key="x-api-key",
+    environment=PayrocEnvironment.PRODUCTION,
 )
+
 client.tokenization.secure_tokens.delete(
     processing_terminal_id="1234001",
     secure_token_id="MREF_abc1de23-f4a5-6789-bcd0-12e345678901fa",
@@ -16754,7 +15574,7 @@ client.tokenization.secure_tokens.delete(
 </dl>
 </details>
 
-<details><summary><code>client.tokenization.secure_tokens.<a href="src/payroc/tokenization/secure_tokens/client.py">partially_update</a>(...) -&gt; AsyncHttpResponse[SecureToken]</code></summary>
+<details><summary><code>client.tokenization.secure_tokens.<a href="src/payroc/tokenization/secure_tokens/client.py">partially_update</a>(...) -> SecureToken</code></summary>
 <dl>
 <dd>
 
@@ -16805,41 +15625,31 @@ You can update all of the properties of the secure token, except the following:
 <dd>
 
 ```python
-from payroc import (
-    PatchDocument_Copy,
-    PatchDocument_Move,
-    PatchDocument_Remove,
-    Payroc,
-)
+from payroc import Payroc
+from payroc.environment import PayrocEnvironment
 
 client = Payroc(
-    api_key="YOUR_API_KEY",
+    api_key="x-api-key",
+    environment=PayrocEnvironment.PRODUCTION,
 )
+
 client.tokenization.secure_tokens.partially_update(
     processing_terminal_id="1234001",
     secure_token_id="MREF_abc1de23-f4a5-6789-bcd0-12e345678901fa",
     idempotency_key="8e03978e-40d5-43e8-bc93-6894a57f9324",
     request=[
-        PatchDocument_Remove(
-            path="path",
-        ),
-        PatchDocument_Remove(
-            path="path",
-        ),
-        PatchDocument_Remove(
-            path="path",
-        ),
-        PatchDocument_Move(
-            from_="from",
-            path="path",
-        ),
-        PatchDocument_Copy(
-            from_="from",
-            path="path",
-        ),
-        PatchDocument_Remove(
-            path="path",
-        ),
+        {
+            "op": "remove",
+            "path": "path"
+        },
+        {
+            "op": "remove",
+            "path": "path"
+        },
+        {
+            "op": "remove",
+            "path": "path"
+        }
     ],
 )
 
@@ -16901,7 +15711,7 @@ client.tokenization.secure_tokens.partially_update(
 </dl>
 </details>
 
-<details><summary><code>client.tokenization.secure_tokens.<a href="src/payroc/tokenization/secure_tokens/client.py">update_account</a>(...) -&gt; AsyncHttpResponse[SecureToken]</code></summary>
+<details><summary><code>client.tokenization.secure_tokens.<a href="src/payroc/tokenization/secure_tokens/client.py">update_account</a>(...) -> SecureToken</code></summary>
 <dl>
 <dd>
 
@@ -16930,18 +15740,22 @@ Use this method to update a secure token if you have a single-use token from Hos
 <dd>
 
 ```python
-from payroc import AccountUpdate_SingleUseToken, Payroc
+from payroc import Payroc
+from payroc.environment import PayrocEnvironment
 
 client = Payroc(
-    api_key="YOUR_API_KEY",
+    api_key="x-api-key",
+    environment=PayrocEnvironment.PRODUCTION,
 )
+
 client.tokenization.secure_tokens.update_account(
     processing_terminal_id="1234001",
     secure_token_id="MREF_abc1de23-f4a5-6789-bcd0-12e345678901fa",
     idempotency_key="8e03978e-40d5-43e8-bc93-6894a57f9324",
-    request=AccountUpdate_SingleUseToken(
-        token="abcdef1234567890abcdef1234567890abcdef1234567890abcdef1234567890abcdef1234567890abcdef1234567890abcdef1234567890abcdef1234567890",
-    ),
+    request={
+        "type": "singleUseToken",
+        "token": "abcdef1234567890abcdef1234567890abcdef1234567890abcdef1234567890abcdef1234567890abcdef1234567890abcdef1234567890abcdef1234567890"
+    },
 )
 
 ```
@@ -17003,7 +15817,7 @@ client.tokenization.secure_tokens.update_account(
 </details>
 
 ## Tokenization SingleUseTokens
-<details><summary><code>client.tokenization.single_use_tokens.<a href="src/payroc/tokenization/single_use_tokens/client.py">create</a>(...) -&gt; AsyncHttpResponse[SingleUseToken]</code></summary>
+<details><summary><code>client.tokenization.single_use_tokens.<a href="src/payroc/tokenization/single_use_tokens/client.py">create</a>(...) -> SingleUseToken</code></summary>
 <dl>
 <dd>
 
@@ -17036,28 +15850,30 @@ In the request, send the customer’s payment details. If the request is success
 <dd>
 
 ```python
-from payroc import CardPayloadCardDetails_Raw, Device, Payroc
-from payroc.tokenization.single_use_tokens import (
-    SingleUseTokenRequestSource_Card,
-)
+from payroc import Payroc, Device
+from payroc.environment import PayrocEnvironment
 
 client = Payroc(
-    api_key="YOUR_API_KEY",
+    api_key="x-api-key",
+    environment=PayrocEnvironment.PRODUCTION,
 )
+
 client.tokenization.single_use_tokens.create(
     processing_terminal_id="1234001",
     idempotency_key="8e03978e-40d5-43e8-bc93-6894a57f9324",
     channel="web",
     operator="Jane",
-    source=SingleUseTokenRequestSource_Card(
-        card_details=CardPayloadCardDetails_Raw(
-            device=Device(
+    source={
+        "type": "card",
+        "card_details": {
+            "entry_method": "raw",
+            "device": Device(
                 model="bbposChp",
                 serial_number="1850010868",
             ),
-            raw_data="A1B2C3D4E5F67890ABCD1234567890ABCDEF1234567890ABCDEF1234567890ABCDEF",
-        ),
-    ),
+            "raw_data": "A1B2C3D4E5F67890ABCD1234567890ABCDEF1234567890ABCDEF1234567890ABCDEF"
+        }
+    },
 )
 
 ```

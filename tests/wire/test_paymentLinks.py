@@ -1,6 +1,8 @@
-from datetime import date
+import datetime
 
 from .conftest import get_client, verify_request_count
+
+from payroc import MultiUsePaymentLinkOrder
 
 
 def test_paymentLinks_list_() -> None:
@@ -15,8 +17,8 @@ def test_paymentLinks_list_() -> None:
         status="active",
         recipient_name="Sarah Hazel Hopper",
         recipient_email="sarah.hopper@example.com",
-        created_on=date.fromisoformat("2024-07-02"),
-        expires_on=date.fromisoformat("2024-08-02"),
+        created_on=datetime.date.fromisoformat("2024-07-02"),
+        expires_on=datetime.date.fromisoformat("2024-08-02"),
         before="2571",
         after="8516",
         limit=1,
@@ -52,7 +54,9 @@ def test_paymentLinks_create() -> None:
         request={
             "type": "multiUse",
             "merchant_reference": "LinkRef6543",
-            "order": {"charge": {"type": "prompt", "currency": "AED"}},
+            "order": MultiUsePaymentLinkOrder(
+                charge={"type": "prompt", "currency": "AED"},
+            ),
             "auth_type": "sale",
             "payment_methods": ["card"],
         },
@@ -64,7 +68,9 @@ def test_paymentLinks_retrieve() -> None:
     """Test retrieve endpoint with WireMock"""
     test_id = "payment_links.retrieve.0"
     client = get_client(test_id)
-    client.payment_links.retrieve(payment_link_id="JZURRJBUPS")
+    client.payment_links.retrieve(
+        payment_link_id="JZURRJBUPS",
+    )
     verify_request_count(test_id, "GET", "/payment-links/JZURRJBUPS", None, 1)
 
 
@@ -84,5 +90,7 @@ def test_paymentLinks_deactivate() -> None:
     """Test deactivate endpoint with WireMock"""
     test_id = "payment_links.deactivate.0"
     client = get_client(test_id)
-    client.payment_links.deactivate(payment_link_id="JZURRJBUPS")
+    client.payment_links.deactivate(
+        payment_link_id="JZURRJBUPS",
+    )
     verify_request_count(test_id, "POST", "/payment-links/JZURRJBUPS/deactivate", None, 1)

@@ -9,7 +9,7 @@ from .subscription import Subscription
 
 
 class SubscriptionPaginatedList(PaginatedList):
-    data: typing.Optional[typing.List[Subscription]] = pydantic.Field(default=None)
+    data: typing.List[Subscription] = pydantic.Field()
     """
     Array of subscriptions.
     """

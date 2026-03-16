@@ -1,6 +1,17 @@
-from datetime import date, datetime
+import datetime
 
 from .conftest import get_client, verify_request_count
+
+from payroc import (
+    Address,
+    Customer,
+    CustomField,
+    Device,
+    ItemizedBreakdownRequest,
+    LineItemRequest,
+    PaymentOrderRequest,
+    Shipping,
+)
 
 
 def test_cardPayments_payments_list_() -> None:
@@ -15,10 +26,10 @@ def test_cardPayments_payments_list_() -> None:
         first_6="453985",
         last_4="7062",
         tender="ebt",
-        date_from=datetime.fromisoformat("2024-07-01T15:30:00+00:00"),
-        date_to=datetime.fromisoformat("2024-07-03T15:30:00+00:00"),
+        date_from=datetime.datetime.fromisoformat("2024-07-01T15:30:00+00:00"),
+        date_to=datetime.datetime.fromisoformat("2024-07-03T15:30:00+00:00"),
         settlement_state="settled",
-        settlement_date=date.fromisoformat("2024-07-02"),
+        settlement_date=datetime.date.fromisoformat("2024-07-02"),
         payment_link_id="JZURRJBUPS",
         before="2571",
         after="8516",
@@ -58,41 +69,54 @@ def test_cardPayments_payments_create() -> None:
         channel="web",
         processing_terminal_id="1234001",
         operator="Jane",
-        order={"order_id": "OrderRef6543", "description": "Large Pepperoni Pizza", "amount": 4999, "currency": "USD"},
-        customer={
-            "first_name": "Sarah",
-            "last_name": "Hopper",
-            "billing_address": {
-                "address_1": "1 Example Ave.",
-                "address_2": "Example Address Line 2",
-                "address_3": "Example Address Line 3",
-                "city": "Chicago",
-                "state": "Illinois",
-                "country": "US",
-                "postal_code": "60056",
-            },
-            "shipping_address": {
-                "recipient_name": "Sarah Hopper",
-                "address": {
-                    "address_1": "1 Example Ave.",
-                    "address_2": "Example Address Line 2",
-                    "address_3": "Example Address Line 3",
-                    "city": "Chicago",
-                    "state": "Illinois",
-                    "country": "US",
-                    "postal_code": "60056",
-                },
-            },
-        },
+        order=PaymentOrderRequest(
+            order_id="OrderRef6543",
+            description="Large Pepperoni Pizza",
+            amount=4999,
+            currency="USD",
+        ),
+        customer=Customer(
+            first_name="Sarah",
+            last_name="Hopper",
+            billing_address=Address(
+                address_1="1 Example Ave.",
+                address_2="Example Address Line 2",
+                address_3="Example Address Line 3",
+                city="Chicago",
+                state="Illinois",
+                country="US",
+                postal_code="60056",
+            ),
+            shipping_address=Shipping(
+                recipient_name="Sarah Hopper",
+                address=Address(
+                    address_1="1 Example Ave.",
+                    address_2="Example Address Line 2",
+                    address_3="Example Address Line 3",
+                    city="Chicago",
+                    state="Illinois",
+                    country="US",
+                    postal_code="60056",
+                ),
+            ),
+        ),
         payment_method={
             "type": "card",
             "card_details": {
                 "entry_method": "raw",
-                "device": {"model": "bbposChp", "serial_number": "1850010868"},
+                "device": Device(
+                    model="bbposChp",
+                    serial_number="1850010868",
+                ),
                 "raw_data": "A1B2C3D4E5F67890ABCD1234567890ABCDEF1234567890ABCDEF1234567890ABCDEF",
             },
         },
-        custom_fields=[{"name": "yourCustomField", "value": "abc123"}],
+        custom_fields=[
+            CustomField(
+                name="yourCustomField",
+                value="abc123",
+            )
+        ],
     )
     verify_request_count(test_id, "POST", "/payments", None, 1)
 
@@ -101,7 +125,9 @@ def test_cardPayments_payments_retrieve() -> None:
     """Test retrieve endpoint with WireMock"""
     test_id = "card_payments.payments.retrieve.0"
     client = get_client(test_id)
-    client.card_payments.payments.retrieve(payment_id="M2MJOG6O2Y")
+    client.card_payments.payments.retrieve(
+        payment_id="M2MJOG6O2Y",
+    )
     verify_request_count(test_id, "GET", "/payments/M2MJOG6O2Y", None, 1)
 
 
@@ -127,11 +153,16 @@ def test_cardPayments_payments_capture() -> None:
         processing_terminal_id="1234001",
         operator="Jane",
         amount=4999,
-        breakdown={
-            "subtotal": 4999,
-            "duty_amount": 499,
-            "freight_amount": 500,
-            "items": [{"unit_price": 4000, "quantity": 1}],
-        },
+        breakdown=ItemizedBreakdownRequest(
+            subtotal=4999,
+            duty_amount=499,
+            freight_amount=500,
+            items=[
+                LineItemRequest(
+                    unit_price=4000,
+                    quantity=1,
+                )
+            ],
+        ),
     )
     verify_request_count(test_id, "POST", "/payments/M2MJOG6O2Y/capture", None, 1)

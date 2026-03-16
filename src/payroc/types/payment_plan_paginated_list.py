@@ -9,7 +9,7 @@ from .payment_plan import PaymentPlan
 
 
 class PaymentPlanPaginatedList(PaginatedList):
-    data: typing.Optional[typing.List[PaymentPlan]] = pydantic.Field(default=None)
+    data: typing.List[PaymentPlan] = pydantic.Field()
     """
     Array of paymentPlan objects.
     """
