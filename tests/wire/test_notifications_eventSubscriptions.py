@@ -5,7 +5,10 @@ def test_notifications_eventSubscriptions_list_() -> None:
     """Test list endpoint with WireMock"""
     test_id = "notifications.event_subscriptions.list_.0"
     client = get_client(test_id)
-    client.notifications.event_subscriptions.list(status="registered", event="processingAccount.status.changed")
+    client.notifications.event_subscriptions.list(
+        status="registered",
+        event="processingAccount.status.changed",
+    )
     verify_request_count(
         test_id, "GET", "/event-subscriptions", {"status": "registered", "event": "processingAccount.status.changed"}, 1
     )
@@ -36,7 +39,9 @@ def test_notifications_eventSubscriptions_retrieve() -> None:
     """Test retrieve endpoint with WireMock"""
     test_id = "notifications.event_subscriptions.retrieve.0"
     client = get_client(test_id)
-    client.notifications.event_subscriptions.retrieve(subscription_id=1)
+    client.notifications.event_subscriptions.retrieve(
+        subscription_id=1,
+    )
     verify_request_count(test_id, "GET", "/event-subscriptions/1", None, 1)
 
 
@@ -65,7 +70,9 @@ def test_notifications_eventSubscriptions_delete() -> None:
     """Test delete endpoint with WireMock"""
     test_id = "notifications.event_subscriptions.delete.0"
     client = get_client(test_id)
-    client.notifications.event_subscriptions.delete(subscription_id=1)
+    client.notifications.event_subscriptions.delete(
+        subscription_id=1,
+    )
     verify_request_count(test_id, "DELETE", "/event-subscriptions/1", None, 1)
 
 

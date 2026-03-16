@@ -9,7 +9,7 @@ from .secure_token_with_account_type import SecureTokenWithAccountType
 
 
 class SecureTokenPaginatedListWithAccountType(PaginatedList):
-    data: typing.Optional[typing.List[SecureTokenWithAccountType]] = pydantic.Field(default=None)
+    data: typing.List[SecureTokenWithAccountType] = pydantic.Field()
     """
     Array of saved payment details.
     """

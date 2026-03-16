@@ -9,6 +9,7 @@ from ...core.client_wrapper import AsyncClientWrapper, SyncClientWrapper
 from ...core.custom_pagination import AsyncPayrocPager, SyncPayrocPager
 from ...core.http_response import AsyncHttpResponse, HttpResponse
 from ...core.jsonable_encoder import jsonable_encoder
+from ...core.parse_error import ParsingError
 from ...core.pydantic_utilities import parse_obj_as
 from ...core.request_options import RequestOptions
 from ...core.serialization import convert_and_respect_annotation_metadata
@@ -27,14 +28,15 @@ from ...types.four_hundred_four import FourHundredFour
 from ...types.four_hundred_nine import FourHundredNine
 from ...types.four_hundred_one import FourHundredOne
 from ...types.four_hundred_six import FourHundredSix
-from ...types.gateway_us_50 import GatewayUs50
+from ...types.gateway_us_52 import GatewayUs52
 from ...types.paginated_pricing_intent import PaginatedPricingIntent
 from ...types.patch_request import PatchRequest
-from ...types.pricing_agreement_us_50_country import PricingAgreementUs50Country
-from ...types.pricing_agreement_us_50_processor import PricingAgreementUs50Processor
-from ...types.pricing_agreement_us_50_version import PricingAgreementUs50Version
+from ...types.pricing_agreement_us_52_country import PricingAgreementUs52Country
+from ...types.pricing_agreement_us_52_processor import PricingAgreementUs52Processor
+from ...types.pricing_agreement_us_52_version import PricingAgreementUs52Version
 from ...types.pricing_intent import PricingIntent
 from ...types.services_us_50 import ServicesUs50
+from pydantic import ValidationError
 
 # this is used as the default value for optional parameters
 OMIT = typing.cast(typing.Any, ...)
@@ -155,6 +157,10 @@ class RawPricingIntentsClient:
             _response_json = _response.json()
         except JSONDecodeError:
             raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response.text)
+        except ValidationError as e:
+            raise ParsingError(
+                status_code=_response.status_code, headers=dict(_response.headers), body=_response.json(), cause=e
+            )
         raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
 
     def create(
@@ -162,16 +168,16 @@ class RawPricingIntentsClient:
         *,
         idempotency_key: str,
         key: str,
-        country: PricingAgreementUs50Country,
-        version: PricingAgreementUs50Version,
+        country: PricingAgreementUs52Country,
+        version: PricingAgreementUs52Version,
         base: BaseUs,
         id: typing.Optional[str] = OMIT,
         created_date: typing.Optional[dt.datetime] = OMIT,
         last_updated_date: typing.Optional[dt.datetime] = OMIT,
         status: typing.Optional[BaseIntentStatus] = OMIT,
         metadata: typing.Optional[typing.Dict[str, str]] = OMIT,
-        processor: typing.Optional[PricingAgreementUs50Processor] = OMIT,
-        gateway: typing.Optional[GatewayUs50] = OMIT,
+        processor: typing.Optional[PricingAgreementUs52Processor] = OMIT,
+        gateway: typing.Optional[GatewayUs52] = OMIT,
         services: typing.Optional[ServicesUs50] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> HttpResponse[PricingIntent]:
@@ -199,10 +205,10 @@ class RawPricingIntentsClient:
         key : str
             Unique identifier that you can assign to the pricing intent for your own records.
 
-        country : PricingAgreementUs50Country
+        country : PricingAgreementUs52Country
             Two-digit code for the country that the pricing intent applies to. The format follows the [ISO-3166-1](https://www.iso.org/iso-3166-country-codes.html) standard.
 
-        version : PricingAgreementUs50Version
+        version : PricingAgreementUs52Version
             Version of the MPA.
 
         base : BaseUs
@@ -225,10 +231,10 @@ class RawPricingIntentsClient:
         metadata : typing.Optional[typing.Dict[str, str]]
             [Metadata](https://docs.payroc.com/api/metadata) object that contains your custom data.
 
-        processor : typing.Optional[PricingAgreementUs50Processor]
+        processor : typing.Optional[PricingAgreementUs52Processor]
             Object that contains information about U.S. processor fees.
 
-        gateway : typing.Optional[GatewayUs50]
+        gateway : typing.Optional[GatewayUs52]
 
         services : typing.Optional[ServicesUs50]
 
@@ -255,10 +261,10 @@ class RawPricingIntentsClient:
                 "version": version,
                 "base": convert_and_respect_annotation_metadata(object_=base, annotation=BaseUs, direction="write"),
                 "processor": convert_and_respect_annotation_metadata(
-                    object_=processor, annotation=PricingAgreementUs50Processor, direction="write"
+                    object_=processor, annotation=PricingAgreementUs52Processor, direction="write"
                 ),
                 "gateway": convert_and_respect_annotation_metadata(
-                    object_=gateway, annotation=GatewayUs50, direction="write"
+                    object_=gateway, annotation=GatewayUs52, direction="write"
                 ),
                 "services": convert_and_respect_annotation_metadata(
                     object_=services, annotation=ServicesUs50, direction="write"
@@ -350,6 +356,10 @@ class RawPricingIntentsClient:
             _response_json = _response.json()
         except JSONDecodeError:
             raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response.text)
+        except ValidationError as e:
+            raise ParsingError(
+                status_code=_response.status_code, headers=dict(_response.headers), body=_response.json(), cause=e
+            )
         raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
 
     def retrieve(
@@ -454,6 +464,10 @@ class RawPricingIntentsClient:
             _response_json = _response.json()
         except JSONDecodeError:
             raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response.text)
+        except ValidationError as e:
+            raise ParsingError(
+                status_code=_response.status_code, headers=dict(_response.headers), body=_response.json(), cause=e
+            )
         raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
 
     def update(
@@ -461,16 +475,16 @@ class RawPricingIntentsClient:
         pricing_intent_id: str,
         *,
         key: str,
-        country: PricingAgreementUs50Country,
-        version: PricingAgreementUs50Version,
+        country: PricingAgreementUs52Country,
+        version: PricingAgreementUs52Version,
         base: BaseUs,
         id: typing.Optional[str] = OMIT,
         created_date: typing.Optional[dt.datetime] = OMIT,
         last_updated_date: typing.Optional[dt.datetime] = OMIT,
         status: typing.Optional[BaseIntentStatus] = OMIT,
         metadata: typing.Optional[typing.Dict[str, str]] = OMIT,
-        processor: typing.Optional[PricingAgreementUs50Processor] = OMIT,
-        gateway: typing.Optional[GatewayUs50] = OMIT,
+        processor: typing.Optional[PricingAgreementUs52Processor] = OMIT,
+        gateway: typing.Optional[GatewayUs52] = OMIT,
         services: typing.Optional[ServicesUs50] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> HttpResponse[None]:
@@ -495,10 +509,10 @@ class RawPricingIntentsClient:
         key : str
             Unique identifier that you can assign to the pricing intent for your own records.
 
-        country : PricingAgreementUs50Country
+        country : PricingAgreementUs52Country
             Two-digit code for the country that the pricing intent applies to. The format follows the [ISO-3166-1](https://www.iso.org/iso-3166-country-codes.html) standard.
 
-        version : PricingAgreementUs50Version
+        version : PricingAgreementUs52Version
             Version of the MPA.
 
         base : BaseUs
@@ -521,10 +535,10 @@ class RawPricingIntentsClient:
         metadata : typing.Optional[typing.Dict[str, str]]
             [Metadata](https://docs.payroc.com/api/metadata) object that contains your custom data.
 
-        processor : typing.Optional[PricingAgreementUs50Processor]
+        processor : typing.Optional[PricingAgreementUs52Processor]
             Object that contains information about U.S. processor fees.
 
-        gateway : typing.Optional[GatewayUs50]
+        gateway : typing.Optional[GatewayUs52]
 
         services : typing.Optional[ServicesUs50]
 
@@ -550,10 +564,10 @@ class RawPricingIntentsClient:
                 "version": version,
                 "base": convert_and_respect_annotation_metadata(object_=base, annotation=BaseUs, direction="write"),
                 "processor": convert_and_respect_annotation_metadata(
-                    object_=processor, annotation=PricingAgreementUs50Processor, direction="write"
+                    object_=processor, annotation=PricingAgreementUs52Processor, direction="write"
                 ),
                 "gateway": convert_and_respect_annotation_metadata(
-                    object_=gateway, annotation=GatewayUs50, direction="write"
+                    object_=gateway, annotation=GatewayUs52, direction="write"
                 ),
                 "services": convert_and_respect_annotation_metadata(
                     object_=services, annotation=ServicesUs50, direction="write"
@@ -637,6 +651,10 @@ class RawPricingIntentsClient:
             _response_json = _response.json()
         except JSONDecodeError:
             raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response.text)
+        except ValidationError as e:
+            raise ParsingError(
+                status_code=_response.status_code, headers=dict(_response.headers), body=_response.json(), cause=e
+            )
         raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
 
     def delete(
@@ -719,6 +737,10 @@ class RawPricingIntentsClient:
             _response_json = _response.json()
         except JSONDecodeError:
             raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response.text)
+        except ValidationError as e:
+            raise ParsingError(
+                status_code=_response.status_code, headers=dict(_response.headers), body=_response.json(), cause=e
+            )
         raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
 
     def partially_update(
@@ -864,6 +886,10 @@ class RawPricingIntentsClient:
             _response_json = _response.json()
         except JSONDecodeError:
             raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response.text)
+        except ValidationError as e:
+            raise ParsingError(
+                status_code=_response.status_code, headers=dict(_response.headers), body=_response.json(), cause=e
+            )
         raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
 
 
@@ -982,6 +1008,10 @@ class AsyncRawPricingIntentsClient:
             _response_json = _response.json()
         except JSONDecodeError:
             raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response.text)
+        except ValidationError as e:
+            raise ParsingError(
+                status_code=_response.status_code, headers=dict(_response.headers), body=_response.json(), cause=e
+            )
         raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
 
     async def create(
@@ -989,16 +1019,16 @@ class AsyncRawPricingIntentsClient:
         *,
         idempotency_key: str,
         key: str,
-        country: PricingAgreementUs50Country,
-        version: PricingAgreementUs50Version,
+        country: PricingAgreementUs52Country,
+        version: PricingAgreementUs52Version,
         base: BaseUs,
         id: typing.Optional[str] = OMIT,
         created_date: typing.Optional[dt.datetime] = OMIT,
         last_updated_date: typing.Optional[dt.datetime] = OMIT,
         status: typing.Optional[BaseIntentStatus] = OMIT,
         metadata: typing.Optional[typing.Dict[str, str]] = OMIT,
-        processor: typing.Optional[PricingAgreementUs50Processor] = OMIT,
-        gateway: typing.Optional[GatewayUs50] = OMIT,
+        processor: typing.Optional[PricingAgreementUs52Processor] = OMIT,
+        gateway: typing.Optional[GatewayUs52] = OMIT,
         services: typing.Optional[ServicesUs50] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> AsyncHttpResponse[PricingIntent]:
@@ -1026,10 +1056,10 @@ class AsyncRawPricingIntentsClient:
         key : str
             Unique identifier that you can assign to the pricing intent for your own records.
 
-        country : PricingAgreementUs50Country
+        country : PricingAgreementUs52Country
             Two-digit code for the country that the pricing intent applies to. The format follows the [ISO-3166-1](https://www.iso.org/iso-3166-country-codes.html) standard.
 
-        version : PricingAgreementUs50Version
+        version : PricingAgreementUs52Version
             Version of the MPA.
 
         base : BaseUs
@@ -1052,10 +1082,10 @@ class AsyncRawPricingIntentsClient:
         metadata : typing.Optional[typing.Dict[str, str]]
             [Metadata](https://docs.payroc.com/api/metadata) object that contains your custom data.
 
-        processor : typing.Optional[PricingAgreementUs50Processor]
+        processor : typing.Optional[PricingAgreementUs52Processor]
             Object that contains information about U.S. processor fees.
 
-        gateway : typing.Optional[GatewayUs50]
+        gateway : typing.Optional[GatewayUs52]
 
         services : typing.Optional[ServicesUs50]
 
@@ -1082,10 +1112,10 @@ class AsyncRawPricingIntentsClient:
                 "version": version,
                 "base": convert_and_respect_annotation_metadata(object_=base, annotation=BaseUs, direction="write"),
                 "processor": convert_and_respect_annotation_metadata(
-                    object_=processor, annotation=PricingAgreementUs50Processor, direction="write"
+                    object_=processor, annotation=PricingAgreementUs52Processor, direction="write"
                 ),
                 "gateway": convert_and_respect_annotation_metadata(
-                    object_=gateway, annotation=GatewayUs50, direction="write"
+                    object_=gateway, annotation=GatewayUs52, direction="write"
                 ),
                 "services": convert_and_respect_annotation_metadata(
                     object_=services, annotation=ServicesUs50, direction="write"
@@ -1177,6 +1207,10 @@ class AsyncRawPricingIntentsClient:
             _response_json = _response.json()
         except JSONDecodeError:
             raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response.text)
+        except ValidationError as e:
+            raise ParsingError(
+                status_code=_response.status_code, headers=dict(_response.headers), body=_response.json(), cause=e
+            )
         raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
 
     async def retrieve(
@@ -1281,6 +1315,10 @@ class AsyncRawPricingIntentsClient:
             _response_json = _response.json()
         except JSONDecodeError:
             raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response.text)
+        except ValidationError as e:
+            raise ParsingError(
+                status_code=_response.status_code, headers=dict(_response.headers), body=_response.json(), cause=e
+            )
         raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
 
     async def update(
@@ -1288,16 +1326,16 @@ class AsyncRawPricingIntentsClient:
         pricing_intent_id: str,
         *,
         key: str,
-        country: PricingAgreementUs50Country,
-        version: PricingAgreementUs50Version,
+        country: PricingAgreementUs52Country,
+        version: PricingAgreementUs52Version,
         base: BaseUs,
         id: typing.Optional[str] = OMIT,
         created_date: typing.Optional[dt.datetime] = OMIT,
         last_updated_date: typing.Optional[dt.datetime] = OMIT,
         status: typing.Optional[BaseIntentStatus] = OMIT,
         metadata: typing.Optional[typing.Dict[str, str]] = OMIT,
-        processor: typing.Optional[PricingAgreementUs50Processor] = OMIT,
-        gateway: typing.Optional[GatewayUs50] = OMIT,
+        processor: typing.Optional[PricingAgreementUs52Processor] = OMIT,
+        gateway: typing.Optional[GatewayUs52] = OMIT,
         services: typing.Optional[ServicesUs50] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> AsyncHttpResponse[None]:
@@ -1322,10 +1360,10 @@ class AsyncRawPricingIntentsClient:
         key : str
             Unique identifier that you can assign to the pricing intent for your own records.
 
-        country : PricingAgreementUs50Country
+        country : PricingAgreementUs52Country
             Two-digit code for the country that the pricing intent applies to. The format follows the [ISO-3166-1](https://www.iso.org/iso-3166-country-codes.html) standard.
 
-        version : PricingAgreementUs50Version
+        version : PricingAgreementUs52Version
             Version of the MPA.
 
         base : BaseUs
@@ -1348,10 +1386,10 @@ class AsyncRawPricingIntentsClient:
         metadata : typing.Optional[typing.Dict[str, str]]
             [Metadata](https://docs.payroc.com/api/metadata) object that contains your custom data.
 
-        processor : typing.Optional[PricingAgreementUs50Processor]
+        processor : typing.Optional[PricingAgreementUs52Processor]
             Object that contains information about U.S. processor fees.
 
-        gateway : typing.Optional[GatewayUs50]
+        gateway : typing.Optional[GatewayUs52]
 
         services : typing.Optional[ServicesUs50]
 
@@ -1377,10 +1415,10 @@ class AsyncRawPricingIntentsClient:
                 "version": version,
                 "base": convert_and_respect_annotation_metadata(object_=base, annotation=BaseUs, direction="write"),
                 "processor": convert_and_respect_annotation_metadata(
-                    object_=processor, annotation=PricingAgreementUs50Processor, direction="write"
+                    object_=processor, annotation=PricingAgreementUs52Processor, direction="write"
                 ),
                 "gateway": convert_and_respect_annotation_metadata(
-                    object_=gateway, annotation=GatewayUs50, direction="write"
+                    object_=gateway, annotation=GatewayUs52, direction="write"
                 ),
                 "services": convert_and_respect_annotation_metadata(
                     object_=services, annotation=ServicesUs50, direction="write"
@@ -1464,6 +1502,10 @@ class AsyncRawPricingIntentsClient:
             _response_json = _response.json()
         except JSONDecodeError:
             raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response.text)
+        except ValidationError as e:
+            raise ParsingError(
+                status_code=_response.status_code, headers=dict(_response.headers), body=_response.json(), cause=e
+            )
         raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
 
     async def delete(
@@ -1546,6 +1588,10 @@ class AsyncRawPricingIntentsClient:
             _response_json = _response.json()
         except JSONDecodeError:
             raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response.text)
+        except ValidationError as e:
+            raise ParsingError(
+                status_code=_response.status_code, headers=dict(_response.headers), body=_response.json(), cause=e
+            )
         raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
 
     async def partially_update(
@@ -1691,4 +1737,8 @@ class AsyncRawPricingIntentsClient:
             _response_json = _response.json()
         except JSONDecodeError:
             raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response.text)
+        except ValidationError as e:
+            raise ParsingError(
+                status_code=_response.status_code, headers=dict(_response.headers), body=_response.json(), cause=e
+            )
         raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)

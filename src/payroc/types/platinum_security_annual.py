@@ -3,14 +3,13 @@
 import typing
 
 import pydantic
-from ..core.pydantic_utilities import IS_PYDANTIC_V2
-from .base_intent import BaseIntent
-from .pricing_agreement_us_50 import PricingAgreementUs50
+from ..core.pydantic_utilities import IS_PYDANTIC_V2, UniversalBaseModel
 
 
-class PricingIntent50(BaseIntent, PricingAgreementUs50):
+class PlatinumSecurityAnnual(UniversalBaseModel):
+    amount: typing.Optional[int] = pydantic.Field(default=None)
     """
-    Object that contains information about a pricing intent for Merchant Processing Agreement (MPA) 5.0.
+    Fee for the Platinum Security, this is returned in the lowest unit of currency. For example, cents.
     """
 
     if IS_PYDANTIC_V2:

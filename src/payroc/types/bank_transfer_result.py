@@ -34,7 +34,7 @@ class BankTransferResult(UniversalBaseModel):
             description="Amount of the transaction.  \n**Note:** The amount is negative for a refund.",
         ),
     ] = None
-    currency: Currency
+    currency: typing.Optional[Currency] = None
     response_code: typing_extensions.Annotated[
         str,
         FieldMetadata(alias="responseCode"),

@@ -57,8 +57,10 @@ class BankTransferPayment(UniversalBaseModel):
     """
 
     transaction_result: typing_extensions.Annotated[
-        BankTransferResult, FieldMetadata(alias="transactionResult"), pydantic.Field(alias="transactionResult")
-    ]
+        typing.Optional[BankTransferResult],
+        FieldMetadata(alias="transactionResult"),
+        pydantic.Field(alias="transactionResult"),
+    ] = None
     custom_fields: typing_extensions.Annotated[
         typing.Optional[typing.List[CustomField]],
         FieldMetadata(alias="customFields"),

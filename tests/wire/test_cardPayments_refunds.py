@@ -1,6 +1,8 @@
-from datetime import date, datetime
+import datetime
 
 from .conftest import get_client, verify_request_count
+
+from payroc import CustomField, Device, RefundOrder
 
 
 def test_cardPayments_refunds_reverse() -> None:
@@ -8,7 +10,9 @@ def test_cardPayments_refunds_reverse() -> None:
     test_id = "card_payments.refunds.reverse.0"
     client = get_client(test_id)
     client.card_payments.refunds.reverse(
-        payment_id="M2MJOG6O2Y", idempotency_key="8e03978e-40d5-43e8-bc93-6894a57f9324", amount=4999
+        payment_id="M2MJOG6O2Y",
+        idempotency_key="8e03978e-40d5-43e8-bc93-6894a57f9324",
+        amount=4999,
     )
     verify_request_count(test_id, "POST", "/payments/M2MJOG6O2Y/reverse", None, 1)
 
@@ -38,10 +42,10 @@ def test_cardPayments_refunds_list_() -> None:
         first_6="453985",
         last_4="7062",
         tender="ebt",
-        date_from=datetime.fromisoformat("2024-07-01T15:30:00+00:00"),
-        date_to=datetime.fromisoformat("2024-07-03T15:30:00+00:00"),
+        date_from=datetime.datetime.fromisoformat("2024-07-01T15:30:00+00:00"),
+        date_to=datetime.datetime.fromisoformat("2024-07-03T15:30:00+00:00"),
         settlement_state="settled",
-        settlement_date=date.fromisoformat("2024-07-02"),
+        settlement_date=datetime.date.fromisoformat("2024-07-02"),
         before="2571",
         after="8516",
         limit=1,
@@ -78,21 +82,29 @@ def test_cardPayments_refunds_create_unreferenced_refund() -> None:
         idempotency_key="8e03978e-40d5-43e8-bc93-6894a57f9324",
         channel="pos",
         processing_terminal_id="1234001",
-        order={
-            "order_id": "OrderRef6543",
-            "description": "Refund for order OrderRef6543",
-            "amount": 4999,
-            "currency": "USD",
-        },
+        order=RefundOrder(
+            order_id="OrderRef6543",
+            description="Refund for order OrderRef6543",
+            amount=4999,
+            currency="USD",
+        ),
         refund_method={
             "type": "card",
             "card_details": {
                 "entry_method": "raw",
-                "device": {"model": "bbposChp", "serial_number": "1850010868"},
+                "device": Device(
+                    model="bbposChp",
+                    serial_number="1850010868",
+                ),
                 "raw_data": "A1B2C3D4E5F67890ABCD1234567890ABCDEF1234567890ABCDEF1234567890ABCDEF",
             },
         },
-        custom_fields=[{"name": "yourCustomField", "value": "abc123"}],
+        custom_fields=[
+            CustomField(
+                name="yourCustomField",
+                value="abc123",
+            )
+        ],
     )
     verify_request_count(test_id, "POST", "/refunds", None, 1)
 
@@ -101,7 +113,9 @@ def test_cardPayments_refunds_retrieve() -> None:
     """Test retrieve endpoint with WireMock"""
     test_id = "card_payments.refunds.retrieve.0"
     client = get_client(test_id)
-    client.card_payments.refunds.retrieve(refund_id="CD3HN88U9F")
+    client.card_payments.refunds.retrieve(
+        refund_id="CD3HN88U9F",
+    )
     verify_request_count(test_id, "GET", "/refunds/CD3HN88U9F", None, 1)
 
 
@@ -123,6 +137,7 @@ def test_cardPayments_refunds_reverse_refund() -> None:
     test_id = "card_payments.refunds.reverse_refund.0"
     client = get_client(test_id)
     client.card_payments.refunds.reverse_refund(
-        refund_id="CD3HN88U9F", idempotency_key="8e03978e-40d5-43e8-bc93-6894a57f9324"
+        refund_id="CD3HN88U9F",
+        idempotency_key="8e03978e-40d5-43e8-bc93-6894a57f9324",
     )
     verify_request_count(test_id, "POST", "/refunds/CD3HN88U9F/reverse", None, 1)

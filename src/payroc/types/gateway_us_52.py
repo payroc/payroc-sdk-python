@@ -4,12 +4,17 @@ import typing
 
 import pydantic
 from ..core.pydantic_utilities import IS_PYDANTIC_V2, UniversalBaseModel
+from .gateway_us_52_fees import GatewayUs52Fees
 
 
-class BaseUsAnnual(UniversalBaseModel):
-    amount: typing.Optional[int] = pydantic.Field(default=None)
+class GatewayUs52(UniversalBaseModel):
     """
-    Fee for the Platinum Security, this is returned in the lowest unit of currency. For example, cents.
+    Object that contains information about the gateway fees for MPA 5.2.
+    """
+
+    fees: GatewayUs52Fees = pydantic.Field()
+    """
+    Object that contains information about the gateway fees.
     """
 
     if IS_PYDANTIC_V2:

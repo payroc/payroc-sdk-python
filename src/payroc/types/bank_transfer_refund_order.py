@@ -16,10 +16,10 @@ class BankTransferRefundOrder(UniversalBaseModel):
     """
 
     order_id: typing_extensions.Annotated[
-        typing.Optional[str],
+        str,
         FieldMetadata(alias="orderId"),
         pydantic.Field(alias="orderId", description="Unique identifier that the merchant assigned to the transaction."),
-    ] = None
+    ]
     date_time: typing_extensions.Annotated[
         typing.Optional[dt.datetime],
         FieldMetadata(alias="dateTime"),
@@ -28,17 +28,17 @@ class BankTransferRefundOrder(UniversalBaseModel):
             description="Date and time that we processed the transaction. We return this value in the ISO 8601 format.",
         ),
     ] = None
-    description: typing.Optional[str] = pydantic.Field(default=None)
+    description: str = pydantic.Field()
     """
     Description of the refund.
     """
 
-    amount: typing.Optional[int] = pydantic.Field(default=None)
+    amount: int = pydantic.Field()
     """
     Total amount of the transaction. The value is in the currency's lowest denomination, for example, cents.
     """
 
-    currency: typing.Optional[Currency] = None
+    currency: Currency
 
     if IS_PYDANTIC_V2:
         model_config: typing.ClassVar[pydantic.ConfigDict] = pydantic.ConfigDict(extra="allow", frozen=True)  # type: ignore # Pydantic v2
