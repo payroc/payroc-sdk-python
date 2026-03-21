@@ -5,3 +5,6 @@ import typing
 from .patch_document import PatchDocument
 
 PatchRequest = typing.List[PatchDocument]
+"""
+A JSON Patch document as defined by RFC 6902.
+"""

@@ -22,7 +22,6 @@ SECURITY.md
 .github/CODEOWNERS
 
 # Test customizations
-tests/custom/test_custom_pagination.py
+tests/custom/
 tests/security/test_credential_exposure.py
 tests/integration/
-tests/custom/test_readme_examples.py
