@@ -5,3 +5,6 @@ import typing
 from .payment_methods_item import PaymentMethodsItem
 
 PaymentMethods = typing.List[PaymentMethodsItem]
+"""
+Array of PaymentMethodAch objects.
+"""

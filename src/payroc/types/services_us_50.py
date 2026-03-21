@@ -5,3 +5,6 @@ import typing
 from .service_us_50 import ServiceUs50
 
 ServicesUs50 = typing.List[ServiceUs50]
+"""
+Array of polymorphic objects that contain information about additional services that we offer.
+"""

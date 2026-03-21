@@ -3,3 +3,6 @@
 from .pricing_intent_52 import PricingIntent52
 
 PricingIntent = PricingIntent52
+"""
+Polymorphic object that contains pricing intent information.
+"""
