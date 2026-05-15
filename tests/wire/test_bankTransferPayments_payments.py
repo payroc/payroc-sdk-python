@@ -6,10 +6,15 @@ from payroc import (
     BankTransferCustomer,
     BankTransferPaymentRequestOrder,
     BankTransferRequestBreakdown,
+    ContactMethod_Email,
     CustomField,
     SchemasCredentialOnFile,
     TaxRate,
     Tip,
+)
+from payroc.bank_transfer_payments.payments import (
+    BankTransferPaymentRequestPaymentMethod_Ach,
+    RepresentmentPaymentMethod_Ach,
 )
 
 
@@ -22,6 +27,8 @@ def test_bankTransferPayments_payments_list_() -> None:
         order_id="OrderRef6543",
         name_on_account="Sarah%20Hazel%20Hopper",
         last_4="7890",
+        type=["payment"],
+        status=["ready"],
         date_from=datetime.datetime.fromisoformat("2024-07-01T00:00:00+00:00"),
         date_to=datetime.datetime.fromisoformat("2024-07-31T23:59:59+00:00"),
         settlement_state="settled",
@@ -40,6 +47,8 @@ def test_bankTransferPayments_payments_list_() -> None:
             "orderId": "OrderRef6543",
             "nameOnAccount": "Sarah%20Hazel%20Hopper",
             "last4": "7890",
+            "type": "payment",
+            "status": "ready",
             "dateFrom": "2024-07-01T00:00:00Z",
             "dateTo": "2024-07-31T23:59:59Z",
             "settlementState": "settled",
@@ -82,17 +91,20 @@ def test_bankTransferPayments_payments_create() -> None:
         ),
         customer=BankTransferCustomer(
             notification_language="en",
-            contact_methods=[{"type": "email", "value": "jane.doe@example.com"}],
+            contact_methods=[
+                ContactMethod_Email(
+                    value="jane.doe@example.com",
+                )
+            ],
         ),
         credential_on_file=SchemasCredentialOnFile(
             tokenize=True,
         ),
-        payment_method={
-            "type": "ach",
-            "name_on_account": "Shara Hazel Hopper",
-            "account_number": "1234567890",
-            "routing_number": "123456789",
-        },
+        payment_method=BankTransferPaymentRequestPaymentMethod_Ach(
+            name_on_account="Shara Hazel Hopper",
+            account_number="1234567890",
+            routing_number="123456789",
+        ),
         custom_fields=[
             CustomField(
                 name="yourCustomField",
@@ -120,11 +132,10 @@ def test_bankTransferPayments_payments_represent() -> None:
     client.bank_transfer_payments.payments.represent(
         payment_id="M2MJOG6O2Y",
         idempotency_key="8e03978e-40d5-43e8-bc93-6894a57f9324",
-        payment_method={
-            "type": "ach",
-            "name_on_account": "Shara Hazel Hopper",
-            "account_number": "1234567890",
-            "routing_number": "123456789",
-        },
+        payment_method=RepresentmentPaymentMethod_Ach(
+            name_on_account="Shara Hazel Hopper",
+            account_number="1234567890",
+            routing_number="123456789",
+        ),
     )
     verify_request_count(test_id, "POST", "/bank-transfer-payments/M2MJOG6O2Y/represent", None, 1)

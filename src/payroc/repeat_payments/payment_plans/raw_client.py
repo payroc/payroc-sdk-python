@@ -7,7 +7,7 @@ from ...core.api_error import ApiError
 from ...core.client_wrapper import AsyncClientWrapper, SyncClientWrapper
 from ...core.custom_pagination import AsyncPayrocPager, SyncPayrocPager
 from ...core.http_response import AsyncHttpResponse, HttpResponse
-from ...core.jsonable_encoder import jsonable_encoder
+from ...core.jsonable_encoder import encode_path_param
 from ...core.parse_error import ParsingError
 from ...core.pydantic_utilities import parse_obj_as
 from ...core.request_options import RequestOptions
@@ -97,7 +97,7 @@ class RawPaymentPlansClient:
             Successful request. Returns a paginated list of payment plans.
         """
         _response = self._client_wrapper.httpx_client.request(
-            f"processing-terminals/{jsonable_encoder(processing_terminal_id)}/payment-plans",
+            f"processing-terminals/{encode_path_param(processing_terminal_id)}/payment-plans",
             base_url=self._client_wrapper.get_environment().api,
             method="GET",
             params={
@@ -281,7 +281,7 @@ class RawPaymentPlansClient:
             Successful request. We created the payment plan.
         """
         _response = self._client_wrapper.httpx_client.request(
-            f"processing-terminals/{jsonable_encoder(processing_terminal_id_)}/payment-plans",
+            f"processing-terminals/{encode_path_param(processing_terminal_id_)}/payment-plans",
             base_url=self._client_wrapper.get_environment().api,
             method="POST",
             json={
@@ -444,7 +444,7 @@ class RawPaymentPlansClient:
             Successful request. Returns the requested payment plan.
         """
         _response = self._client_wrapper.httpx_client.request(
-            f"processing-terminals/{jsonable_encoder(processing_terminal_id)}/payment-plans/{jsonable_encoder(payment_plan_id)}",
+            f"processing-terminals/{encode_path_param(processing_terminal_id)}/payment-plans/{encode_path_param(payment_plan_id)}",
             base_url=self._client_wrapper.get_environment().api,
             method="GET",
             request_options=request_options,
@@ -571,7 +571,7 @@ class RawPaymentPlansClient:
         HttpResponse[None]
         """
         _response = self._client_wrapper.httpx_client.request(
-            f"processing-terminals/{jsonable_encoder(processing_terminal_id)}/payment-plans/{jsonable_encoder(payment_plan_id)}",
+            f"processing-terminals/{encode_path_param(processing_terminal_id)}/payment-plans/{encode_path_param(payment_plan_id)}",
             base_url=self._client_wrapper.get_environment().api,
             method="DELETE",
             request_options=request_options,
@@ -687,7 +687,7 @@ class RawPaymentPlansClient:
             Successful request. We updated the payment plan.
         """
         _response = self._client_wrapper.httpx_client.request(
-            f"processing-terminals/{jsonable_encoder(processing_terminal_id)}/payment-plans/{jsonable_encoder(payment_plan_id)}",
+            f"processing-terminals/{encode_path_param(processing_terminal_id)}/payment-plans/{encode_path_param(payment_plan_id)}",
             base_url=self._client_wrapper.get_environment().api,
             method="PATCH",
             json=convert_and_respect_annotation_metadata(object_=request, annotation=PatchRequest, direction="write"),
@@ -860,7 +860,7 @@ class AsyncRawPaymentPlansClient:
             Successful request. Returns a paginated list of payment plans.
         """
         _response = await self._client_wrapper.httpx_client.request(
-            f"processing-terminals/{jsonable_encoder(processing_terminal_id)}/payment-plans",
+            f"processing-terminals/{encode_path_param(processing_terminal_id)}/payment-plans",
             base_url=self._client_wrapper.get_environment().api,
             method="GET",
             params={
@@ -1044,7 +1044,7 @@ class AsyncRawPaymentPlansClient:
             Successful request. We created the payment plan.
         """
         _response = await self._client_wrapper.httpx_client.request(
-            f"processing-terminals/{jsonable_encoder(processing_terminal_id_)}/payment-plans",
+            f"processing-terminals/{encode_path_param(processing_terminal_id_)}/payment-plans",
             base_url=self._client_wrapper.get_environment().api,
             method="POST",
             json={
@@ -1207,7 +1207,7 @@ class AsyncRawPaymentPlansClient:
             Successful request. Returns the requested payment plan.
         """
         _response = await self._client_wrapper.httpx_client.request(
-            f"processing-terminals/{jsonable_encoder(processing_terminal_id)}/payment-plans/{jsonable_encoder(payment_plan_id)}",
+            f"processing-terminals/{encode_path_param(processing_terminal_id)}/payment-plans/{encode_path_param(payment_plan_id)}",
             base_url=self._client_wrapper.get_environment().api,
             method="GET",
             request_options=request_options,
@@ -1334,7 +1334,7 @@ class AsyncRawPaymentPlansClient:
         AsyncHttpResponse[None]
         """
         _response = await self._client_wrapper.httpx_client.request(
-            f"processing-terminals/{jsonable_encoder(processing_terminal_id)}/payment-plans/{jsonable_encoder(payment_plan_id)}",
+            f"processing-terminals/{encode_path_param(processing_terminal_id)}/payment-plans/{encode_path_param(payment_plan_id)}",
             base_url=self._client_wrapper.get_environment().api,
             method="DELETE",
             request_options=request_options,
@@ -1450,7 +1450,7 @@ class AsyncRawPaymentPlansClient:
             Successful request. We updated the payment plan.
         """
         _response = await self._client_wrapper.httpx_client.request(
-            f"processing-terminals/{jsonable_encoder(processing_terminal_id)}/payment-plans/{jsonable_encoder(payment_plan_id)}",
+            f"processing-terminals/{encode_path_param(processing_terminal_id)}/payment-plans/{encode_path_param(payment_plan_id)}",
             base_url=self._client_wrapper.get_environment().api,
             method="PATCH",
             json=convert_and_respect_annotation_metadata(object_=request, annotation=PatchRequest, direction="write"),

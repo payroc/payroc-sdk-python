@@ -1,6 +1,6 @@
 from .conftest import get_client, verify_request_count
 
-from payroc import Identifier
+from payroc import ContactMethod_Email, Identifier
 
 
 def test_boarding_contacts_retrieve() -> None:
@@ -29,7 +29,11 @@ def test_boarding_contacts_update() -> None:
                 value="000-00-4320",
             )
         ],
-        contact_methods=[{"type": "email", "value": "jane.doe@example.com"}],
+        contact_methods=[
+            ContactMethod_Email(
+                value="jane.doe@example.com",
+            )
+        ],
     )
     verify_request_count(test_id, "PUT", "/contacts/1", None, 1)
 

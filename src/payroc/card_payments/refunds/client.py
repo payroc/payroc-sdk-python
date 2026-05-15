@@ -287,6 +287,7 @@ class RefundsClient:
             first_6="453985",
             last_4="7062",
             tender="ebt",
+            status=["accepted", "ready", "complete"],
             date_from=datetime.datetime.fromisoformat(
                 "2024-07-01 15:30:00+00:00",
             ),
@@ -895,6 +896,7 @@ class AsyncRefundsClient:
                 first_6="453985",
                 last_4="7062",
                 tender="ebt",
+                status=["accepted", "ready", "complete"],
                 date_from=datetime.datetime.fromisoformat(
                     "2024-07-01 15:30:00+00:00",
                 ),

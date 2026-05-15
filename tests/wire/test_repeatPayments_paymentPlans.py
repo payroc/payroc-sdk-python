@@ -1,6 +1,12 @@
 from .conftest import get_client, verify_request_count
 
-from payroc import PaymentPlanOrderBreakdown, PaymentPlanRecurringOrder, PaymentPlanSetupOrder, RetrievedTax
+from payroc import (
+    PatchDocument_Remove,
+    PaymentPlanOrderBreakdown,
+    PaymentPlanRecurringOrder,
+    PaymentPlanSetupOrder,
+    RetrievedTax,
+)
 
 
 def test_repeatPayments_paymentPlans_list_() -> None:
@@ -99,6 +105,16 @@ def test_repeatPayments_paymentPlans_partially_update() -> None:
         processing_terminal_id="1234001",
         payment_plan_id="PlanRef8765",
         idempotency_key="8e03978e-40d5-43e8-bc93-6894a57f9324",
-        request=[{"op": "remove", "path": "path"}, {"op": "remove", "path": "path"}, {"op": "remove", "path": "path"}],
+        request=[
+            PatchDocument_Remove(
+                path="path",
+            ),
+            PatchDocument_Remove(
+                path="path",
+            ),
+            PatchDocument_Remove(
+                path="path",
+            ),
+        ],
     )
     verify_request_count(test_id, "PATCH", "/processing-terminals/1234001/payment-plans/PlanRef8765", None, 1)

@@ -8,7 +8,7 @@ from ...core.api_error import ApiError
 from ...core.client_wrapper import AsyncClientWrapper, SyncClientWrapper
 from ...core.custom_pagination import AsyncPayrocPager, SyncPayrocPager
 from ...core.http_response import AsyncHttpResponse, HttpResponse
-from ...core.jsonable_encoder import jsonable_encoder
+from ...core.jsonable_encoder import encode_path_param
 from ...core.parse_error import ParsingError
 from ...core.pydantic_utilities import parse_obj_as
 from ...core.request_options import RequestOptions
@@ -132,7 +132,7 @@ class RawSubscriptionsClient:
             Successful request. Returns a paginated list of subscriptions.
         """
         _response = self._client_wrapper.httpx_client.request(
-            f"processing-terminals/{jsonable_encoder(processing_terminal_id)}/subscriptions",
+            f"processing-terminals/{encode_path_param(processing_terminal_id)}/subscriptions",
             base_url=self._client_wrapper.get_environment().api,
             method="GET",
             params={
@@ -323,7 +323,7 @@ class RawSubscriptionsClient:
             Successful request. We created the subscription.
         """
         _response = self._client_wrapper.httpx_client.request(
-            f"processing-terminals/{jsonable_encoder(processing_terminal_id)}/subscriptions",
+            f"processing-terminals/{encode_path_param(processing_terminal_id)}/subscriptions",
             base_url=self._client_wrapper.get_environment().api,
             method="POST",
             json={
@@ -492,7 +492,7 @@ class RawSubscriptionsClient:
             Successful request. Returns the requested subscription.
         """
         _response = self._client_wrapper.httpx_client.request(
-            f"processing-terminals/{jsonable_encoder(processing_terminal_id)}/subscriptions/{jsonable_encoder(subscription_id)}",
+            f"processing-terminals/{encode_path_param(processing_terminal_id)}/subscriptions/{encode_path_param(subscription_id)}",
             base_url=self._client_wrapper.get_environment().api,
             method="GET",
             request_options=request_options,
@@ -633,7 +633,7 @@ class RawSubscriptionsClient:
             Successful request. We have updated the subscription.
         """
         _response = self._client_wrapper.httpx_client.request(
-            f"processing-terminals/{jsonable_encoder(processing_terminal_id)}/subscriptions/{jsonable_encoder(subscription_id)}",
+            f"processing-terminals/{encode_path_param(processing_terminal_id)}/subscriptions/{encode_path_param(subscription_id)}",
             base_url=self._client_wrapper.get_environment().api,
             method="PATCH",
             json=convert_and_respect_annotation_metadata(object_=request, annotation=PatchRequest, direction="write"),
@@ -786,7 +786,7 @@ class RawSubscriptionsClient:
             Successful request. We deactivated the subscription.
         """
         _response = self._client_wrapper.httpx_client.request(
-            f"processing-terminals/{jsonable_encoder(processing_terminal_id)}/subscriptions/{jsonable_encoder(subscription_id)}/deactivate",
+            f"processing-terminals/{encode_path_param(processing_terminal_id)}/subscriptions/{encode_path_param(subscription_id)}/deactivate",
             base_url=self._client_wrapper.get_environment().api,
             method="POST",
             request_options=request_options,
@@ -933,7 +933,7 @@ class RawSubscriptionsClient:
             Successful request. We re-activated the subscription.
         """
         _response = self._client_wrapper.httpx_client.request(
-            f"processing-terminals/{jsonable_encoder(processing_terminal_id)}/subscriptions/{jsonable_encoder(subscription_id)}/reactivate",
+            f"processing-terminals/{encode_path_param(processing_terminal_id)}/subscriptions/{encode_path_param(subscription_id)}/reactivate",
             base_url=self._client_wrapper.get_environment().api,
             method="POST",
             request_options=request_options,
@@ -1096,7 +1096,7 @@ class RawSubscriptionsClient:
             Successful request. We have processed the payment for the subscription.
         """
         _response = self._client_wrapper.httpx_client.request(
-            f"processing-terminals/{jsonable_encoder(processing_terminal_id)}/subscriptions/{jsonable_encoder(subscription_id)}/pay",
+            f"processing-terminals/{encode_path_param(processing_terminal_id)}/subscriptions/{encode_path_param(subscription_id)}/pay",
             base_url=self._client_wrapper.get_environment().api,
             method="POST",
             json={
@@ -1310,7 +1310,7 @@ class AsyncRawSubscriptionsClient:
             Successful request. Returns a paginated list of subscriptions.
         """
         _response = await self._client_wrapper.httpx_client.request(
-            f"processing-terminals/{jsonable_encoder(processing_terminal_id)}/subscriptions",
+            f"processing-terminals/{encode_path_param(processing_terminal_id)}/subscriptions",
             base_url=self._client_wrapper.get_environment().api,
             method="GET",
             params={
@@ -1501,7 +1501,7 @@ class AsyncRawSubscriptionsClient:
             Successful request. We created the subscription.
         """
         _response = await self._client_wrapper.httpx_client.request(
-            f"processing-terminals/{jsonable_encoder(processing_terminal_id)}/subscriptions",
+            f"processing-terminals/{encode_path_param(processing_terminal_id)}/subscriptions",
             base_url=self._client_wrapper.get_environment().api,
             method="POST",
             json={
@@ -1670,7 +1670,7 @@ class AsyncRawSubscriptionsClient:
             Successful request. Returns the requested subscription.
         """
         _response = await self._client_wrapper.httpx_client.request(
-            f"processing-terminals/{jsonable_encoder(processing_terminal_id)}/subscriptions/{jsonable_encoder(subscription_id)}",
+            f"processing-terminals/{encode_path_param(processing_terminal_id)}/subscriptions/{encode_path_param(subscription_id)}",
             base_url=self._client_wrapper.get_environment().api,
             method="GET",
             request_options=request_options,
@@ -1811,7 +1811,7 @@ class AsyncRawSubscriptionsClient:
             Successful request. We have updated the subscription.
         """
         _response = await self._client_wrapper.httpx_client.request(
-            f"processing-terminals/{jsonable_encoder(processing_terminal_id)}/subscriptions/{jsonable_encoder(subscription_id)}",
+            f"processing-terminals/{encode_path_param(processing_terminal_id)}/subscriptions/{encode_path_param(subscription_id)}",
             base_url=self._client_wrapper.get_environment().api,
             method="PATCH",
             json=convert_and_respect_annotation_metadata(object_=request, annotation=PatchRequest, direction="write"),
@@ -1964,7 +1964,7 @@ class AsyncRawSubscriptionsClient:
             Successful request. We deactivated the subscription.
         """
         _response = await self._client_wrapper.httpx_client.request(
-            f"processing-terminals/{jsonable_encoder(processing_terminal_id)}/subscriptions/{jsonable_encoder(subscription_id)}/deactivate",
+            f"processing-terminals/{encode_path_param(processing_terminal_id)}/subscriptions/{encode_path_param(subscription_id)}/deactivate",
             base_url=self._client_wrapper.get_environment().api,
             method="POST",
             request_options=request_options,
@@ -2111,7 +2111,7 @@ class AsyncRawSubscriptionsClient:
             Successful request. We re-activated the subscription.
         """
         _response = await self._client_wrapper.httpx_client.request(
-            f"processing-terminals/{jsonable_encoder(processing_terminal_id)}/subscriptions/{jsonable_encoder(subscription_id)}/reactivate",
+            f"processing-terminals/{encode_path_param(processing_terminal_id)}/subscriptions/{encode_path_param(subscription_id)}/reactivate",
             base_url=self._client_wrapper.get_environment().api,
             method="POST",
             request_options=request_options,
@@ -2274,7 +2274,7 @@ class AsyncRawSubscriptionsClient:
             Successful request. We have processed the payment for the subscription.
         """
         _response = await self._client_wrapper.httpx_client.request(
-            f"processing-terminals/{jsonable_encoder(processing_terminal_id)}/subscriptions/{jsonable_encoder(subscription_id)}/pay",
+            f"processing-terminals/{encode_path_param(processing_terminal_id)}/subscriptions/{encode_path_param(subscription_id)}/pay",
             base_url=self._client_wrapper.get_environment().api,
             method="POST",
             json={

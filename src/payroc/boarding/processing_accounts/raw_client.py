@@ -9,7 +9,7 @@ from ...core.client_wrapper import AsyncClientWrapper, SyncClientWrapper
 from ...core.custom_pagination import AsyncPayrocPager, SyncPayrocPager
 from ...core.datetime_utils import serialize_datetime
 from ...core.http_response import AsyncHttpResponse, HttpResponse
-from ...core.jsonable_encoder import jsonable_encoder
+from ...core.jsonable_encoder import encode_path_param
 from ...core.parse_error import ParsingError
 from ...core.pydantic_utilities import parse_obj_as
 from ...core.request_options import RequestOptions
@@ -87,7 +87,7 @@ class RawProcessingAccountsClient:
             Successful request. Returns the processing account.
         """
         _response = self._client_wrapper.httpx_client.request(
-            f"processing-accounts/{jsonable_encoder(processing_account_id)}",
+            f"processing-accounts/{encode_path_param(processing_account_id)}",
             base_url=self._client_wrapper.get_environment().api,
             method="GET",
             request_options=request_options,
@@ -205,7 +205,7 @@ class RawProcessingAccountsClient:
             Successful request. Returns a list of funding accounts associated with the processing account.
         """
         _response = self._client_wrapper.httpx_client.request(
-            f"processing-accounts/{jsonable_encoder(processing_account_id)}/funding-accounts",
+            f"processing-accounts/{encode_path_param(processing_account_id)}/funding-accounts",
             base_url=self._client_wrapper.get_environment().api,
             method="GET",
             request_options=request_options,
@@ -345,7 +345,7 @@ class RawProcessingAccountsClient:
             Successful request. Returns a list of contacts associated with the processing account.
         """
         _response = self._client_wrapper.httpx_client.request(
-            f"processing-accounts/{jsonable_encoder(processing_account_id)}/contacts",
+            f"processing-accounts/{encode_path_param(processing_account_id)}/contacts",
             base_url=self._client_wrapper.get_environment().api,
             method="GET",
             params={
@@ -394,6 +394,17 @@ class RawProcessingAccountsClient:
                         typing.Any,
                         parse_obj_as(
                             type_=typing.Any,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 404:
+                raise NotFoundError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        FourHundredFour,
+                        parse_obj_as(
+                            type_=FourHundredFour,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),
@@ -464,7 +475,7 @@ class RawProcessingAccountsClient:
             -    `5.0` - Pricing agreement version 5.
         """
         _response = self._client_wrapper.httpx_client.request(
-            f"processing-accounts/{jsonable_encoder(processing_account_id)}/pricing",
+            f"processing-accounts/{encode_path_param(processing_account_id)}/pricing",
             base_url=self._client_wrapper.get_environment().api,
             method="GET",
             request_options=request_options,
@@ -603,7 +614,7 @@ class RawProcessingAccountsClient:
             Successful request. Returns a list of owners associated with the processing account.
         """
         _response = self._client_wrapper.httpx_client.request(
-            f"processing-accounts/{jsonable_encoder(processing_account_id)}/owners",
+            f"processing-accounts/{encode_path_param(processing_account_id)}/owners",
             base_url=self._client_wrapper.get_environment().api,
             method="GET",
             params={
@@ -725,7 +736,7 @@ class RawProcessingAccountsClient:
             Successful request. We sent an email to the merchant and we return a polymorphic object that contains reminder details.
         """
         _response = self._client_wrapper.httpx_client.request(
-            f"processing-accounts/{jsonable_encoder(processing_account_id)}/reminders",
+            f"processing-accounts/{encode_path_param(processing_account_id)}/reminders",
             base_url=self._client_wrapper.get_environment().api,
             method="POST",
             json=convert_and_respect_annotation_metadata(
@@ -859,7 +870,7 @@ class RawProcessingAccountsClient:
             Successful request. Returns a list of terminal orders associated with the processing account.
         """
         _response = self._client_wrapper.httpx_client.request(
-            f"processing-accounts/{jsonable_encoder(processing_account_id)}/terminal-orders",
+            f"processing-accounts/{encode_path_param(processing_account_id)}/terminal-orders",
             base_url=self._client_wrapper.get_environment().api,
             method="GET",
             params={
@@ -1000,7 +1011,7 @@ class RawProcessingAccountsClient:
             Successful request. We created the terminal order.
         """
         _response = self._client_wrapper.httpx_client.request(
-            f"processing-accounts/{jsonable_encoder(processing_account_id)}/terminal-orders",
+            f"processing-accounts/{encode_path_param(processing_account_id)}/terminal-orders",
             base_url=self._client_wrapper.get_environment().api,
             method="POST",
             json={
@@ -1156,7 +1167,7 @@ class RawProcessingAccountsClient:
             Successful request. Returns a list of processing terminals associated with the processing account.
         """
         _response = self._client_wrapper.httpx_client.request(
-            f"processing-accounts/{jsonable_encoder(processing_account_id)}/processing-terminals",
+            f"processing-accounts/{encode_path_param(processing_account_id)}/processing-terminals",
             base_url=self._client_wrapper.get_environment().api,
             method="GET",
             params={
@@ -1287,7 +1298,7 @@ class AsyncRawProcessingAccountsClient:
             Successful request. Returns the processing account.
         """
         _response = await self._client_wrapper.httpx_client.request(
-            f"processing-accounts/{jsonable_encoder(processing_account_id)}",
+            f"processing-accounts/{encode_path_param(processing_account_id)}",
             base_url=self._client_wrapper.get_environment().api,
             method="GET",
             request_options=request_options,
@@ -1405,7 +1416,7 @@ class AsyncRawProcessingAccountsClient:
             Successful request. Returns a list of funding accounts associated with the processing account.
         """
         _response = await self._client_wrapper.httpx_client.request(
-            f"processing-accounts/{jsonable_encoder(processing_account_id)}/funding-accounts",
+            f"processing-accounts/{encode_path_param(processing_account_id)}/funding-accounts",
             base_url=self._client_wrapper.get_environment().api,
             method="GET",
             request_options=request_options,
@@ -1545,7 +1556,7 @@ class AsyncRawProcessingAccountsClient:
             Successful request. Returns a list of contacts associated with the processing account.
         """
         _response = await self._client_wrapper.httpx_client.request(
-            f"processing-accounts/{jsonable_encoder(processing_account_id)}/contacts",
+            f"processing-accounts/{encode_path_param(processing_account_id)}/contacts",
             base_url=self._client_wrapper.get_environment().api,
             method="GET",
             params={
@@ -1594,6 +1605,17 @@ class AsyncRawProcessingAccountsClient:
                         typing.Any,
                         parse_obj_as(
                             type_=typing.Any,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 404:
+                raise NotFoundError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        FourHundredFour,
+                        parse_obj_as(
+                            type_=FourHundredFour,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),
@@ -1664,7 +1686,7 @@ class AsyncRawProcessingAccountsClient:
             -    `5.0` - Pricing agreement version 5.
         """
         _response = await self._client_wrapper.httpx_client.request(
-            f"processing-accounts/{jsonable_encoder(processing_account_id)}/pricing",
+            f"processing-accounts/{encode_path_param(processing_account_id)}/pricing",
             base_url=self._client_wrapper.get_environment().api,
             method="GET",
             request_options=request_options,
@@ -1803,7 +1825,7 @@ class AsyncRawProcessingAccountsClient:
             Successful request. Returns a list of owners associated with the processing account.
         """
         _response = await self._client_wrapper.httpx_client.request(
-            f"processing-accounts/{jsonable_encoder(processing_account_id)}/owners",
+            f"processing-accounts/{encode_path_param(processing_account_id)}/owners",
             base_url=self._client_wrapper.get_environment().api,
             method="GET",
             params={
@@ -1925,7 +1947,7 @@ class AsyncRawProcessingAccountsClient:
             Successful request. We sent an email to the merchant and we return a polymorphic object that contains reminder details.
         """
         _response = await self._client_wrapper.httpx_client.request(
-            f"processing-accounts/{jsonable_encoder(processing_account_id)}/reminders",
+            f"processing-accounts/{encode_path_param(processing_account_id)}/reminders",
             base_url=self._client_wrapper.get_environment().api,
             method="POST",
             json=convert_and_respect_annotation_metadata(
@@ -2059,7 +2081,7 @@ class AsyncRawProcessingAccountsClient:
             Successful request. Returns a list of terminal orders associated with the processing account.
         """
         _response = await self._client_wrapper.httpx_client.request(
-            f"processing-accounts/{jsonable_encoder(processing_account_id)}/terminal-orders",
+            f"processing-accounts/{encode_path_param(processing_account_id)}/terminal-orders",
             base_url=self._client_wrapper.get_environment().api,
             method="GET",
             params={
@@ -2200,7 +2222,7 @@ class AsyncRawProcessingAccountsClient:
             Successful request. We created the terminal order.
         """
         _response = await self._client_wrapper.httpx_client.request(
-            f"processing-accounts/{jsonable_encoder(processing_account_id)}/terminal-orders",
+            f"processing-accounts/{encode_path_param(processing_account_id)}/terminal-orders",
             base_url=self._client_wrapper.get_environment().api,
             method="POST",
             json={
@@ -2356,7 +2378,7 @@ class AsyncRawProcessingAccountsClient:
             Successful request. Returns a list of processing terminals associated with the processing account.
         """
         _response = await self._client_wrapper.httpx_client.request(
-            f"processing-accounts/{jsonable_encoder(processing_account_id)}/processing-terminals",
+            f"processing-accounts/{encode_path_param(processing_account_id)}/processing-terminals",
             base_url=self._client_wrapper.get_environment().api,
             method="GET",
             params={

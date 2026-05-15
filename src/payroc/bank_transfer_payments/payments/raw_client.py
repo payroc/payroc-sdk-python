@@ -9,7 +9,7 @@ from ...core.client_wrapper import AsyncClientWrapper, SyncClientWrapper
 from ...core.custom_pagination import AsyncPayrocPager, SyncPayrocPager
 from ...core.datetime_utils import serialize_datetime
 from ...core.http_response import AsyncHttpResponse, HttpResponse
-from ...core.jsonable_encoder import jsonable_encoder
+from ...core.jsonable_encoder import encode_path_param
 from ...core.parse_error import ParsingError
 from ...core.pydantic_utilities import parse_obj_as
 from ...core.request_options import RequestOptions
@@ -461,7 +461,7 @@ class RawPaymentsClient:
             Successful request. Returns the specific payment.
         """
         _response = self._client_wrapper.httpx_client.request(
-            f"bank-transfer-payments/{jsonable_encoder(payment_id)}",
+            f"bank-transfer-payments/{encode_path_param(payment_id)}",
             base_url=self._client_wrapper.get_environment().api,
             method="GET",
             request_options=request_options,
@@ -595,7 +595,7 @@ class RawPaymentsClient:
             Successful request. We processed the payment.
         """
         _response = self._client_wrapper.httpx_client.request(
-            f"bank-transfer-payments/{jsonable_encoder(payment_id)}/represent",
+            f"bank-transfer-payments/{encode_path_param(payment_id)}/represent",
             base_url=self._client_wrapper.get_environment().api,
             method="POST",
             json={
@@ -1133,7 +1133,7 @@ class AsyncRawPaymentsClient:
             Successful request. Returns the specific payment.
         """
         _response = await self._client_wrapper.httpx_client.request(
-            f"bank-transfer-payments/{jsonable_encoder(payment_id)}",
+            f"bank-transfer-payments/{encode_path_param(payment_id)}",
             base_url=self._client_wrapper.get_environment().api,
             method="GET",
             request_options=request_options,
@@ -1267,7 +1267,7 @@ class AsyncRawPaymentsClient:
             Successful request. We processed the payment.
         """
         _response = await self._client_wrapper.httpx_client.request(
-            f"bank-transfer-payments/{jsonable_encoder(payment_id)}/represent",
+            f"bank-transfer-payments/{encode_path_param(payment_id)}/represent",
             base_url=self._client_wrapper.get_environment().api,
             method="POST",
             json={

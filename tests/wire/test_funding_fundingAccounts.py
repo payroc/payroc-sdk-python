@@ -1,5 +1,7 @@
 from .conftest import get_client, verify_request_count
 
+from payroc import PaymentMethodsItem_Ach
+
 
 def test_funding_fundingAccounts_list_() -> None:
     """Test list endpoint with WireMock"""
@@ -32,7 +34,7 @@ def test_funding_fundingAccounts_update() -> None:
         type="savings",
         use="credit",
         name_on_account="Fred Nerk",
-        payment_methods=[{"type": "ach"}],
+        payment_methods=[PaymentMethodsItem_Ach()],
         metadata={"responsiblePerson": "Jane Doe"},
     )
     verify_request_count(test_id, "PUT", "/funding-accounts/1", None, 1)

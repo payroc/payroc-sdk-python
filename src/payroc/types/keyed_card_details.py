@@ -21,7 +21,7 @@ class KeyedCardDetails(UniversalBaseModel):
         FieldMetadata(alias="keyedData"),
         pydantic.Field(
             alias="keyedData",
-            description="Polymorphic object that contains payment card details that the merchant manually entered into the device.  \n\nThe value of the dataFormat parameter determines which variant you should use:  \n-\t`fullyEncrypted` - Some payment card details are encrypted.\n-\t`partiallyEncrypted` - Payment card details are in plain text.\n-\t`plainText` - All payment card details are encrypted.",
+            description="Polymorphic object that contains payment card details that the merchant manually entered into the device.  \n\nThe value of the dataFormat parameter determines which variant you should use:  \n-\t`fullyEncrypted` - All payment card details are encrypted.\n-\t`partiallyEncrypted` - Some payment card details are encrypted.\n-\t`plainText` - Payment card details are in plain text.",
         ),
     ]
     cardholder_name: typing_extensions.Annotated[

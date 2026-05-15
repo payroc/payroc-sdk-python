@@ -8,6 +8,7 @@ from ..core.client_wrapper import AsyncClientWrapper, SyncClientWrapper
 from .raw_client import AsyncRawPayrocCloudClient, RawPayrocCloudClient
 
 if typing.TYPE_CHECKING:
+    from .closed_loop_reads.client import AsyncClosedLoopReadsClient, ClosedLoopReadsClient
     from .payment_instructions.client import AsyncPaymentInstructionsClient, PaymentInstructionsClient
     from .refund_instructions.client import AsyncRefundInstructionsClient, RefundInstructionsClient
     from .signature_instructions.client import AsyncSignatureInstructionsClient, SignatureInstructionsClient
@@ -22,6 +23,7 @@ class PayrocCloudClient:
         self._refund_instructions: typing.Optional[RefundInstructionsClient] = None
         self._signature_instructions: typing.Optional[SignatureInstructionsClient] = None
         self._signatures: typing.Optional[SignaturesClient] = None
+        self._closed_loop_reads: typing.Optional[ClosedLoopReadsClient] = None
 
     @property
     def with_raw_response(self) -> RawPayrocCloudClient:
@@ -66,6 +68,14 @@ class PayrocCloudClient:
             self._signatures = SignaturesClient(client_wrapper=self._client_wrapper)
         return self._signatures
 
+    @property
+    def closed_loop_reads(self):
+        if self._closed_loop_reads is None:
+            from .closed_loop_reads.client import ClosedLoopReadsClient  # noqa: E402
+
+            self._closed_loop_reads = ClosedLoopReadsClient(client_wrapper=self._client_wrapper)
+        return self._closed_loop_reads
+
 
 class AsyncPayrocCloudClient:
     def __init__(self, *, client_wrapper: AsyncClientWrapper):
@@ -75,6 +85,7 @@ class AsyncPayrocCloudClient:
         self._refund_instructions: typing.Optional[AsyncRefundInstructionsClient] = None
         self._signature_instructions: typing.Optional[AsyncSignatureInstructionsClient] = None
         self._signatures: typing.Optional[AsyncSignaturesClient] = None
+        self._closed_loop_reads: typing.Optional[AsyncClosedLoopReadsClient] = None
 
     @property
     def with_raw_response(self) -> AsyncRawPayrocCloudClient:
@@ -118,3 +129,11 @@ class AsyncPayrocCloudClient:
 
             self._signatures = AsyncSignaturesClient(client_wrapper=self._client_wrapper)
         return self._signatures
+
+    @property
+    def closed_loop_reads(self):
+        if self._closed_loop_reads is None:
+            from .closed_loop_reads.client import AsyncClosedLoopReadsClient  # noqa: E402
+
+            self._closed_loop_reads = AsyncClosedLoopReadsClient(client_wrapper=self._client_wrapper)
+        return self._closed_loop_reads

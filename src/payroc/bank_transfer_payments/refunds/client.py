@@ -252,6 +252,8 @@ class RefundsClient:
             order_id="OrderRef6543",
             name_on_account="Sarah%20Hazel%20Hopper",
             last_4="7062",
+            type=["refund"],
+            status=["ready"],
             date_from=datetime.datetime.fromisoformat(
                 "2024-07-01 00:00:00+00:00",
             ),
@@ -739,6 +741,8 @@ class AsyncRefundsClient:
                 order_id="OrderRef6543",
                 name_on_account="Sarah%20Hazel%20Hopper",
                 last_4="7062",
+                type=["refund"],
+                status=["ready"],
                 date_from=datetime.datetime.fromisoformat(
                     "2024-07-01 00:00:00+00:00",
                 ),

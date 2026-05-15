@@ -6,6 +6,7 @@ import pydantic
 import typing_extensions
 from ..core.pydantic_utilities import IS_PYDANTIC_V2, UniversalBaseModel
 from ..core.serialization import FieldMetadata
+from .customization_options_closed_loop_options import CustomizationOptionsClosedLoopOptions
 from .customization_options_entry_method import CustomizationOptionsEntryMethod
 from .ebt_details import EbtDetails
 
@@ -24,6 +25,14 @@ class CustomizationOptions(UniversalBaseModel):
         pydantic.Field(
             alias="entryMethod",
             description="Indicates how you want the device to capture the card details.  \n- `deviceRead` - Device prompts the cardholder to tap, swipe, or insert their card.  \n- `manualEntry` - Device prompts the merchant or cardholder to manually enter card details.  \n- `deviceReadOrManualEntry` - Device prompts the cardholder to tap, swipe, or insert their card. The device also displays an option for the merchant or cardholder to manually enter card details.  ",
+        ),
+    ] = None
+    closed_loop_options: typing_extensions.Annotated[
+        typing.Optional[CustomizationOptionsClosedLoopOptions],
+        FieldMetadata(alias="closedLoopOptions"),
+        pydantic.Field(
+            alias="closedLoopOptions",
+            description="Polymorphic object that indicates the type of closed-loop card that the merchant accepts.",
         ),
     ] = None
 

@@ -9,7 +9,7 @@ from ...core.client_wrapper import AsyncClientWrapper, SyncClientWrapper
 from ...core.custom_pagination import AsyncPayrocPager, SyncPayrocPager
 from ...core.datetime_utils import serialize_datetime
 from ...core.http_response import AsyncHttpResponse, HttpResponse
-from ...core.jsonable_encoder import jsonable_encoder
+from ...core.jsonable_encoder import encode_path_param
 from ...core.parse_error import ParsingError
 from ...core.pydantic_utilities import parse_obj_as
 from ...core.request_options import RequestOptions
@@ -94,7 +94,7 @@ class RawRefundsClient:
             Successful request. We reversed the payment.
         """
         _response = self._client_wrapper.httpx_client.request(
-            f"payments/{jsonable_encoder(payment_id)}/reverse",
+            f"payments/{encode_path_param(payment_id)}/reverse",
             base_url=self._client_wrapper.get_environment().api,
             method="POST",
             json={
@@ -265,7 +265,7 @@ class RawRefundsClient:
             Successful request. We refunded the payment.
         """
         _response = self._client_wrapper.httpx_client.request(
-            f"payments/{jsonable_encoder(payment_id)}/refund",
+            f"payments/{encode_path_param(payment_id)}/refund",
             base_url=self._client_wrapper.get_environment().api,
             method="POST",
             json={
@@ -801,7 +801,7 @@ class RawRefundsClient:
             Successful request. Returns the specific refund.
         """
         _response = self._client_wrapper.httpx_client.request(
-            f"refunds/{jsonable_encoder(refund_id)}",
+            f"refunds/{encode_path_param(refund_id)}",
             base_url=self._client_wrapper.get_environment().api,
             method="GET",
             request_options=request_options,
@@ -945,7 +945,7 @@ class RawRefundsClient:
             Successful request. We updated the refund.
         """
         _response = self._client_wrapper.httpx_client.request(
-            f"refunds/{jsonable_encoder(refund_id)}/adjust",
+            f"refunds/{encode_path_param(refund_id)}/adjust",
             base_url=self._client_wrapper.get_environment().api,
             method="POST",
             json={
@@ -1097,7 +1097,7 @@ class RawRefundsClient:
             Successful request. We voided the refund.
         """
         _response = self._client_wrapper.httpx_client.request(
-            f"refunds/{jsonable_encoder(refund_id)}/reverse",
+            f"refunds/{encode_path_param(refund_id)}/reverse",
             base_url=self._client_wrapper.get_environment().api,
             method="POST",
             headers={
@@ -1259,7 +1259,7 @@ class AsyncRawRefundsClient:
             Successful request. We reversed the payment.
         """
         _response = await self._client_wrapper.httpx_client.request(
-            f"payments/{jsonable_encoder(payment_id)}/reverse",
+            f"payments/{encode_path_param(payment_id)}/reverse",
             base_url=self._client_wrapper.get_environment().api,
             method="POST",
             json={
@@ -1430,7 +1430,7 @@ class AsyncRawRefundsClient:
             Successful request. We refunded the payment.
         """
         _response = await self._client_wrapper.httpx_client.request(
-            f"payments/{jsonable_encoder(payment_id)}/refund",
+            f"payments/{encode_path_param(payment_id)}/refund",
             base_url=self._client_wrapper.get_environment().api,
             method="POST",
             json={
@@ -1966,7 +1966,7 @@ class AsyncRawRefundsClient:
             Successful request. Returns the specific refund.
         """
         _response = await self._client_wrapper.httpx_client.request(
-            f"refunds/{jsonable_encoder(refund_id)}",
+            f"refunds/{encode_path_param(refund_id)}",
             base_url=self._client_wrapper.get_environment().api,
             method="GET",
             request_options=request_options,
@@ -2110,7 +2110,7 @@ class AsyncRawRefundsClient:
             Successful request. We updated the refund.
         """
         _response = await self._client_wrapper.httpx_client.request(
-            f"refunds/{jsonable_encoder(refund_id)}/adjust",
+            f"refunds/{encode_path_param(refund_id)}/adjust",
             base_url=self._client_wrapper.get_environment().api,
             method="POST",
             json={
@@ -2262,7 +2262,7 @@ class AsyncRawRefundsClient:
             Successful request. We voided the refund.
         """
         _response = await self._client_wrapper.httpx_client.request(
-            f"refunds/{jsonable_encoder(refund_id)}/reverse",
+            f"refunds/{encode_path_param(refund_id)}/reverse",
             base_url=self._client_wrapper.get_environment().api,
             method="POST",
             headers={

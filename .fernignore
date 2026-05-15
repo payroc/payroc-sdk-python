@@ -20,8 +20,13 @@ scripts/
 .previewignore
 SECURITY.md
 .github/CODEOWNERS
+CLAUDE.md
+**/CLAUDE.md
 
 # Test customizations
 tests/custom/
 tests/security/test_credential_exposure.py
 tests/integration/
+
+# Prevent Fern from regenerating GitHub Actions workflows
+.github/workflows/**

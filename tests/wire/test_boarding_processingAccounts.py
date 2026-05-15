@@ -7,6 +7,7 @@ from payroc import (
     OrderItemSolutionSetup,
     OrderItemSolutionSetupApplicationSettings,
     OrderItemSolutionSetupApplicationSettingsSecurity,
+    OrderItemSolutionSetupBatchClosure_Automatic,
     OrderItemSolutionSetupDeviceSettings,
     OrderItemSolutionSetupGatewaySettings,
     OrderItemSolutionSetupReceiptNotifications,
@@ -14,6 +15,7 @@ from payroc import (
     OrderItemSolutionSetupTips,
 )
 from payroc.boarding.processing_accounts import (
+    CreateReminderProcessingAccountsRequestBody_PricingAgreement,
     CreateTerminalOrderShipping,
     CreateTerminalOrderShippingAddress,
     CreateTerminalOrderShippingPreferences,
@@ -87,7 +89,7 @@ def test_boarding_processingAccounts_create_reminder() -> None:
     client.boarding.processing_accounts.create_reminder(
         processing_account_id="38765",
         idempotency_key="8e03978e-40d5-43e8-bc93-6894a57f9324",
-        request={"type": "pricingAgreement"},
+        request=CreateReminderProcessingAccountsRequestBody_PricingAgreement(),
     )
     verify_request_count(test_id, "POST", "/processing-accounts/38765/reminders", None, 1)
 
@@ -163,7 +165,7 @@ def test_boarding_processingAccounts_create_terminal_order() -> None:
                         number_of_mobile_users=2,
                         communication_type="wifi",
                     ),
-                    batch_closure={"batch_close_type": "automatic"},
+                    batch_closure=OrderItemSolutionSetupBatchClosure_Automatic(),
                     receipt_notifications=OrderItemSolutionSetupReceiptNotifications(
                         email_receipt=True,
                         sms_receipt=False,

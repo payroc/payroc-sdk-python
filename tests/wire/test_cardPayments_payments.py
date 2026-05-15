@@ -4,6 +4,7 @@ from .conftest import get_client, verify_request_count
 
 from payroc import (
     Address,
+    CardPayloadCardDetails_Raw,
     Customer,
     CustomField,
     Device,
@@ -11,6 +12,11 @@ from payroc import (
     LineItemRequest,
     PaymentOrderRequest,
     Shipping,
+)
+from payroc.card_payments.payments import (
+    PaymentAdjustmentAdjustmentsItem_Customer,
+    PaymentAdjustmentAdjustmentsItem_Order,
+    PaymentRequestPaymentMethod_Card,
 )
 
 
@@ -26,6 +32,9 @@ def test_cardPayments_payments_list_() -> None:
         first_6="453985",
         last_4="7062",
         tender="ebt",
+        tip_mode=["noTip", "prompted"],
+        type=["sale", "preAuthorization"],
+        status=["accepted", "ready", "complete"],
         date_from=datetime.datetime.fromisoformat("2024-07-01T15:30:00+00:00"),
         date_to=datetime.datetime.fromisoformat("2024-07-03T15:30:00+00:00"),
         settlement_state="settled",
@@ -47,6 +56,9 @@ def test_cardPayments_payments_list_() -> None:
             "first6": "453985",
             "last4": "7062",
             "tender": "ebt",
+            "tipMode": ["noTip", "prompted"],
+            "type": ["sale", "preAuthorization"],
+            "status": ["accepted", "ready", "complete"],
             "dateFrom": "2024-07-01T15:30:00Z",
             "dateTo": "2024-07-03T15:30:00Z",
             "settlementState": "settled",
@@ -100,17 +112,15 @@ def test_cardPayments_payments_create() -> None:
                 ),
             ),
         ),
-        payment_method={
-            "type": "card",
-            "card_details": {
-                "entry_method": "raw",
-                "device": Device(
+        payment_method=PaymentRequestPaymentMethod_Card(
+            card_details=CardPayloadCardDetails_Raw(
+                device=Device(
                     model="bbposChp",
                     serial_number="1850010868",
                 ),
-                "raw_data": "A1B2C3D4E5F67890ABCD1234567890ABCDEF1234567890ABCDEF1234567890ABCDEF",
-            },
-        },
+                raw_data="A1B2C3D4E5F67890ABCD1234567890ABCDEF1234567890ABCDEF1234567890ABCDEF",
+            ),
+        ),
         custom_fields=[
             CustomField(
                 name="yourCustomField",
@@ -138,7 +148,12 @@ def test_cardPayments_payments_adjust() -> None:
     client.card_payments.payments.adjust(
         payment_id="M2MJOG6O2Y",
         idempotency_key="8e03978e-40d5-43e8-bc93-6894a57f9324",
-        adjustments=[{"type": "customer"}, {"type": "order", "amount": 4999}],
+        adjustments=[
+            PaymentAdjustmentAdjustmentsItem_Customer(),
+            PaymentAdjustmentAdjustmentsItem_Order(
+                amount=4999,
+            ),
+        ],
     )
     verify_request_count(test_id, "POST", "/payments/M2MJOG6O2Y/adjust", None, 1)
 

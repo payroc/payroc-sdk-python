@@ -8,7 +8,7 @@ from ...core.api_error import ApiError
 from ...core.client_wrapper import AsyncClientWrapper, SyncClientWrapper
 from ...core.custom_pagination import AsyncPayrocPager, SyncPayrocPager
 from ...core.http_response import AsyncHttpResponse, HttpResponse
-from ...core.jsonable_encoder import jsonable_encoder
+from ...core.jsonable_encoder import encode_path_param
 from ...core.parse_error import ParsingError
 from ...core.pydantic_utilities import parse_obj_as
 from ...core.request_options import RequestOptions
@@ -372,7 +372,7 @@ class RawFundingInstructionsClient:
             Successful request. Returns the funding instruction.
         """
         _response = self._client_wrapper.httpx_client.request(
-            f"funding-instructions/{jsonable_encoder(instruction_id)}",
+            f"funding-instructions/{encode_path_param(instruction_id)}",
             base_url=self._client_wrapper.get_environment().api,
             method="GET",
             request_options=request_options,
@@ -522,7 +522,7 @@ class RawFundingInstructionsClient:
         HttpResponse[None]
         """
         _response = self._client_wrapper.httpx_client.request(
-            f"funding-instructions/{jsonable_encoder(instruction_id_)}",
+            f"funding-instructions/{encode_path_param(instruction_id_)}",
             base_url=self._client_wrapper.get_environment().api,
             method="PUT",
             json={
@@ -588,6 +588,17 @@ class RawFundingInstructionsClient:
                         ),
                     ),
                 )
+            if _response.status_code == 409:
+                raise ConflictError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        FourHundredNine,
+                        parse_obj_as(
+                            type_=FourHundredNine,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
             if _response.status_code == 500:
                 raise InternalServerError(
                     headers=dict(_response.headers),
@@ -633,7 +644,7 @@ class RawFundingInstructionsClient:
         HttpResponse[None]
         """
         _response = self._client_wrapper.httpx_client.request(
-            f"funding-instructions/{jsonable_encoder(instruction_id)}",
+            f"funding-instructions/{encode_path_param(instruction_id)}",
             base_url=self._client_wrapper.get_environment().api,
             method="DELETE",
             request_options=request_options,
@@ -681,6 +692,17 @@ class RawFundingInstructionsClient:
                         FourHundredFour,
                         parse_obj_as(
                             type_=FourHundredFour,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 409:
+                raise ConflictError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        FourHundredNine,
+                        parse_obj_as(
+                            type_=FourHundredNine,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),
@@ -1041,7 +1063,7 @@ class AsyncRawFundingInstructionsClient:
             Successful request. Returns the funding instruction.
         """
         _response = await self._client_wrapper.httpx_client.request(
-            f"funding-instructions/{jsonable_encoder(instruction_id)}",
+            f"funding-instructions/{encode_path_param(instruction_id)}",
             base_url=self._client_wrapper.get_environment().api,
             method="GET",
             request_options=request_options,
@@ -1191,7 +1213,7 @@ class AsyncRawFundingInstructionsClient:
         AsyncHttpResponse[None]
         """
         _response = await self._client_wrapper.httpx_client.request(
-            f"funding-instructions/{jsonable_encoder(instruction_id_)}",
+            f"funding-instructions/{encode_path_param(instruction_id_)}",
             base_url=self._client_wrapper.get_environment().api,
             method="PUT",
             json={
@@ -1257,6 +1279,17 @@ class AsyncRawFundingInstructionsClient:
                         ),
                     ),
                 )
+            if _response.status_code == 409:
+                raise ConflictError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        FourHundredNine,
+                        parse_obj_as(
+                            type_=FourHundredNine,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
             if _response.status_code == 500:
                 raise InternalServerError(
                     headers=dict(_response.headers),
@@ -1302,7 +1335,7 @@ class AsyncRawFundingInstructionsClient:
         AsyncHttpResponse[None]
         """
         _response = await self._client_wrapper.httpx_client.request(
-            f"funding-instructions/{jsonable_encoder(instruction_id)}",
+            f"funding-instructions/{encode_path_param(instruction_id)}",
             base_url=self._client_wrapper.get_environment().api,
             method="DELETE",
             request_options=request_options,
@@ -1350,6 +1383,17 @@ class AsyncRawFundingInstructionsClient:
                         FourHundredFour,
                         parse_obj_as(
                             type_=FourHundredFour,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 409:
+                raise ConflictError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        FourHundredNine,
+                        parse_obj_as(
+                            type_=FourHundredNine,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),

@@ -8,7 +8,7 @@ from ...core.api_error import ApiError
 from ...core.client_wrapper import AsyncClientWrapper, SyncClientWrapper
 from ...core.custom_pagination import AsyncPayrocPager, SyncPayrocPager
 from ...core.http_response import AsyncHttpResponse, HttpResponse
-from ...core.jsonable_encoder import jsonable_encoder
+from ...core.jsonable_encoder import encode_path_param
 from ...core.parse_error import ParsingError
 from ...core.pydantic_utilities import parse_obj_as
 from ...core.request_options import RequestOptions
@@ -198,7 +198,7 @@ class RawFundingAccountsClient:
             Successful request. Returns the requested funding account.
         """
         _response = self._client_wrapper.httpx_client.request(
-            f"funding-accounts/{jsonable_encoder(funding_account_id)}",
+            f"funding-accounts/{encode_path_param(funding_account_id)}",
             base_url=self._client_wrapper.get_environment().api,
             method="GET",
             request_options=request_options,
@@ -359,7 +359,7 @@ class RawFundingAccountsClient:
         HttpResponse[None]
         """
         _response = self._client_wrapper.httpx_client.request(
-            f"funding-accounts/{jsonable_encoder(funding_account_id_)}",
+            f"funding-accounts/{encode_path_param(funding_account_id_)}",
             base_url=self._client_wrapper.get_environment().api,
             method="PUT",
             json={
@@ -487,7 +487,7 @@ class RawFundingAccountsClient:
         HttpResponse[None]
         """
         _response = self._client_wrapper.httpx_client.request(
-            f"funding-accounts/{jsonable_encoder(funding_account_id)}",
+            f"funding-accounts/{encode_path_param(funding_account_id)}",
             base_url=self._client_wrapper.get_environment().api,
             method="DELETE",
             request_options=request_options,
@@ -721,7 +721,7 @@ class AsyncRawFundingAccountsClient:
             Successful request. Returns the requested funding account.
         """
         _response = await self._client_wrapper.httpx_client.request(
-            f"funding-accounts/{jsonable_encoder(funding_account_id)}",
+            f"funding-accounts/{encode_path_param(funding_account_id)}",
             base_url=self._client_wrapper.get_environment().api,
             method="GET",
             request_options=request_options,
@@ -882,7 +882,7 @@ class AsyncRawFundingAccountsClient:
         AsyncHttpResponse[None]
         """
         _response = await self._client_wrapper.httpx_client.request(
-            f"funding-accounts/{jsonable_encoder(funding_account_id_)}",
+            f"funding-accounts/{encode_path_param(funding_account_id_)}",
             base_url=self._client_wrapper.get_environment().api,
             method="PUT",
             json={
@@ -1010,7 +1010,7 @@ class AsyncRawFundingAccountsClient:
         AsyncHttpResponse[None]
         """
         _response = await self._client_wrapper.httpx_client.request(
-            f"funding-accounts/{jsonable_encoder(funding_account_id)}",
+            f"funding-accounts/{encode_path_param(funding_account_id)}",
             base_url=self._client_wrapper.get_environment().api,
             method="DELETE",
             request_options=request_options,

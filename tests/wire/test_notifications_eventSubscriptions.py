@@ -1,5 +1,7 @@
 from .conftest import get_client, verify_request_count
 
+from payroc import Notification_Webhook, PatchDocument_Remove
+
 
 def test_notifications_eventSubscriptions_list_() -> None:
     """Test list endpoint with WireMock"""
@@ -23,12 +25,11 @@ def test_notifications_eventSubscriptions_create() -> None:
         enabled=True,
         event_types=["processingAccount.status.changed"],
         notifications=[
-            {
-                "type": "webhook",
-                "uri": "https://my-server/notification/endpoint",
-                "secret": "aBcD1234eFgH5678iJkL9012mNoP3456",
-                "support_email_address": "supportEmailAddress",
-            }
+            Notification_Webhook(
+                uri="https://my-server/notification/endpoint",
+                secret="aBcD1234eFgH5678iJkL9012mNoP3456",
+                support_email_address="supportEmailAddress",
+            )
         ],
         metadata={"yourCustomField": "abc123"},
     )
@@ -54,12 +55,11 @@ def test_notifications_eventSubscriptions_update() -> None:
         enabled=True,
         event_types=["processingAccount.status.changed"],
         notifications=[
-            {
-                "type": "webhook",
-                "uri": "https://my-server/notification/endpoint",
-                "secret": "aBcD1234eFgH5678iJkL9012mNoP3456",
-                "support_email_address": "supportEmailAddress",
-            }
+            Notification_Webhook(
+                uri="https://my-server/notification/endpoint",
+                secret="aBcD1234eFgH5678iJkL9012mNoP3456",
+                support_email_address="supportEmailAddress",
+            )
         ],
         metadata={"yourCustomField": "abc123"},
     )
@@ -83,6 +83,10 @@ def test_notifications_eventSubscriptions_partially_update() -> None:
     client.notifications.event_subscriptions.partially_update(
         subscription_id=1,
         idempotency_key="8e03978e-40d5-43e8-bc93-6894a57f9324",
-        request=[{"op": "remove", "path": "path"}],
+        request=[
+            PatchDocument_Remove(
+                path="path",
+            )
+        ],
     )
     verify_request_count(test_id, "PATCH", "/event-subscriptions/1", None, 1)
