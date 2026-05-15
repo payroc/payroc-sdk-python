@@ -6,7 +6,7 @@ from json.decoder import JSONDecodeError
 from ..core.api_error import ApiError
 from ..core.client_wrapper import AsyncClientWrapper, SyncClientWrapper
 from ..core.http_response import AsyncHttpResponse, HttpResponse
-from ..core.jsonable_encoder import jsonable_encoder
+from ..core.jsonable_encoder import encode_path_param
 from ..core.parse_error import ParsingError
 from ..core.pydantic_utilities import parse_obj_as
 from ..core.request_options import RequestOptions
@@ -65,7 +65,7 @@ class RawHostedFieldsClient:
         lib_version : str
             Version of the Hosted Fields JavaScript library that you are using.
 
-            The current production version is `1.6.0.172441`.
+            The current production version is `1.7.0.261471`.
 
         scenario : HostedFieldsCreateSessionRequestScenario
             Indicates if a merchant wants to take a payment or tokenize a customer's payment details:
@@ -87,7 +87,7 @@ class RawHostedFieldsClient:
             Successful request. We created the session and returned a session token.
         """
         _response = self._client_wrapper.httpx_client.request(
-            f"processing-terminals/{jsonable_encoder(processing_terminal_id)}/hosted-fields-sessions",
+            f"processing-terminals/{encode_path_param(processing_terminal_id)}/hosted-fields-sessions",
             base_url=self._client_wrapper.get_environment().api,
             method="POST",
             json={
@@ -233,7 +233,7 @@ class AsyncRawHostedFieldsClient:
         lib_version : str
             Version of the Hosted Fields JavaScript library that you are using.
 
-            The current production version is `1.6.0.172441`.
+            The current production version is `1.7.0.261471`.
 
         scenario : HostedFieldsCreateSessionRequestScenario
             Indicates if a merchant wants to take a payment or tokenize a customer's payment details:
@@ -255,7 +255,7 @@ class AsyncRawHostedFieldsClient:
             Successful request. We created the session and returned a session token.
         """
         _response = await self._client_wrapper.httpx_client.request(
-            f"processing-terminals/{jsonable_encoder(processing_terminal_id)}/hosted-fields-sessions",
+            f"processing-terminals/{encode_path_param(processing_terminal_id)}/hosted-fields-sessions",
             base_url=self._client_wrapper.get_environment().api,
             method="POST",
             json={

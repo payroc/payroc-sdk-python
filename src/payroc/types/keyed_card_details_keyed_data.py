@@ -17,9 +17,9 @@ class KeyedCardDetailsKeyedData_FullyEncrypted(UniversalBaseModel):
     Polymorphic object that contains payment card details that the merchant manually entered into the device.
 
     The value of the dataFormat parameter determines which variant you should use:
-    -    `fullyEncrypted` - Some payment card details are encrypted.
-    -    `partiallyEncrypted` - Payment card details are in plain text.
-    -    `plainText` - All payment card details are encrypted.
+    -    `fullyEncrypted` - All payment card details are encrypted.
+    -    `partiallyEncrypted` - Some payment card details are encrypted.
+    -    `plainText` - Payment card details are in plain text.
     """
 
     data_format: typing_extensions.Annotated[
@@ -48,9 +48,9 @@ class KeyedCardDetailsKeyedData_PartiallyEncrypted(UniversalBaseModel):
     Polymorphic object that contains payment card details that the merchant manually entered into the device.
 
     The value of the dataFormat parameter determines which variant you should use:
-    -    `fullyEncrypted` - Some payment card details are encrypted.
-    -    `partiallyEncrypted` - Payment card details are in plain text.
-    -    `plainText` - All payment card details are encrypted.
+    -    `fullyEncrypted` - All payment card details are encrypted.
+    -    `partiallyEncrypted` - Some payment card details are encrypted.
+    -    `plainText` - Payment card details are in plain text.
     """
 
     data_format: typing_extensions.Annotated[
@@ -85,9 +85,9 @@ class KeyedCardDetailsKeyedData_PlainText(UniversalBaseModel):
     Polymorphic object that contains payment card details that the merchant manually entered into the device.
 
     The value of the dataFormat parameter determines which variant you should use:
-    -    `fullyEncrypted` - Some payment card details are encrypted.
-    -    `partiallyEncrypted` - Payment card details are in plain text.
-    -    `plainText` - All payment card details are encrypted.
+    -    `fullyEncrypted` - All payment card details are encrypted.
+    -    `partiallyEncrypted` - Some payment card details are encrypted.
+    -    `plainText` - Payment card details are in plain text.
     """
 
     data_format: typing_extensions.Annotated[

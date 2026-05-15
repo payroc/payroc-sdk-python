@@ -57,7 +57,7 @@ class HostedFieldsClient:
         lib_version : str
             Version of the Hosted Fields JavaScript library that you are using.
 
-            The current production version is `1.6.0.172441`.
+            The current production version is `1.7.0.261471`.
 
         scenario : HostedFieldsCreateSessionRequestScenario
             Indicates if a merchant wants to take a payment or tokenize a customer's payment details:
@@ -148,7 +148,7 @@ class AsyncHostedFieldsClient:
         lib_version : str
             Version of the Hosted Fields JavaScript library that you are using.
 
-            The current production version is `1.6.0.172441`.
+            The current production version is `1.7.0.261471`.
 
         scenario : HostedFieldsCreateSessionRequestScenario
             Indicates if a merchant wants to take a payment or tokenize a customer's payment details:

@@ -3,12 +3,14 @@ import datetime
 from .conftest import get_client, verify_request_count
 
 from payroc import (
+    PatchDocument_Remove,
     SubscriptionOrderBreakdownRequest,
     SubscriptionPaymentOrder,
     SubscriptionPaymentOrderRequest,
     SubscriptionRecurringOrderRequest,
     TaxRate,
 )
+from payroc.repeat_payments.subscriptions import SubscriptionRequestPaymentMethod_SecureToken
 
 
 def test_repeatPayments_subscriptions_list_() -> None:
@@ -57,7 +59,9 @@ def test_repeatPayments_subscriptions_create() -> None:
         idempotency_key="8e03978e-40d5-43e8-bc93-6894a57f9324",
         subscription_id="SubRef7654",
         payment_plan_id="PlanRef8765",
-        payment_method={"type": "secureToken", "token": "1234567890123456789"},
+        payment_method=SubscriptionRequestPaymentMethod_SecureToken(
+            token="1234567890123456789",
+        ),
         name="Premium Club",
         description="Premium Club subscription",
         setup_order=SubscriptionPaymentOrderRequest(
@@ -106,7 +110,17 @@ def test_repeatPayments_subscriptions_partially_update() -> None:
         processing_terminal_id="1234001",
         subscription_id="SubRef7654",
         idempotency_key="8e03978e-40d5-43e8-bc93-6894a57f9324",
-        request=[{"op": "remove", "path": "path"}, {"op": "remove", "path": "path"}, {"op": "remove", "path": "path"}],
+        request=[
+            PatchDocument_Remove(
+                path="path",
+            ),
+            PatchDocument_Remove(
+                path="path",
+            ),
+            PatchDocument_Remove(
+                path="path",
+            ),
+        ],
     )
     verify_request_count(test_id, "PATCH", "/processing-terminals/1234001/subscriptions/SubRef7654", None, 1)
 

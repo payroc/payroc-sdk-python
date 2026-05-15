@@ -235,8 +235,9 @@ If your request is successful, our gateway returns a paymentLinkId, which you ca
 <dd>
 
 ```python
-from payroc import Payroc, MultiUsePaymentLinkOrder
+from payroc import Payroc, MultiUsePaymentLinkOrder, MultiUsePaymentLinkOrderCharge_Prompt
 from payroc.environment import PayrocEnvironment
+from payroc.payment_links import CreatePaymentLinksRequestBody_MultiUse
 
 client = Payroc(
     api_key="x-api-key",
@@ -246,20 +247,18 @@ client = Payroc(
 client.payment_links.create(
     processing_terminal_id="1234001",
     idempotency_key="8e03978e-40d5-43e8-bc93-6894a57f9324",
-    request={
-        "type": "multiUse",
-        "merchant_reference": "LinkRef6543",
-        "order": MultiUsePaymentLinkOrder(
-            charge={
-                "type": "prompt",
-                "currency": "AED"
-            },
+    request=CreatePaymentLinksRequestBody_MultiUse(
+        merchant_reference="LinkRef6543",
+        order=MultiUsePaymentLinkOrder(
+            charge=MultiUsePaymentLinkOrderCharge_Prompt(
+                currency="AED",
+            ),
         ),
-        "auth_type": "sale",
-        "payment_methods": [
+        auth_type="sale",
+        payment_methods=[
             "card"
-        ]
-    },
+        ],
+    ),
 )
 
 ```
@@ -443,7 +442,7 @@ You can update the following properties of a single-use link:
 <dd>
 
 ```python
-from payroc import Payroc
+from payroc import Payroc, PatchDocument_Remove
 from payroc.environment import PayrocEnvironment
 
 client = Payroc(
@@ -455,10 +454,9 @@ client.payment_links.partially_update(
     payment_link_id="JZURRJBUPS",
     idempotency_key="8e03978e-40d5-43e8-bc93-6894a57f9324",
     request=[
-        {
-            "op": "remove",
-            "path": "path"
-        }
+        PatchDocument_Remove(
+            path="path",
+        )
     ],
 )
 
@@ -674,7 +672,7 @@ client.hosted_fields.create(
 
 Version of the Hosted Fields JavaScript library that you are using.  
 
-The current production version is `1.6.0.172441`.
+The current production version is `1.7.0.261471`.
     
 </dd>
 </dl>
@@ -944,9 +942,9 @@ client.attachments.upload_to_processing_account(
 
 Use this method to retrieve the details of an attachment.  
 
-To retrieve the details of an attachment you need its attachmentId. Our gateway returned the attachmentId in the response of the method that you used to upload the attachment.  
+To retrieve the details of an attachment you need its attachmentId. Our gateway returned the attachmentId in the response of the [Upload Attachment to Processing Account](https://docs.payroc.com/api/schema/boarding/processing-accounts/upload-to-processing-account) method.  
 
-Our gateway returns information about the attachment, including its upload status and the entity that the attachment is linked to. Our gateway doesn't return the file that you uploaded.
+Our gateway returns information about the attachment, including its upload status and the entity that the attachment is linked to. Our gateway doesn't return the file that you uploaded.  
 </dd>
 </dl>
 </dd>
@@ -987,7 +985,7 @@ client.attachments.retrieve(
 <dl>
 <dd>
 
-**attachment_id:** `str` — Unique identifier of the attachment
+**attachment_id:** `str` — Unique identifier of the attachment.
     
 </dd>
 </dl>
@@ -1136,6 +1134,12 @@ client.bank_transfer_payments.payments.list(
     order_id="OrderRef6543",
     name_on_account="Sarah%20Hazel%20Hopper",
     last_4="7890",
+    type=[
+        "payment"
+    ],
+    status=[
+        "ready"
+    ],
     date_from=datetime.datetime.fromisoformat("2024-07-01T00:00:00+00:00"),
     date_to=datetime.datetime.fromisoformat("2024-07-31T23:59:59+00:00"),
     settlement_state="settled",
@@ -1332,8 +1336,9 @@ You can also use [secure tokens](https://docs.payroc.com/api/schema/payments/sec
 <dd>
 
 ```python
-from payroc import Payroc, BankTransferPaymentRequestOrder, BankTransferRequestBreakdown, Tip, TaxRate, BankTransferCustomer, SchemasCredentialOnFile, CustomField
+from payroc import Payroc, BankTransferPaymentRequestOrder, BankTransferRequestBreakdown, Tip, TaxRate, BankTransferCustomer, ContactMethod_Email, SchemasCredentialOnFile, CustomField
 from payroc.environment import PayrocEnvironment
+from payroc.bank_transfer_payments.payments import BankTransferPaymentRequestPaymentMethod_Ach
 
 client = Payroc(
     api_key="x-api-key",
@@ -1366,21 +1371,19 @@ client.bank_transfer_payments.payments.create(
     customer=BankTransferCustomer(
         notification_language="en",
         contact_methods=[
-            {
-                "type": "email",
-                "value": "jane.doe@example.com"
-            }
+            ContactMethod_Email(
+                value="jane.doe@example.com",
+            )
         ],
     ),
     credential_on_file=SchemasCredentialOnFile(
         tokenize=True,
     ),
-    payment_method={
-        "type": "ach",
-        "name_on_account": "Shara Hazel Hopper",
-        "account_number": "1234567890",
-        "routing_number": "123456789"
-    },
+    payment_method=BankTransferPaymentRequestPaymentMethod_Ach(
+        name_on_account="Shara Hazel Hopper",
+        account_number="1234567890",
+        routing_number="123456789",
+    ),
     custom_fields=[
         CustomField(
             name="yourCustomField",
@@ -1603,6 +1606,7 @@ If your request is successful, our gateway re-presents the payment.
 ```python
 from payroc import Payroc
 from payroc.environment import PayrocEnvironment
+from payroc.bank_transfer_payments.payments import RepresentmentPaymentMethod_Ach
 
 client = Payroc(
     api_key="x-api-key",
@@ -1612,12 +1616,11 @@ client = Payroc(
 client.bank_transfer_payments.payments.represent(
     payment_id="M2MJOG6O2Y",
     idempotency_key="8e03978e-40d5-43e8-bc93-6894a57f9324",
-    payment_method={
-        "type": "ach",
-        "name_on_account": "Shara Hazel Hopper",
-        "account_number": "1234567890",
-        "routing_number": "123456789"
-    },
+    payment_method=RepresentmentPaymentMethod_Ach(
+        name_on_account="Shara Hazel Hopper",
+        account_number="1234567890",
+        routing_number="123456789",
+    ),
 )
 
 ```
@@ -1927,6 +1930,12 @@ client.bank_transfer_payments.refunds.list(
     order_id="OrderRef6543",
     name_on_account="Sarah%20Hazel%20Hopper",
     last_4="7062",
+    type=[
+        "refund"
+    ],
+    status=[
+        "ready"
+    ],
     date_from=datetime.datetime.fromisoformat("2024-07-01T00:00:00+00:00"),
     date_to=datetime.datetime.fromisoformat("2024-07-31T23:59:59+00:00"),
     settlement_state="settled",
@@ -2110,8 +2119,9 @@ In the response, our gateway returns information about the refund and a refundId
 <dd>
 
 ```python
-from payroc import Payroc, BankTransferRefundOrder, BankTransferCustomer, CustomField
+from payroc import Payroc, BankTransferRefundOrder, BankTransferCustomer, ContactMethod_Email, CustomField
 from payroc.environment import PayrocEnvironment
+from payroc.bank_transfer_payments.refunds import BankTransferUnreferencedRefundRefundMethod_Ach
 
 client = Payroc(
     api_key="x-api-key",
@@ -2130,18 +2140,16 @@ client.bank_transfer_payments.refunds.create(
     customer=BankTransferCustomer(
         notification_language="en",
         contact_methods=[
-            {
-                "type": "email",
-                "value": "jane.doe@example.com"
-            }
+            ContactMethod_Email(
+                value="jane.doe@example.com",
+            )
         ],
     ),
-    refund_method={
-        "type": "ach",
-        "name_on_account": "Shara Hazel Hopper",
-        "account_number": "1234567890",
-        "routing_number": "123456789"
-    },
+    refund_method=BankTransferUnreferencedRefundRefundMethod_Ach(
+        name_on_account="Shara Hazel Hopper",
+        account_number="1234567890",
+        routing_number="123456789",
+    ),
     custom_fields=[
         CustomField(
             name="yourCustomField",
@@ -2525,7 +2533,7 @@ You can update the following details about an owner:
 <dd>
 
 ```python
-from payroc import Payroc, Address, Identifier, OwnerRelationship
+from payroc import Payroc, Address, Identifier, ContactMethod_Email, OwnerRelationship
 from payroc.environment import PayrocEnvironment
 import datetime
 
@@ -2556,10 +2564,9 @@ client.boarding.owners.update(
         )
     ],
     contact_methods=[
-        {
-            "type": "email",
-            "value": "jane.doe@example.com"
-        }
+        ContactMethod_Email(
+            value="jane.doe@example.com",
+        )
     ],
     relationship=OwnerRelationship(
         equity_percentage=48.5,
@@ -2839,7 +2846,7 @@ In the response, our gateway returns information about the pricing intent and th
 <dd>
 
 ```python
-from payroc import Payroc, BaseUs, BaseUsAnnualFee, PricingAgreementUs52Processor, InterchangePlusUs52Fees, ProcessorFee
+from payroc import Payroc, BaseUs, BaseUsAnnualFee, BaseUsPlatinumSecurity_Monthly, PricingAgreementUs52Processor, PricingAgreementUs52ProcessorCard_InterchangePlus, InterchangePlusUs52Fees, ProcessorFee, ServiceUs50_HardwareAdvantagePlan
 from payroc.environment import PayrocEnvironment
 
 client = Payroc(
@@ -2860,9 +2867,7 @@ client.boarding.pricing_intents.create(
         regulatory_assistance_program=15,
         pci_non_compliance=4995,
         merchant_advantage=10,
-        platinum_security={
-            "billing_frequency": "monthly"
-        },
+        platinum_security=BaseUsPlatinumSecurity_Monthly(),
         maintenance=500,
         minimum=100,
         voice_authorization=95,
@@ -2872,18 +2877,16 @@ client.boarding.pricing_intents.create(
         early_termination=57500,
     ),
     processor=PricingAgreementUs52Processor(
-        card={
-            "plan_type": "interchangePlus",
-            "fees": InterchangePlusUs52Fees(
+        card=PricingAgreementUs52ProcessorCard_InterchangePlus(
+            fees=InterchangePlusUs52Fees(
                 mastercard_visa_discover=ProcessorFee(),
-            )
-        },
+            ),
+        ),
     ),
     services=[
-        {
-            "name": "hardwareAdvantagePlan",
-            "enabled": True
-        }
+        ServiceUs50_HardwareAdvantagePlan(
+            enabled=True,
+        )
     ],
     key="Your-Unique-Identifier",
     metadata={
@@ -3052,7 +3055,7 @@ You can update the following details about a pricing intent:
 <dd>
 
 ```python
-from payroc import Payroc, BaseUs, BaseUsAnnualFee, PricingAgreementUs52Processor, InterchangePlusUs52Fees, ProcessorFee, Ach, AchFees, GatewayUs52, GatewayUs52Fees
+from payroc import Payroc, BaseUs, BaseUsAnnualFee, BaseUsPlatinumSecurity_Monthly, PricingAgreementUs52Processor, PricingAgreementUs52ProcessorCard_InterchangePlus, InterchangePlusUs52Fees, ProcessorFee, Ach, AchFees, GatewayUs52, GatewayUs52Fees, ServiceUs50_HardwareAdvantagePlan
 from payroc.environment import PayrocEnvironment
 
 client = Payroc(
@@ -3073,9 +3076,7 @@ client.boarding.pricing_intents.update(
         regulatory_assistance_program=15,
         pci_non_compliance=4995,
         merchant_advantage=10,
-        platinum_security={
-            "billing_frequency": "monthly"
-        },
+        platinum_security=BaseUsPlatinumSecurity_Monthly(),
         maintenance=500,
         minimum=100,
         voice_authorization=95,
@@ -3085,12 +3086,11 @@ client.boarding.pricing_intents.update(
         early_termination=57500,
     ),
     processor=PricingAgreementUs52Processor(
-        card={
-            "plan_type": "interchangePlus",
-            "fees": InterchangePlusUs52Fees(
+        card=PricingAgreementUs52ProcessorCard_InterchangePlus(
+            fees=InterchangePlusUs52Fees(
                 mastercard_visa_discover=ProcessorFee(),
-            )
-        },
+            ),
+        ),
         ach=Ach(
             fees=AchFees(
                 transaction=50,
@@ -3114,10 +3114,9 @@ client.boarding.pricing_intents.update(
         ),
     ),
     services=[
-        {
-            "name": "hardwareAdvantagePlan",
-            "enabled": True
-        }
+        ServiceUs50_HardwareAdvantagePlan(
+            enabled=True,
+        )
     ],
     key="Your-Unique-Identifier",
     metadata={
@@ -3285,7 +3284,7 @@ You can update the following details about a pricing intent:
 <dd>
 
 ```python
-from payroc import Payroc
+from payroc import Payroc, PatchDocument_Remove
 from payroc.environment import PayrocEnvironment
 
 client = Payroc(
@@ -3297,18 +3296,15 @@ client.boarding.pricing_intents.partially_update(
     pricing_intent_id="5",
     idempotency_key="8e03978e-40d5-43e8-bc93-6894a57f9324",
     request=[
-        {
-            "op": "remove",
-            "path": "path"
-        },
-        {
-            "op": "remove",
-            "path": "path"
-        },
-        {
-            "op": "remove",
-            "path": "path"
-        }
+        PatchDocument_Remove(
+            path="path",
+        ),
+        PatchDocument_Remove(
+            path="path",
+        ),
+        PatchDocument_Remove(
+            path="path",
+        )
     ],
 )
 
@@ -3511,7 +3507,7 @@ You need to keep these to perform follow-on actions, for example, you need the p
 <dd>
 
 ```python
-from payroc import Payroc, Business, LegalAddress, CreateProcessingAccount, Owner, Address, Identifier, OwnerRelationship, Processing, ProcessingTransactionAmounts, ProcessingMonthlyAmounts, ProcessingVolumeBreakdown, ProcessingAch, ProcessingAchRefunds, ProcessingAchLimits, ProcessingCardAcceptance, ProcessingCardAcceptanceSpecialityCards, ProcessingCardAcceptanceSpecialityCardsAmericanExpressDirect, ProcessingCardAcceptanceSpecialityCardsElectronicBenefitsTransfer, ProcessingCardAcceptanceSpecialityCardsOther, CreateFunding, FundingAccount, Contact
+from payroc import Payroc, Business, LegalAddress, ContactMethod_Email, CreateProcessingAccount, Owner, Address, Identifier, OwnerRelationship, Processing, ProcessingTransactionAmounts, ProcessingMonthlyAmounts, ProcessingVolumeBreakdown, ProcessingAch, ProcessingAchRefunds, ProcessingAchLimits, ProcessingCardAcceptance, ProcessingCardAcceptanceSpecialityCards, ProcessingCardAcceptanceSpecialityCardsAmericanExpressDirect, ProcessingCardAcceptanceSpecialityCardsElectronicBenefitsTransfer, ProcessingCardAcceptanceSpecialityCardsOther, CreateFunding, FundingAccount, PaymentMethodsItem_Ach, Pricing_Intent, Signature_RequestedViaDirectLink, Contact
 from payroc.environment import PayrocEnvironment
 import datetime
 
@@ -3540,10 +3536,9 @@ client.boarding.merchant_platforms.create(
             )
         ],
         contact_methods=[
-            {
-                "type": "email",
-                "value": "jane.doe@example.com"
-            }
+            ContactMethod_Email(
+                value="jane.doe@example.com",
+            )
         ],
     ),
     processing_accounts=[
@@ -3571,10 +3566,9 @@ client.boarding.merchant_platforms.create(
                         )
                     ],
                     contact_methods=[
-                        {
-                            "type": "email",
-                            "value": "jane.doe@example.com"
-                        }
+                        ContactMethod_Email(
+                            value="jane.doe@example.com",
+                        )
                     ],
                     relationship=OwnerRelationship(
                         equity_percentage=48.5,
@@ -3600,10 +3594,9 @@ client.boarding.merchant_platforms.create(
                 postal_code="60056",
             ),
             contact_methods=[
-                {
-                    "type": "email",
-                    "value": "jane.doe@example.com"
-                }
+                ContactMethod_Email(
+                    value="jane.doe@example.com",
+                )
             ],
             processing=Processing(
                 transaction_amounts=ProcessingTransactionAmounts(
@@ -3677,9 +3670,7 @@ client.boarding.merchant_platforms.create(
                         use="creditAndDebit",
                         name_on_account="Jane Doe",
                         payment_methods=[
-                            {
-                                "type": "ach"
-                            }
+                            PaymentMethodsItem_Ach()
                         ],
                         metadata={
                             "yourCustomField": "abc123"
@@ -3687,13 +3678,10 @@ client.boarding.merchant_platforms.create(
                     )
                 ],
             ),
-            pricing={
-                "type": "intent",
-                "pricing_intent_id": "6123"
-            },
-            signature={
-                "type": "requestedViaDirectLink"
-            },
+            pricing=Pricing_Intent(
+                pricing_intent_id="6123",
+            ),
+            signature=Signature_RequestedViaDirectLink(),
             contacts=[
                 Contact(
                     type="manager",
@@ -3707,10 +3695,9 @@ client.boarding.merchant_platforms.create(
                         )
                     ],
                     contact_methods=[
-                        {
-                            "type": "email",
-                            "value": "jane.doe@example.com"
-                        }
+                        ContactMethod_Email(
+                            value="jane.doe@example.com",
+                        )
                     ],
                 )
             ],
@@ -4037,7 +4024,7 @@ When you send a successful request, we review the information about the processi
 <dd>
 
 ```python
-from payroc import Payroc, Owner, Address, Identifier, OwnerRelationship, Processing, ProcessingTransactionAmounts, ProcessingMonthlyAmounts, ProcessingVolumeBreakdown, ProcessingAch, ProcessingAchRefunds, ProcessingAchLimits, ProcessingCardAcceptance, ProcessingCardAcceptanceSpecialityCards, ProcessingCardAcceptanceSpecialityCardsAmericanExpressDirect, ProcessingCardAcceptanceSpecialityCardsElectronicBenefitsTransfer, ProcessingCardAcceptanceSpecialityCardsOther, CreateFunding, FundingAccount, Contact
+from payroc import Payroc, Owner, Address, Identifier, ContactMethod_Email, OwnerRelationship, Processing, ProcessingTransactionAmounts, ProcessingMonthlyAmounts, ProcessingVolumeBreakdown, ProcessingAch, ProcessingAchRefunds, ProcessingAchLimits, ProcessingCardAcceptance, ProcessingCardAcceptanceSpecialityCards, ProcessingCardAcceptanceSpecialityCardsAmericanExpressDirect, ProcessingCardAcceptanceSpecialityCardsElectronicBenefitsTransfer, ProcessingCardAcceptanceSpecialityCardsOther, CreateFunding, FundingAccount, PaymentMethodsItem_Ach, Pricing_Intent, Signature_RequestedViaDirectLink, Contact
 from payroc.environment import PayrocEnvironment
 import datetime
 
@@ -4072,10 +4059,9 @@ client.boarding.merchant_platforms.create_processing_account(
                 )
             ],
             contact_methods=[
-                {
-                    "type": "email",
-                    "value": "jane.doe@example.com"
-                }
+                ContactMethod_Email(
+                    value="jane.doe@example.com",
+                )
             ],
             relationship=OwnerRelationship(
                 equity_percentage=51.5,
@@ -4101,10 +4087,9 @@ client.boarding.merchant_platforms.create_processing_account(
         postal_code="60056",
     ),
     contact_methods=[
-        {
-            "type": "email",
-            "value": "jane.doe@example.com"
-        }
+        ContactMethod_Email(
+            value="jane.doe@example.com",
+        )
     ],
     processing=Processing(
         transaction_amounts=ProcessingTransactionAmounts(
@@ -4178,9 +4163,7 @@ client.boarding.merchant_platforms.create_processing_account(
                 use="creditAndDebit",
                 name_on_account="Jane Doe",
                 payment_methods=[
-                    {
-                        "type": "ach"
-                    }
+                    PaymentMethodsItem_Ach()
                 ],
                 metadata={
                     "yourCustomField": "abc123"
@@ -4188,13 +4171,10 @@ client.boarding.merchant_platforms.create_processing_account(
             )
         ],
     ),
-    pricing={
-        "type": "intent",
-        "pricing_intent_id": "6123"
-    },
-    signature={
-        "type": "requestedViaDirectLink"
-    },
+    pricing=Pricing_Intent(
+        pricing_intent_id="6123",
+    ),
+    signature=Signature_RequestedViaDirectLink(),
     contacts=[
         Contact(
             type="manager",
@@ -4208,10 +4188,9 @@ client.boarding.merchant_platforms.create_processing_account(
                 )
             ],
             contact_methods=[
-                {
-                    "type": "email",
-                    "value": "jane.doe@example.com"
-                }
+                ContactMethod_Email(
+                    value="jane.doe@example.com",
+                )
             ],
         )
     ],
@@ -4794,6 +4773,7 @@ When you send a successful request, we send an email to the merchant that prompt
 ```python
 from payroc import Payroc
 from payroc.environment import PayrocEnvironment
+from payroc.boarding.processing_accounts import CreateReminderProcessingAccountsRequestBody_PricingAgreement
 
 client = Payroc(
     api_key="x-api-key",
@@ -4803,9 +4783,7 @@ client = Payroc(
 client.boarding.processing_accounts.create_reminder(
     processing_account_id="38765",
     idempotency_key="8e03978e-40d5-43e8-bc93-6894a57f9324",
-    request={
-        "type": "pricingAgreement"
-    },
+    request=CreateReminderProcessingAccountsRequestBody_PricingAgreement(),
 )
 
 ```
@@ -5009,7 +4987,7 @@ In the response, our gateway returns information about the terminal order includ
 <dd>
 
 ```python
-from payroc import Payroc, OrderItem, OrderItemSolutionSetup, OrderItemSolutionSetupGatewaySettings, OrderItemSolutionSetupApplicationSettings, OrderItemSolutionSetupApplicationSettingsSecurity, OrderItemSolutionSetupDeviceSettings, OrderItemSolutionSetupReceiptNotifications, OrderItemSolutionSetupTaxesItem, OrderItemSolutionSetupTips
+from payroc import Payroc, OrderItem, OrderItemSolutionSetup, OrderItemSolutionSetupGatewaySettings, OrderItemSolutionSetupApplicationSettings, OrderItemSolutionSetupApplicationSettingsSecurity, OrderItemSolutionSetupDeviceSettings, OrderItemSolutionSetupBatchClosure_Automatic, OrderItemSolutionSetupReceiptNotifications, OrderItemSolutionSetupTaxesItem, OrderItemSolutionSetupTips
 from payroc.environment import PayrocEnvironment
 from payroc.boarding.processing_accounts import CreateTerminalOrderShipping, CreateTerminalOrderShippingPreferences, CreateTerminalOrderShippingAddress
 
@@ -5066,9 +5044,7 @@ client.boarding.processing_accounts.create_terminal_order(
                     number_of_mobile_users=2,
                     communication_type="wifi",
                 ),
-                batch_closure={
-                    "batch_close_type": "automatic"
-                },
+                batch_closure=OrderItemSolutionSetupBatchClosure_Automatic(),
                 receipt_notifications=OrderItemSolutionSetupReceiptNotifications(
                     email_receipt=True,
                     sms_receipt=False,
@@ -5559,7 +5535,7 @@ You can update the following details about a contact:
 <dd>
 
 ```python
-from payroc import Payroc, Identifier
+from payroc import Payroc, Identifier, ContactMethod_Email
 from payroc.environment import PayrocEnvironment
 
 client = Payroc(
@@ -5580,10 +5556,9 @@ client.boarding.contacts.update(
         )
     ],
     contact_methods=[
-        {
-            "type": "email",
-            "value": "jane.doe@example.com"
-        }
+        ContactMethod_Email(
+            value="jane.doe@example.com",
+        )
     ],
 )
 
@@ -5850,6 +5825,19 @@ client.card_payments.payments.list(
     first_6="453985",
     last_4="7062",
     tender="ebt",
+    tip_mode=[
+        "noTip",
+        "prompted"
+    ],
+    type=[
+        "sale",
+        "preAuthorization"
+    ],
+    status=[
+        "accepted",
+        "ready",
+        "complete"
+    ],
     date_from=datetime.datetime.fromisoformat("2024-07-01T15:30:00+00:00"),
     date_to=datetime.datetime.fromisoformat("2024-07-03T15:30:00+00:00"),
     settlement_state="settled",
@@ -6093,8 +6081,9 @@ Our Create Payment method also supports the following features:
 <dd>
 
 ```python
-from payroc import Payroc, PaymentOrderRequest, Customer, Address, Shipping, Device, CustomField
+from payroc import Payroc, PaymentOrderRequest, Customer, Address, Shipping, CardPayloadCardDetails_Raw, Device, CustomField
 from payroc.environment import PayrocEnvironment
+from payroc.card_payments.payments import PaymentRequestPaymentMethod_Card
 
 client = Payroc(
     api_key="x-api-key",
@@ -6137,17 +6126,15 @@ client.card_payments.payments.create(
             ),
         ),
     ),
-    payment_method={
-        "type": "card",
-        "card_details": {
-            "entry_method": "raw",
-            "device": Device(
+    payment_method=PaymentRequestPaymentMethod_Card(
+        card_details=CardPayloadCardDetails_Raw(
+            device=Device(
                 model="bbposChp",
                 serial_number="1850010868",
             ),
-            "raw_data": "A1B2C3D4E5F67890ABCD1234567890ABCDEF1234567890ABCDEF1234567890ABCDEF"
-        }
-    },
+            raw_data="A1B2C3D4E5F67890ABCD1234567890ABCDEF1234567890ABCDEF1234567890ABCDEF",
+        ),
+    ),
     custom_fields=[
         CustomField(
             name="yourCustomField",
@@ -6445,6 +6432,7 @@ Our gateway returns information about the adjusted payment, including informatio
 ```python
 from payroc import Payroc
 from payroc.environment import PayrocEnvironment
+from payroc.card_payments.payments import PaymentAdjustmentAdjustmentsItem_Customer, PaymentAdjustmentAdjustmentsItem_Order
 
 client = Payroc(
     api_key="x-api-key",
@@ -6455,13 +6443,10 @@ client.card_payments.payments.adjust(
     payment_id="M2MJOG6O2Y",
     idempotency_key="8e03978e-40d5-43e8-bc93-6894a57f9324",
     adjustments=[
-        {
-            "type": "customer"
-        },
-        {
-            "type": "order",
-            "amount": 4999
-        }
+        PaymentAdjustmentAdjustmentsItem_Customer(),
+        PaymentAdjustmentAdjustmentsItem_Order(
+            amount=4999,
+        )
     ],
 )
 
@@ -6957,6 +6942,11 @@ client.card_payments.refunds.list(
     first_6="453985",
     last_4="7062",
     tender="ebt",
+    status=[
+        "accepted",
+        "ready",
+        "complete"
+    ],
     date_from=datetime.datetime.fromisoformat("2024-07-01T15:30:00+00:00"),
     date_to=datetime.datetime.fromisoformat("2024-07-03T15:30:00+00:00"),
     settlement_state="settled",
@@ -7157,8 +7147,9 @@ In the response, our gateway returns information about the refund and a refundId
 <dd>
 
 ```python
-from payroc import Payroc, RefundOrder, Device, CustomField
+from payroc import Payroc, RefundOrder, CardPayloadCardDetails_Raw, Device, CustomField
 from payroc.environment import PayrocEnvironment
+from payroc.card_payments.refunds import UnreferencedRefundRefundMethod_Card
 
 client = Payroc(
     api_key="x-api-key",
@@ -7175,17 +7166,15 @@ client.card_payments.refunds.create_unreferenced_refund(
         amount=4999,
         currency="USD",
     ),
-    refund_method={
-        "type": "card",
-        "card_details": {
-            "entry_method": "raw",
-            "device": Device(
+    refund_method=UnreferencedRefundRefundMethod_Card(
+        card_details=CardPayloadCardDetails_Raw(
+            device=Device(
                 model="bbposChp",
                 serial_number="1850010868",
             ),
-            "raw_data": "A1B2C3D4E5F67890ABCD1234567890ABCDEF1234567890ABCDEF1234567890ABCDEF"
-        }
-    },
+            raw_data="A1B2C3D4E5F67890ABCD1234567890ABCDEF1234567890ABCDEF1234567890ABCDEF",
+        ),
+    ),
     custom_fields=[
         CustomField(
             name="yourCustomField",
@@ -7426,6 +7415,7 @@ If the refund is a referenced refund, our gateway also returns details about the
 ```python
 from payroc import Payroc
 from payroc.environment import PayrocEnvironment
+from payroc.card_payments.refunds import RefundAdjustmentAdjustmentsItem_Customer
 
 client = Payroc(
     api_key="x-api-key",
@@ -7437,9 +7427,7 @@ client.card_payments.refunds.adjust(
     idempotency_key="8e03978e-40d5-43e8-bc93-6894a57f9324",
     operator="Jane",
     adjustments=[
-        {
-            "type": "customer"
-        }
+        RefundAdjustmentAdjustmentsItem_Customer()
     ],
 )
 
@@ -7741,7 +7729,7 @@ Our gateway returns the recipientId of the funding recipient, which you can use 
 <dd>
 
 ```python
-from payroc import Payroc, Address, Owner, Identifier, OwnerRelationship, FundingAccount
+from payroc import Payroc, Address, ContactMethod_Email, ContactMethod_Phone, Owner, Identifier, OwnerRelationship, FundingAccount, PaymentMethodsItem_Ach
 from payroc.environment import PayrocEnvironment
 import datetime
 
@@ -7765,14 +7753,12 @@ client.funding.funding_recipients.create(
         postal_code="60056",
     ),
     contact_methods=[
-        {
-            "type": "email",
-            "value": "jane.doe@example.com"
-        },
-        {
-            "type": "phone",
-            "value": "2025550164"
-        }
+        ContactMethod_Email(
+            value="jane.doe@example.com",
+        ),
+        ContactMethod_Phone(
+            value="2025550164",
+        )
     ],
     metadata={
         "yourCustomField": "abc123"
@@ -7797,14 +7783,12 @@ client.funding.funding_recipients.create(
                 )
             ],
             contact_methods=[
-                {
-                    "type": "email",
-                    "value": "jane.doe@example.com"
-                },
-                {
-                    "type": "phone",
-                    "value": "2025550164"
-                }
+                ContactMethod_Email(
+                    value="jane.doe@example.com",
+                ),
+                ContactMethod_Phone(
+                    value="2025550164",
+                )
             ],
             relationship=OwnerRelationship(
                 equity_percentage=48.5,
@@ -7820,9 +7804,7 @@ client.funding.funding_recipients.create(
             use="credit",
             name_on_account="Jane Doe",
             payment_methods=[
-                {
-                    "type": "ach"
-                }
+                PaymentMethodsItem_Ach()
             ],
         )
     ],
@@ -8063,7 +8045,7 @@ You can update the following details of a funding recipient:
 <dd>
 
 ```python
-from payroc import Payroc, Address, FundingRecipientOwnersItem, FundingRecipientOwnersItemLink, FundingRecipientFundingAccountsItem, FundingRecipientFundingAccountsItemLink
+from payroc import Payroc, Address, ContactMethod_Email, ContactMethod_Phone, FundingRecipientOwnersItem, FundingRecipientOwnersItemLink, FundingRecipientFundingAccountsItem, FundingRecipientFundingAccountsItemLink
 from payroc.environment import PayrocEnvironment
 
 client = Payroc(
@@ -8086,14 +8068,12 @@ client.funding.funding_recipients.update(
         postal_code="60056",
     ),
     contact_methods=[
-        {
-            "type": "email",
-            "value": "jane.doe@example.com"
-        },
-        {
-            "type": "phone",
-            "value": "2025550164"
-        }
+        ContactMethod_Email(
+            value="jane.doe@example.com",
+        ),
+        ContactMethod_Phone(
+            value="2025550164",
+        )
     ],
     metadata={
         "responsiblePerson": "Jane Doe"
@@ -8362,7 +8342,7 @@ Our gateway returns the fundingAccountId, which you can use to run follow-on act
 <dd>
 
 ```python
-from payroc import Payroc
+from payroc import Payroc, PaymentMethodsItem_Ach
 from payroc.environment import PayrocEnvironment
 
 client = Payroc(
@@ -8377,9 +8357,7 @@ client.funding.funding_recipients.create_account(
     use="credit",
     name_on_account="Fred Nerk",
     payment_methods=[
-        {
-            "type": "ach"
-        }
+        PaymentMethodsItem_Ach()
     ],
     metadata={
         "responsiblePerson": "Jane Doe"
@@ -8559,7 +8537,7 @@ In the response, our gateway returns the ownerId, which you can use to run follo
 <dd>
 
 ```python
-from payroc import Payroc, Address, Identifier, OwnerRelationship
+from payroc import Payroc, Address, Identifier, ContactMethod_Email, ContactMethod_Phone, OwnerRelationship
 from payroc.environment import PayrocEnvironment
 import datetime
 
@@ -8589,14 +8567,12 @@ client.funding.funding_recipients.create_owner(
         )
     ],
     contact_methods=[
-        {
-            "type": "email",
-            "value": "jane.doe@example.com"
-        },
-        {
-            "type": "phone",
-            "value": "2025550164"
-        }
+        ContactMethod_Email(
+            value="jane.doe@example.com",
+        ),
+        ContactMethod_Phone(
+            value="2025550164",
+        )
     ],
     relationship=OwnerRelationship(
         equity_percentage=51.5,
@@ -8885,7 +8861,7 @@ You can update the following details about the funding account:
 <dd>
 
 ```python
-from payroc import Payroc
+from payroc import Payroc, PaymentMethodsItem_Ach
 from payroc.environment import PayrocEnvironment
 
 client = Payroc(
@@ -8899,9 +8875,7 @@ client.funding.funding_accounts.update(
     use="credit",
     name_on_account="Fred Nerk",
     payment_methods=[
-        {
-            "type": "ach"
-        }
+        PaymentMethodsItem_Ach()
     ],
     metadata={
         "responsiblePerson": "Jane Doe"
@@ -9918,7 +9892,7 @@ In the response, our gateway returns the id of the event subscription, which you
 <dd>
 
 ```python
-from payroc import Payroc
+from payroc import Payroc, Notification_Webhook
 from payroc.environment import PayrocEnvironment
 
 client = Payroc(
@@ -9933,12 +9907,11 @@ client.notifications.event_subscriptions.create(
         "processingAccount.status.changed"
     ],
     notifications=[
-        {
-            "type": "webhook",
-            "uri": "https://my-server/notification/endpoint",
-            "secret": "aBcD1234eFgH5678iJkL9012mNoP3456",
-            "support_email_address": "supportEmailAddress"
-        }
+        Notification_Webhook(
+            uri="https://my-server/notification/endpoint",
+            secret="aBcD1234eFgH5678iJkL9012mNoP3456",
+            support_email_address="supportEmailAddress",
+        )
     ],
     metadata={
         "yourCustomField": "abc123"
@@ -10104,7 +10077,7 @@ You can update the following details about an event subscription:
 <dd>
 
 ```python
-from payroc import Payroc
+from payroc import Payroc, Notification_Webhook
 from payroc.environment import PayrocEnvironment
 
 client = Payroc(
@@ -10119,12 +10092,11 @@ client.notifications.event_subscriptions.update(
         "processingAccount.status.changed"
     ],
     notifications=[
-        {
-            "type": "webhook",
-            "uri": "https://my-server/notification/endpoint",
-            "secret": "aBcD1234eFgH5678iJkL9012mNoP3456",
-            "support_email_address": "supportEmailAddress"
-        }
+        Notification_Webhook(
+            uri="https://my-server/notification/endpoint",
+            secret="aBcD1234eFgH5678iJkL9012mNoP3456",
+            support_email_address="supportEmailAddress",
+        )
     ],
     metadata={
         "yourCustomField": "abc123"
@@ -10294,7 +10266,7 @@ You can update the following properties of an event subscription:
 <dd>
 
 ```python
-from payroc import Payroc
+from payroc import Payroc, PatchDocument_Remove
 from payroc.environment import PayrocEnvironment
 
 client = Payroc(
@@ -10306,10 +10278,9 @@ client.notifications.event_subscriptions.partially_update(
     subscription_id=1,
     idempotency_key="8e03978e-40d5-43e8-bc93-6894a57f9324",
     request=[
-        {
-            "op": "remove",
-            "path": "path"
-        }
+        PatchDocument_Remove(
+            path="path",
+        )
     ],
 )
 
@@ -10398,8 +10369,9 @@ In the response, our gateway indicates if the card details are valid and if you 
 <dd>
 
 ```python
-from payroc import Payroc, Device
+from payroc import Payroc, CardPayloadCardDetails_Raw, Device
 from payroc.environment import PayrocEnvironment
+from payroc.payment_features.cards import CardVerificationRequestCard_Card
 
 client = Payroc(
     api_key="x-api-key",
@@ -10410,17 +10382,15 @@ client.payment_features.cards.verify_card(
     idempotency_key="8e03978e-40d5-43e8-bc93-6894a57f9324",
     processing_terminal_id="1234001",
     operator="Jane",
-    card={
-        "type": "card",
-        "card_details": {
-            "entry_method": "raw",
-            "device": Device(
+    card=CardVerificationRequestCard_Card(
+        card_details=CardPayloadCardDetails_Raw(
+            device=Device(
                 model="bbposChp",
                 serial_number="1850010868",
             ),
-            "raw_data": "A1B2C3D4E5F67890ABCD1234567890ABCDEF1234567890ABCDEF1234567890ABCDEF"
-        }
-    },
+            raw_data="A1B2C3D4E5F67890ABCD1234567890ABCDEF1234567890ABCDEF1234567890ABCDEF",
+        ),
+    ),
 )
 
 ```
@@ -10518,8 +10488,9 @@ If the request is successful, our gateway returns the current balance of an EBT 
 <dd>
 
 ```python
-from payroc import Payroc, Device
+from payroc import Payroc, CardPayloadCardDetails_Raw, Device
 from payroc.environment import PayrocEnvironment
+from payroc.payment_features.cards import BalanceInquiryCard_Card
 
 client = Payroc(
     api_key="x-api-key",
@@ -10530,17 +10501,15 @@ client.payment_features.cards.view_ebt_balance(
     processing_terminal_id="1234001",
     operator="Jane",
     currency="USD",
-    card={
-        "type": "card",
-        "card_details": {
-            "entry_method": "raw",
-            "device": Device(
+    card=BalanceInquiryCard_Card(
+        card_details=CardPayloadCardDetails_Raw(
+            device=Device(
                 model="bbposChp",
                 serial_number="1850010868",
             ),
-            "raw_data": "A1B2C3D4E5F67890ABCD1234567890ABCDEF1234567890ABCDEF1234567890ABCDEF"
-        }
-    },
+            raw_data="A1B2C3D4E5F67890ABCD1234567890ABCDEF1234567890ABCDEF1234567890ABCDEF",
+        ),
+    ),
 )
 
 ```
@@ -10648,8 +10617,9 @@ In the response, our gateway returns the following information about the card:
 <dd>
 
 ```python
-from payroc import Payroc, Device
+from payroc import Payroc, CardPayloadCardDetails_Raw, Device
 from payroc.environment import PayrocEnvironment
+from payroc.payment_features.cards import BinLookupCard_Card
 
 client = Payroc(
     api_key="x-api-key",
@@ -10658,17 +10628,15 @@ client = Payroc(
 
 client.payment_features.cards.lookup_bin(
     processing_terminal_id="1234001",
-    card={
-        "type": "card",
-        "card_details": {
-            "entry_method": "raw",
-            "device": Device(
+    card=BinLookupCard_Card(
+        card_details=CardPayloadCardDetails_Raw(
+            device=Device(
                 model="bbposChp",
                 serial_number="1850010868",
             ),
-            "raw_data": "A1B2C3D4E5F67890ABCD1234567890ABCDEF1234567890ABCDEF1234567890ABCDEF"
-        }
-    },
+            raw_data="A1B2C3D4E5F67890ABCD1234567890ABCDEF1234567890ABCDEF1234567890ABCDEF",
+        ),
+    ),
 )
 
 ```
@@ -10779,8 +10747,9 @@ If the card is eligible for DCC, our gateway returns the transaction amount in t
 <dd>
 
 ```python
-from payroc import Payroc, Device
+from payroc import Payroc, CardPayloadCardDetails_Raw, Device
 from payroc.environment import PayrocEnvironment
+from payroc.payment_features.cards import FxRateInquiryPaymentMethod_Card
 
 client = Payroc(
     api_key="x-api-key",
@@ -10793,17 +10762,15 @@ client.payment_features.cards.retrieve_fx_rates(
     operator="Jane",
     base_amount=10000,
     base_currency="USD",
-    payment_method={
-        "type": "card",
-        "card_details": {
-            "entry_method": "raw",
-            "device": Device(
+    payment_method=FxRateInquiryPaymentMethod_Card(
+        card_details=CardPayloadCardDetails_Raw(
+            device=Device(
                 model="bbposChp",
                 serial_number="1850010868",
             ),
-            "raw_data": "A1B2C3D4E5F67890ABCD1234567890ABCDEF1234567890ABCDEF1234567890ABCDEF"
-        }
-    },
+            raw_data="A1B2C3D4E5F67890ABCD1234567890ABCDEF1234567890ABCDEF1234567890ABCDEF",
+        ),
+    ),
 )
 
 ```
@@ -10924,6 +10891,7 @@ In the response, our gateway indicates if the account details are valid and if y
 ```python
 from payroc import Payroc
 from payroc.environment import PayrocEnvironment
+from payroc.payment_features.bank import BankAccountVerificationRequestBankAccount_Pad
 
 client = Payroc(
     api_key="x-api-key",
@@ -10933,13 +10901,12 @@ client = Payroc(
 client.payment_features.bank.verify(
     idempotency_key="8e03978e-40d5-43e8-bc93-6894a57f9324",
     processing_terminal_id="1234001",
-    bank_account={
-        "type": "pad",
-        "name_on_account": "Sarah Hazel Hopper",
-        "account_number": "1234567890",
-        "transit_number": "76543",
-        "institution_number": "543"
-    },
+    bank_account=BankAccountVerificationRequestBankAccount_Pad(
+        name_on_account="Sarah Hazel Hopper",
+        account_number="1234567890",
+        transit_number="76543",
+        institution_number="543",
+    ),
 )
 
 ```
@@ -12207,6 +12174,86 @@ client.payroc_cloud.signatures.retrieve(
 </dl>
 </details>
 
+## PayrocCloud ClosedLoopReads
+<details><summary><code>client.payroc_cloud.closed_loop_reads.<a href="src/payroc/payroc_cloud/closed_loop_reads/client.py">retrieve</a>(...) -> ClosedLoopResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Use this method to retrieve information that a payment device captured from a closed-loop card.  
+
+A closed-loop card is a type of card that a customer can use only with a specific merchant. Each time a payment device captures information from a closed-loop card, we store the information as a closed-loop read.  
+
+Our gateway returns the following information from a closed-loop read:  
+-	Date that the payment device captured the information.
+-	Unstructured payload from the card.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from payroc import Payroc
+from payroc.environment import PayrocEnvironment
+
+client = Payroc(
+    api_key="x-api-key",
+    environment=PayrocEnvironment.PRODUCTION,
+)
+
+client.payroc_cloud.closed_loop_reads.retrieve(
+    closed_loop_read_id="JDN4ILZB0T",
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**closed_loop_read_id:** `str` — Unique identifier that we assigned to the closed-loop read.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
 ## RepeatPayments PaymentPlans
 <details><summary><code>client.repeat_payments.payment_plans.<a href="src/payroc/repeat_payments/payment_plans/client.py">list</a>(...) -> PaymentPlanPaginatedList</code></summary>
 <dl>
@@ -12694,7 +12741,7 @@ The value you sent for the onUpdate parameter when you created the payment plan 
 <dd>
 
 ```python
-from payroc import Payroc
+from payroc import Payroc, PatchDocument_Remove
 from payroc.environment import PayrocEnvironment
 
 client = Payroc(
@@ -12707,18 +12754,15 @@ client.repeat_payments.payment_plans.partially_update(
     payment_plan_id="PlanRef8765",
     idempotency_key="8e03978e-40d5-43e8-bc93-6894a57f9324",
     request=[
-        {
-            "op": "remove",
-            "path": "path"
-        },
-        {
-            "op": "remove",
-            "path": "path"
-        },
-        {
-            "op": "remove",
-            "path": "path"
-        }
+        PatchDocument_Remove(
+            path="path",
+        ),
+        PatchDocument_Remove(
+            path="path",
+        ),
+        PatchDocument_Remove(
+            path="path",
+        )
     ],
 )
 
@@ -13019,6 +13063,7 @@ You can also update the settings that the subscription inherited from the paymen
 ```python
 from payroc import Payroc, SubscriptionPaymentOrderRequest, SubscriptionRecurringOrderRequest, SubscriptionOrderBreakdownRequest, TaxRate
 from payroc.environment import PayrocEnvironment
+from payroc.repeat_payments.subscriptions import SubscriptionRequestPaymentMethod_SecureToken
 import datetime
 
 client = Payroc(
@@ -13031,10 +13076,9 @@ client.repeat_payments.subscriptions.create(
     idempotency_key="8e03978e-40d5-43e8-bc93-6894a57f9324",
     subscription_id="SubRef7654",
     payment_plan_id="PlanRef8765",
-    payment_method={
-        "type": "secureToken",
-        "token": "1234567890123456789"
-    },
+    payment_method=SubscriptionRequestPaymentMethod_SecureToken(
+        token="1234567890123456789",
+    ),
     name="Premium Club",
     description="Premium Club subscription",
     setup_order=SubscriptionPaymentOrderRequest(
@@ -13362,7 +13406,7 @@ You can update all of the properties of the subscription except for the followin
 <dd>
 
 ```python
-from payroc import Payroc
+from payroc import Payroc, PatchDocument_Remove
 from payroc.environment import PayrocEnvironment
 
 client = Payroc(
@@ -13375,18 +13419,15 @@ client.repeat_payments.subscriptions.partially_update(
     subscription_id="SubRef7654",
     idempotency_key="8e03978e-40d5-43e8-bc93-6894a57f9324",
     request=[
-        {
-            "op": "remove",
-            "path": "path"
-        },
-        {
-            "op": "remove",
-            "path": "path"
-        },
-        {
-            "op": "remove",
-            "path": "path"
-        }
+        PatchDocument_Remove(
+            path="path",
+        ),
+        PatchDocument_Remove(
+            path="path",
+        ),
+        PatchDocument_Remove(
+            path="path",
+        )
     ],
 )
 
@@ -15194,9 +15235,10 @@ If the request is successful, our gateway returns a token that the merchant can 
 <dd>
 
 ```python
-from payroc import Payroc, Customer, Address, Shipping, IpAddress, Device, CustomField
+from payroc import Payroc, Customer, Address, Shipping, ContactMethod_Email, IpAddress, CardPayloadCardDetails_Raw, Device, CustomField
 from payroc.environment import PayrocEnvironment
 import datetime
+from payroc.tokenization.secure_tokens import TokenizationRequestSource_Card
 
 client = Payroc(
     api_key="x-api-key",
@@ -15235,10 +15277,9 @@ client.tokenization.secure_tokens.create(
             ),
         ),
         contact_methods=[
-            {
-                "type": "email",
-                "value": "jane.doe@example.com"
-            }
+            ContactMethod_Email(
+                value="jane.doe@example.com",
+            )
         ],
         notification_language="en",
     ),
@@ -15246,17 +15287,15 @@ client.tokenization.secure_tokens.create(
         type="ipv4",
         value="104.18.24.203",
     ),
-    source={
-        "type": "card",
-        "card_details": {
-            "entry_method": "raw",
-            "device": Device(
+    source=TokenizationRequestSource_Card(
+        card_details=CardPayloadCardDetails_Raw(
+            device=Device(
                 model="bbposChp",
                 serial_number="1850010868",
             ),
-            "raw_data": "A1B2C3D4E5F67890ABCD1234567890ABCDEF1234567890ABCDEF1234567890ABCDEF"
-        }
-    },
+            raw_data="A1B2C3D4E5F67890ABCD1234567890ABCDEF1234567890ABCDEF1234567890ABCDEF",
+        ),
+    ),
     custom_fields=[
         CustomField(
             name="yourCustomField",
@@ -15625,7 +15664,7 @@ You can update all of the properties of the secure token, except the following:
 <dd>
 
 ```python
-from payroc import Payroc
+from payroc import Payroc, PatchDocument_Remove
 from payroc.environment import PayrocEnvironment
 
 client = Payroc(
@@ -15638,18 +15677,15 @@ client.tokenization.secure_tokens.partially_update(
     secure_token_id="MREF_abc1de23-f4a5-6789-bcd0-12e345678901fa",
     idempotency_key="8e03978e-40d5-43e8-bc93-6894a57f9324",
     request=[
-        {
-            "op": "remove",
-            "path": "path"
-        },
-        {
-            "op": "remove",
-            "path": "path"
-        },
-        {
-            "op": "remove",
-            "path": "path"
-        }
+        PatchDocument_Remove(
+            path="path",
+        ),
+        PatchDocument_Remove(
+            path="path",
+        ),
+        PatchDocument_Remove(
+            path="path",
+        )
     ],
 )
 
@@ -15740,7 +15776,7 @@ Use this method to update a secure token if you have a single-use token from Hos
 <dd>
 
 ```python
-from payroc import Payroc
+from payroc import Payroc, AccountUpdate_SingleUseToken
 from payroc.environment import PayrocEnvironment
 
 client = Payroc(
@@ -15752,10 +15788,9 @@ client.tokenization.secure_tokens.update_account(
     processing_terminal_id="1234001",
     secure_token_id="MREF_abc1de23-f4a5-6789-bcd0-12e345678901fa",
     idempotency_key="8e03978e-40d5-43e8-bc93-6894a57f9324",
-    request={
-        "type": "singleUseToken",
-        "token": "abcdef1234567890abcdef1234567890abcdef1234567890abcdef1234567890abcdef1234567890abcdef1234567890abcdef1234567890abcdef1234567890"
-    },
+    request=AccountUpdate_SingleUseToken(
+        token="abcdef1234567890abcdef1234567890abcdef1234567890abcdef1234567890abcdef1234567890abcdef1234567890abcdef1234567890abcdef1234567890",
+    ),
 )
 
 ```
@@ -15850,8 +15885,9 @@ In the request, send the customer’s payment details. If the request is success
 <dd>
 
 ```python
-from payroc import Payroc, Device
+from payroc import Payroc, CardPayloadCardDetails_Raw, Device
 from payroc.environment import PayrocEnvironment
+from payroc.tokenization.single_use_tokens import SingleUseTokenRequestSource_Card
 
 client = Payroc(
     api_key="x-api-key",
@@ -15863,17 +15899,15 @@ client.tokenization.single_use_tokens.create(
     idempotency_key="8e03978e-40d5-43e8-bc93-6894a57f9324",
     channel="web",
     operator="Jane",
-    source={
-        "type": "card",
-        "card_details": {
-            "entry_method": "raw",
-            "device": Device(
+    source=SingleUseTokenRequestSource_Card(
+        card_details=CardPayloadCardDetails_Raw(
+            device=Device(
                 model="bbposChp",
                 serial_number="1850010868",
             ),
-            "raw_data": "A1B2C3D4E5F67890ABCD1234567890ABCDEF1234567890ABCDEF1234567890ABCDEF"
-        }
-    },
+            raw_data="A1B2C3D4E5F67890ABCD1234567890ABCDEF1234567890ABCDEF1234567890ABCDEF",
+        ),
+    ),
 )
 
 ```

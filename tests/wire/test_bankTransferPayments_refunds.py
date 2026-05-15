@@ -2,7 +2,8 @@ import datetime
 
 from .conftest import get_client, verify_request_count
 
-from payroc import BankTransferCustomer, BankTransferRefundOrder, CustomField
+from payroc import BankTransferCustomer, BankTransferRefundOrder, ContactMethod_Email, CustomField
+from payroc.bank_transfer_payments.refunds import BankTransferUnreferencedRefundRefundMethod_Ach
 
 
 def test_bankTransferPayments_refunds_reverse_payment() -> None:
@@ -38,6 +39,8 @@ def test_bankTransferPayments_refunds_list_() -> None:
         order_id="OrderRef6543",
         name_on_account="Sarah%20Hazel%20Hopper",
         last_4="7062",
+        type=["refund"],
+        status=["ready"],
         date_from=datetime.datetime.fromisoformat("2024-07-01T00:00:00+00:00"),
         date_to=datetime.datetime.fromisoformat("2024-07-31T23:59:59+00:00"),
         settlement_state="settled",
@@ -55,6 +58,8 @@ def test_bankTransferPayments_refunds_list_() -> None:
             "orderId": "OrderRef6543",
             "nameOnAccount": "Sarah%20Hazel%20Hopper",
             "last4": "7062",
+            "type": "refund",
+            "status": "ready",
             "dateFrom": "2024-07-01T00:00:00Z",
             "dateTo": "2024-07-31T23:59:59Z",
             "settlementState": "settled",
@@ -82,14 +87,17 @@ def test_bankTransferPayments_refunds_create() -> None:
         ),
         customer=BankTransferCustomer(
             notification_language="en",
-            contact_methods=[{"type": "email", "value": "jane.doe@example.com"}],
+            contact_methods=[
+                ContactMethod_Email(
+                    value="jane.doe@example.com",
+                )
+            ],
         ),
-        refund_method={
-            "type": "ach",
-            "name_on_account": "Shara Hazel Hopper",
-            "account_number": "1234567890",
-            "routing_number": "123456789",
-        },
+        refund_method=BankTransferUnreferencedRefundRefundMethod_Ach(
+            name_on_account="Shara Hazel Hopper",
+            account_number="1234567890",
+            routing_number="123456789",
+        ),
         custom_fields=[
             CustomField(
                 name="yourCustomField",

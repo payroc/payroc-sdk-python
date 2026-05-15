@@ -5,11 +5,15 @@ from payroc import (
     AchFees,
     BaseUs,
     BaseUsAnnualFee,
+    BaseUsPlatinumSecurity_Monthly,
     GatewayUs52,
     GatewayUs52Fees,
     InterchangePlusUs52Fees,
+    PatchDocument_Remove,
     PricingAgreementUs52Processor,
+    PricingAgreementUs52ProcessorCard_InterchangePlus,
     ProcessorFee,
+    ServiceUs50_HardwareAdvantagePlan,
 )
 
 
@@ -42,7 +46,7 @@ def test_boarding_pricingIntents_create() -> None:
             regulatory_assistance_program=15,
             pci_non_compliance=4995,
             merchant_advantage=10,
-            platinum_security={"billing_frequency": "monthly"},
+            platinum_security=BaseUsPlatinumSecurity_Monthly(),
             maintenance=500,
             minimum=100,
             voice_authorization=95,
@@ -52,14 +56,17 @@ def test_boarding_pricingIntents_create() -> None:
             early_termination=57500,
         ),
         processor=PricingAgreementUs52Processor(
-            card={
-                "plan_type": "interchangePlus",
-                "fees": InterchangePlusUs52Fees(
+            card=PricingAgreementUs52ProcessorCard_InterchangePlus(
+                fees=InterchangePlusUs52Fees(
                     mastercard_visa_discover=ProcessorFee(),
                 ),
-            },
+            ),
         ),
-        services=[{"name": "hardwareAdvantagePlan", "enabled": True}],
+        services=[
+            ServiceUs50_HardwareAdvantagePlan(
+                enabled=True,
+            )
+        ],
         key="Your-Unique-Identifier",
         metadata={"yourCustomField": "abc123"},
     )
@@ -93,7 +100,7 @@ def test_boarding_pricingIntents_update() -> None:
             regulatory_assistance_program=15,
             pci_non_compliance=4995,
             merchant_advantage=10,
-            platinum_security={"billing_frequency": "monthly"},
+            platinum_security=BaseUsPlatinumSecurity_Monthly(),
             maintenance=500,
             minimum=100,
             voice_authorization=95,
@@ -103,12 +110,11 @@ def test_boarding_pricingIntents_update() -> None:
             early_termination=57500,
         ),
         processor=PricingAgreementUs52Processor(
-            card={
-                "plan_type": "interchangePlus",
-                "fees": InterchangePlusUs52Fees(
+            card=PricingAgreementUs52ProcessorCard_InterchangePlus(
+                fees=InterchangePlusUs52Fees(
                     mastercard_visa_discover=ProcessorFee(),
                 ),
-            },
+            ),
             ach=Ach(
                 fees=AchFees(
                     transaction=50,
@@ -131,7 +137,11 @@ def test_boarding_pricingIntents_update() -> None:
                 per_device_monthly=10,
             ),
         ),
-        services=[{"name": "hardwareAdvantagePlan", "enabled": True}],
+        services=[
+            ServiceUs50_HardwareAdvantagePlan(
+                enabled=True,
+            )
+        ],
         key="Your-Unique-Identifier",
         metadata={"yourCustomField": "abc123"},
     )
@@ -155,6 +165,16 @@ def test_boarding_pricingIntents_partially_update() -> None:
     client.boarding.pricing_intents.partially_update(
         pricing_intent_id="5",
         idempotency_key="8e03978e-40d5-43e8-bc93-6894a57f9324",
-        request=[{"op": "remove", "path": "path"}, {"op": "remove", "path": "path"}, {"op": "remove", "path": "path"}],
+        request=[
+            PatchDocument_Remove(
+                path="path",
+            ),
+            PatchDocument_Remove(
+                path="path",
+            ),
+            PatchDocument_Remove(
+                path="path",
+            ),
+        ],
     )
     verify_request_count(test_id, "PATCH", "/pricing-intents/5", None, 1)

@@ -8,7 +8,7 @@ from ..core.api_error import ApiError
 from ..core.client_wrapper import AsyncClientWrapper, SyncClientWrapper
 from ..core.custom_pagination import AsyncPayrocPager, SyncPayrocPager
 from ..core.http_response import AsyncHttpResponse, HttpResponse
-from ..core.jsonable_encoder import jsonable_encoder
+from ..core.jsonable_encoder import encode_path_param
 from ..core.parse_error import ParsingError
 from ..core.pydantic_utilities import parse_obj_as
 from ..core.request_options import RequestOptions
@@ -135,7 +135,7 @@ class RawPaymentLinksClient:
             Successful request. Returns a [paginated](https://docs.payroc.com/api/pagination) list of payment links.
         """
         _response = self._client_wrapper.httpx_client.request(
-            f"processing-terminals/{jsonable_encoder(processing_terminal_id)}/payment-links",
+            f"processing-terminals/{encode_path_param(processing_terminal_id)}/payment-links",
             base_url=self._client_wrapper.get_environment().api,
             method="GET",
             params={
@@ -281,7 +281,7 @@ class RawPaymentLinksClient:
             -    `singleUse` - Create a link that the merchant can use for only one payment.
         """
         _response = self._client_wrapper.httpx_client.request(
-            f"processing-terminals/{jsonable_encoder(processing_terminal_id)}/payment-links",
+            f"processing-terminals/{encode_path_param(processing_terminal_id)}/payment-links",
             base_url=self._client_wrapper.get_environment().api,
             method="POST",
             json=convert_and_respect_annotation_metadata(
@@ -435,7 +435,7 @@ class RawPaymentLinksClient:
             -    `singleUse` - Create a link that the merchant can use for only one payment.
         """
         _response = self._client_wrapper.httpx_client.request(
-            f"payment-links/{jsonable_encoder(payment_link_id)}",
+            f"payment-links/{encode_path_param(payment_link_id)}",
             base_url=self._client_wrapper.get_environment().api,
             method="GET",
             request_options=request_options,
@@ -578,7 +578,7 @@ class RawPaymentLinksClient:
             -    `singleUse` - Create a link that the merchant can use for only one payment.
         """
         _response = self._client_wrapper.httpx_client.request(
-            f"payment-links/{jsonable_encoder(payment_link_id)}",
+            f"payment-links/{encode_path_param(payment_link_id)}",
             base_url=self._client_wrapper.get_environment().api,
             method="PATCH",
             json=convert_and_respect_annotation_metadata(object_=request, annotation=PatchRequest, direction="write"),
@@ -726,7 +726,7 @@ class RawPaymentLinksClient:
             -    `singleUse` - Create a link that the merchant can use for only one payment.
         """
         _response = self._client_wrapper.httpx_client.request(
-            f"payment-links/{jsonable_encoder(payment_link_id)}/deactivate",
+            f"payment-links/{encode_path_param(payment_link_id)}/deactivate",
             base_url=self._client_wrapper.get_environment().api,
             method="POST",
             request_options=request_options,
@@ -918,7 +918,7 @@ class AsyncRawPaymentLinksClient:
             Successful request. Returns a [paginated](https://docs.payroc.com/api/pagination) list of payment links.
         """
         _response = await self._client_wrapper.httpx_client.request(
-            f"processing-terminals/{jsonable_encoder(processing_terminal_id)}/payment-links",
+            f"processing-terminals/{encode_path_param(processing_terminal_id)}/payment-links",
             base_url=self._client_wrapper.get_environment().api,
             method="GET",
             params={
@@ -1064,7 +1064,7 @@ class AsyncRawPaymentLinksClient:
             -    `singleUse` - Create a link that the merchant can use for only one payment.
         """
         _response = await self._client_wrapper.httpx_client.request(
-            f"processing-terminals/{jsonable_encoder(processing_terminal_id)}/payment-links",
+            f"processing-terminals/{encode_path_param(processing_terminal_id)}/payment-links",
             base_url=self._client_wrapper.get_environment().api,
             method="POST",
             json=convert_and_respect_annotation_metadata(
@@ -1218,7 +1218,7 @@ class AsyncRawPaymentLinksClient:
             -    `singleUse` - Create a link that the merchant can use for only one payment.
         """
         _response = await self._client_wrapper.httpx_client.request(
-            f"payment-links/{jsonable_encoder(payment_link_id)}",
+            f"payment-links/{encode_path_param(payment_link_id)}",
             base_url=self._client_wrapper.get_environment().api,
             method="GET",
             request_options=request_options,
@@ -1361,7 +1361,7 @@ class AsyncRawPaymentLinksClient:
             -    `singleUse` - Create a link that the merchant can use for only one payment.
         """
         _response = await self._client_wrapper.httpx_client.request(
-            f"payment-links/{jsonable_encoder(payment_link_id)}",
+            f"payment-links/{encode_path_param(payment_link_id)}",
             base_url=self._client_wrapper.get_environment().api,
             method="PATCH",
             json=convert_and_respect_annotation_metadata(object_=request, annotation=PatchRequest, direction="write"),
@@ -1509,7 +1509,7 @@ class AsyncRawPaymentLinksClient:
             -    `singleUse` - Create a link that the merchant can use for only one payment.
         """
         _response = await self._client_wrapper.httpx_client.request(
-            f"payment-links/{jsonable_encoder(payment_link_id)}/deactivate",
+            f"payment-links/{encode_path_param(payment_link_id)}/deactivate",
             base_url=self._client_wrapper.get_environment().api,
             method="POST",
             request_options=request_options,

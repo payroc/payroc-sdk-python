@@ -101,6 +101,8 @@ if typing.TYPE_CHECKING:
     from .card_summary_type import CardSummaryType
     from .card_verification_result import CardVerificationResult
     from .choice_rate import ChoiceRate
+    from .closed_loop_options_mi_fare import ClosedLoopOptionsMiFare
+    from .closed_loop_response import ClosedLoopResponse
     from .common_funding import CommonFunding
     from .common_funding_funding_schedule import CommonFundingFundingSchedule
     from .common_funding_status import CommonFundingStatus
@@ -134,6 +136,10 @@ if typing.TYPE_CHECKING:
     from .customer_adjustment import CustomerAdjustment
     from .customer_notification_language import CustomerNotificationLanguage
     from .customization_options import CustomizationOptions
+    from .customization_options_closed_loop_options import (
+        CustomizationOptionsClosedLoopOptions,
+        CustomizationOptionsClosedLoopOptions_Mifare,
+    )
     from .customization_options_entry_method import CustomizationOptionsEntryMethod
     from .dcc_offer import DccOffer
     from .device import Device
@@ -815,6 +821,8 @@ _dynamic_imports: typing.Dict[str, str] = {
     "CardSummaryType": ".card_summary_type",
     "CardVerificationResult": ".card_verification_result",
     "ChoiceRate": ".choice_rate",
+    "ClosedLoopOptionsMiFare": ".closed_loop_options_mi_fare",
+    "ClosedLoopResponse": ".closed_loop_response",
     "CommonFunding": ".common_funding",
     "CommonFundingFundingSchedule": ".common_funding_funding_schedule",
     "CommonFundingStatus": ".common_funding_status",
@@ -846,6 +854,8 @@ _dynamic_imports: typing.Dict[str, str] = {
     "CustomerAdjustment": ".customer_adjustment",
     "CustomerNotificationLanguage": ".customer_notification_language",
     "CustomizationOptions": ".customization_options",
+    "CustomizationOptionsClosedLoopOptions": ".customization_options_closed_loop_options",
+    "CustomizationOptionsClosedLoopOptions_Mifare": ".customization_options_closed_loop_options",
     "CustomizationOptionsEntryMethod": ".customization_options_entry_method",
     "DccOffer": ".dcc_offer",
     "Device": ".device",
@@ -1513,6 +1523,8 @@ __all__ = [
     "CardSummaryType",
     "CardVerificationResult",
     "ChoiceRate",
+    "ClosedLoopOptionsMiFare",
+    "ClosedLoopResponse",
     "CommonFunding",
     "CommonFundingFundingSchedule",
     "CommonFundingStatus",
@@ -1544,6 +1556,8 @@ __all__ = [
     "CustomerAdjustment",
     "CustomerNotificationLanguage",
     "CustomizationOptions",
+    "CustomizationOptionsClosedLoopOptions",
+    "CustomizationOptionsClosedLoopOptions_Mifare",
     "CustomizationOptionsEntryMethod",
     "DccOffer",
     "Device",

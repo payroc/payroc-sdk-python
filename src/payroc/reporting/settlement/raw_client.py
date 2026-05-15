@@ -8,7 +8,7 @@ from ...core.api_error import ApiError
 from ...core.client_wrapper import AsyncClientWrapper, SyncClientWrapper
 from ...core.custom_pagination import AsyncPayrocPager, SyncPayrocPager
 from ...core.http_response import AsyncHttpResponse, HttpResponse
-from ...core.jsonable_encoder import jsonable_encoder
+from ...core.jsonable_encoder import encode_path_param
 from ...core.parse_error import ParsingError
 from ...core.pydantic_utilities import parse_obj_as
 from ...core.request_options import RequestOptions
@@ -212,7 +212,7 @@ class RawSettlementClient:
             Successful request. Returns the requested batch.
         """
         _response = self._client_wrapper.httpx_client.request(
-            f"batches/{jsonable_encoder(batch_id)}",
+            f"batches/{encode_path_param(batch_id)}",
             base_url=self._client_wrapper.get_environment().api,
             method="GET",
             request_options=request_options,
@@ -487,7 +487,7 @@ class RawSettlementClient:
             Successful request. Returns the requested transaction.
         """
         _response = self._client_wrapper.httpx_client.request(
-            f"transactions/{jsonable_encoder(transaction_id)}",
+            f"transactions/{encode_path_param(transaction_id)}",
             base_url=self._client_wrapper.get_environment().api,
             method="GET",
             request_options=request_options,
@@ -753,7 +753,7 @@ class RawSettlementClient:
             Successful request. Returns the requested authorization.
         """
         _response = self._client_wrapper.httpx_client.request(
-            f"authorizations/{jsonable_encoder(authorization_id)}",
+            f"authorizations/{encode_path_param(authorization_id)}",
             base_url=self._client_wrapper.get_environment().api,
             method="GET",
             request_options=request_options,
@@ -1004,7 +1004,7 @@ class RawSettlementClient:
             Successful request. Returns the status history for a specific dispute.
         """
         _response = self._client_wrapper.httpx_client.request(
-            f"disputes/{jsonable_encoder(dispute_id)}/statuses",
+            f"disputes/{encode_path_param(dispute_id)}/statuses",
             base_url=self._client_wrapper.get_environment().api,
             method="GET",
             request_options=request_options,
@@ -1262,7 +1262,7 @@ class RawSettlementClient:
             Successful request. Returns the requested ACH deposit.
         """
         _response = self._client_wrapper.httpx_client.request(
-            f"ach-deposits/{jsonable_encoder(ach_deposit_id)}",
+            f"ach-deposits/{encode_path_param(ach_deposit_id)}",
             base_url=self._client_wrapper.get_environment().api,
             method="GET",
             request_options=request_options,
@@ -1659,7 +1659,7 @@ class AsyncRawSettlementClient:
             Successful request. Returns the requested batch.
         """
         _response = await self._client_wrapper.httpx_client.request(
-            f"batches/{jsonable_encoder(batch_id)}",
+            f"batches/{encode_path_param(batch_id)}",
             base_url=self._client_wrapper.get_environment().api,
             method="GET",
             request_options=request_options,
@@ -1934,7 +1934,7 @@ class AsyncRawSettlementClient:
             Successful request. Returns the requested transaction.
         """
         _response = await self._client_wrapper.httpx_client.request(
-            f"transactions/{jsonable_encoder(transaction_id)}",
+            f"transactions/{encode_path_param(transaction_id)}",
             base_url=self._client_wrapper.get_environment().api,
             method="GET",
             request_options=request_options,
@@ -2200,7 +2200,7 @@ class AsyncRawSettlementClient:
             Successful request. Returns the requested authorization.
         """
         _response = await self._client_wrapper.httpx_client.request(
-            f"authorizations/{jsonable_encoder(authorization_id)}",
+            f"authorizations/{encode_path_param(authorization_id)}",
             base_url=self._client_wrapper.get_environment().api,
             method="GET",
             request_options=request_options,
@@ -2451,7 +2451,7 @@ class AsyncRawSettlementClient:
             Successful request. Returns the status history for a specific dispute.
         """
         _response = await self._client_wrapper.httpx_client.request(
-            f"disputes/{jsonable_encoder(dispute_id)}/statuses",
+            f"disputes/{encode_path_param(dispute_id)}/statuses",
             base_url=self._client_wrapper.get_environment().api,
             method="GET",
             request_options=request_options,
@@ -2709,7 +2709,7 @@ class AsyncRawSettlementClient:
             Successful request. Returns the requested ACH deposit.
         """
         _response = await self._client_wrapper.httpx_client.request(
-            f"ach-deposits/{jsonable_encoder(ach_deposit_id)}",
+            f"ach-deposits/{encode_path_param(ach_deposit_id)}",
             base_url=self._client_wrapper.get_environment().api,
             method="GET",
             request_options=request_options,

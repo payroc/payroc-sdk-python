@@ -8,7 +8,7 @@ from ...core.api_error import ApiError
 from ...core.client_wrapper import AsyncClientWrapper, SyncClientWrapper
 from ...core.custom_pagination import AsyncPayrocPager, SyncPayrocPager
 from ...core.http_response import AsyncHttpResponse, HttpResponse
-from ...core.jsonable_encoder import jsonable_encoder
+from ...core.jsonable_encoder import encode_path_param
 from ...core.parse_error import ParsingError
 from ...core.pydantic_utilities import parse_obj_as
 from ...core.request_options import RequestOptions
@@ -99,7 +99,7 @@ class RawSharingEventsClient:
             Successful request. Returns a [paginated](https://docs.payroc.com/api/pagination) list of sharing events for the payment link.
         """
         _response = self._client_wrapper.httpx_client.request(
-            f"payment-links/{jsonable_encoder(payment_link_id)}/sharing-events",
+            f"payment-links/{encode_path_param(payment_link_id)}/sharing-events",
             base_url=self._client_wrapper.get_environment().api,
             method="GET",
             params={
@@ -255,7 +255,7 @@ class RawSharingEventsClient:
             Successful request. We return a polymorphic object that contains information about how the merchant shared a payment link.
         """
         _response = self._client_wrapper.httpx_client.request(
-            f"payment-links/{jsonable_encoder(payment_link_id)}/sharing-events",
+            f"payment-links/{encode_path_param(payment_link_id)}/sharing-events",
             base_url=self._client_wrapper.get_environment().api,
             method="POST",
             json={
@@ -444,7 +444,7 @@ class AsyncRawSharingEventsClient:
             Successful request. Returns a [paginated](https://docs.payroc.com/api/pagination) list of sharing events for the payment link.
         """
         _response = await self._client_wrapper.httpx_client.request(
-            f"payment-links/{jsonable_encoder(payment_link_id)}/sharing-events",
+            f"payment-links/{encode_path_param(payment_link_id)}/sharing-events",
             base_url=self._client_wrapper.get_environment().api,
             method="GET",
             params={
@@ -600,7 +600,7 @@ class AsyncRawSharingEventsClient:
             Successful request. We return a polymorphic object that contains information about how the merchant shared a payment link.
         """
         _response = await self._client_wrapper.httpx_client.request(
-            f"payment-links/{jsonable_encoder(payment_link_id)}/sharing-events",
+            f"payment-links/{encode_path_param(payment_link_id)}/sharing-events",
             base_url=self._client_wrapper.get_environment().api,
             method="POST",
             json={

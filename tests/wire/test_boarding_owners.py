@@ -2,7 +2,7 @@ import datetime
 
 from .conftest import get_client, verify_request_count
 
-from payroc import Address, Identifier, OwnerRelationship
+from payroc import Address, ContactMethod_Email, Identifier, OwnerRelationship
 
 
 def test_boarding_owners_retrieve() -> None:
@@ -40,7 +40,11 @@ def test_boarding_owners_update() -> None:
                 value="000-00-4320",
             )
         ],
-        contact_methods=[{"type": "email", "value": "jane.doe@example.com"}],
+        contact_methods=[
+            ContactMethod_Email(
+                value="jane.doe@example.com",
+            )
+        ],
         relationship=OwnerRelationship(
             equity_percentage=48.5,
             title="CFO",

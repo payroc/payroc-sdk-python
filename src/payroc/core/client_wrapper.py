@@ -16,12 +16,14 @@ class BaseClientWrapper:
         headers: typing.Optional[typing.Dict[str, str]] = None,
         environment: PayrocEnvironment,
         timeout: typing.Optional[float] = None,
+        max_retries: int = 2,
         logging: typing.Optional[typing.Union[LogConfig, Logger]] = None,
     ):
         self._auth_headers = auth_headers
         self._headers = headers
         self._environment = environment
         self._timeout = timeout
+        self._max_retries = max_retries
         self._logging = logging
 
     def get_headers(self) -> typing.Dict[str, str]:
@@ -32,7 +34,7 @@ class BaseClientWrapper:
             "X-Fern-Runtime": f"python/{platform.python_version()}",
             "X-Fern-Platform": f"{platform.system().lower()}/{platform.release()}",
             "X-Fern-SDK-Name": "payroc",
-            "X-Fern-SDK-Version": "0.0.461",
+            "X-Fern-SDK-Version": "0.0.1437",
             **(self.get_custom_headers() or {}),
         }
         if self._auth_headers is not None:
@@ -48,6 +50,9 @@ class BaseClientWrapper:
     def get_timeout(self) -> typing.Optional[float]:
         return self._timeout
 
+    def get_max_retries(self) -> int:
+        return self._max_retries
+
 
 class SyncClientWrapper(BaseClientWrapper):
     def __init__(
@@ -57,16 +62,23 @@ class SyncClientWrapper(BaseClientWrapper):
         headers: typing.Optional[typing.Dict[str, str]] = None,
         environment: PayrocEnvironment,
         timeout: typing.Optional[float] = None,
+        max_retries: int = 2,
         logging: typing.Optional[typing.Union[LogConfig, Logger]] = None,
         httpx_client: httpx.Client,
     ):
         super().__init__(
-            auth_headers=auth_headers, headers=headers, environment=environment, timeout=timeout, logging=logging
+            auth_headers=auth_headers,
+            headers=headers,
+            environment=environment,
+            timeout=timeout,
+            max_retries=max_retries,
+            logging=logging,
         )
         self.httpx_client = HttpClient(
             httpx_client=httpx_client,
             base_headers=self.get_headers,
             base_timeout=self.get_timeout,
+            base_max_retries=self.get_max_retries(),
             logging_config=self._logging,
         )
 
@@ -79,13 +91,19 @@ class AsyncClientWrapper(BaseClientWrapper):
         headers: typing.Optional[typing.Dict[str, str]] = None,
         environment: PayrocEnvironment,
         timeout: typing.Optional[float] = None,
+        max_retries: int = 2,
         logging: typing.Optional[typing.Union[LogConfig, Logger]] = None,
         async_token: typing.Optional[typing.Callable[[], typing.Awaitable[str]]] = None,
         async_auth_headers: typing.Optional[typing.Callable[[], typing.Awaitable[typing.Dict[str, str]]]] = None,
         httpx_client: httpx.AsyncClient,
     ):
         super().__init__(
-            auth_headers=auth_headers, headers=headers, environment=environment, timeout=timeout, logging=logging
+            auth_headers=auth_headers,
+            headers=headers,
+            environment=environment,
+            timeout=timeout,
+            max_retries=max_retries,
+            logging=logging,
         )
         self._async_token = async_token
         self._async_auth_headers = async_auth_headers
@@ -93,6 +111,7 @@ class AsyncClientWrapper(BaseClientWrapper):
             httpx_client=httpx_client,
             base_headers=self.get_headers,
             base_timeout=self.get_timeout,
+            base_max_retries=self.get_max_retries(),
             async_base_headers=self.async_get_headers,
             logging_config=self._logging,
         )

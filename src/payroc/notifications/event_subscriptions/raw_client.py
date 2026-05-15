@@ -7,7 +7,7 @@ from ...core.api_error import ApiError
 from ...core.client_wrapper import AsyncClientWrapper, SyncClientWrapper
 from ...core.custom_pagination import AsyncPayrocPager, SyncPayrocPager
 from ...core.http_response import AsyncHttpResponse, HttpResponse
-from ...core.jsonable_encoder import jsonable_encoder
+from ...core.jsonable_encoder import encode_path_param
 from ...core.parse_error import ParsingError
 from ...core.pydantic_utilities import parse_obj_as
 from ...core.request_options import RequestOptions
@@ -337,7 +337,7 @@ class RawEventSubscriptionsClient:
             Returns the event subscription object.
         """
         _response = self._client_wrapper.httpx_client.request(
-            f"event-subscriptions/{jsonable_encoder(subscription_id)}",
+            f"event-subscriptions/{encode_path_param(subscription_id)}",
             base_url=self._client_wrapper.get_environment().api,
             method="GET",
             request_options=request_options,
@@ -467,7 +467,7 @@ class RawEventSubscriptionsClient:
         HttpResponse[None]
         """
         _response = self._client_wrapper.httpx_client.request(
-            f"event-subscriptions/{jsonable_encoder(subscription_id)}",
+            f"event-subscriptions/{encode_path_param(subscription_id)}",
             base_url=self._client_wrapper.get_environment().api,
             method="PUT",
             json={
@@ -579,7 +579,7 @@ class RawEventSubscriptionsClient:
         HttpResponse[None]
         """
         _response = self._client_wrapper.httpx_client.request(
-            f"event-subscriptions/{jsonable_encoder(subscription_id)}",
+            f"event-subscriptions/{encode_path_param(subscription_id)}",
             base_url=self._client_wrapper.get_environment().api,
             method="DELETE",
             request_options=request_options,
@@ -680,7 +680,7 @@ class RawEventSubscriptionsClient:
             Successful request. We updated the event subscription.
         """
         _response = self._client_wrapper.httpx_client.request(
-            f"event-subscriptions/{jsonable_encoder(subscription_id)}",
+            f"event-subscriptions/{encode_path_param(subscription_id)}",
             base_url=self._client_wrapper.get_environment().api,
             method="PATCH",
             json=convert_and_respect_annotation_metadata(object_=request, annotation=PatchRequest, direction="write"),
@@ -1078,7 +1078,7 @@ class AsyncRawEventSubscriptionsClient:
             Returns the event subscription object.
         """
         _response = await self._client_wrapper.httpx_client.request(
-            f"event-subscriptions/{jsonable_encoder(subscription_id)}",
+            f"event-subscriptions/{encode_path_param(subscription_id)}",
             base_url=self._client_wrapper.get_environment().api,
             method="GET",
             request_options=request_options,
@@ -1208,7 +1208,7 @@ class AsyncRawEventSubscriptionsClient:
         AsyncHttpResponse[None]
         """
         _response = await self._client_wrapper.httpx_client.request(
-            f"event-subscriptions/{jsonable_encoder(subscription_id)}",
+            f"event-subscriptions/{encode_path_param(subscription_id)}",
             base_url=self._client_wrapper.get_environment().api,
             method="PUT",
             json={
@@ -1320,7 +1320,7 @@ class AsyncRawEventSubscriptionsClient:
         AsyncHttpResponse[None]
         """
         _response = await self._client_wrapper.httpx_client.request(
-            f"event-subscriptions/{jsonable_encoder(subscription_id)}",
+            f"event-subscriptions/{encode_path_param(subscription_id)}",
             base_url=self._client_wrapper.get_environment().api,
             method="DELETE",
             request_options=request_options,
@@ -1421,7 +1421,7 @@ class AsyncRawEventSubscriptionsClient:
             Successful request. We updated the event subscription.
         """
         _response = await self._client_wrapper.httpx_client.request(
-            f"event-subscriptions/{jsonable_encoder(subscription_id)}",
+            f"event-subscriptions/{encode_path_param(subscription_id)}",
             base_url=self._client_wrapper.get_environment().api,
             method="PATCH",
             json=convert_and_respect_annotation_metadata(object_=request, annotation=PatchRequest, direction="write"),

@@ -4,6 +4,8 @@ from .conftest import get_client, verify_request_count
 
 from payroc import (
     Address,
+    ContactMethod_Email,
+    ContactMethod_Phone,
     FundingAccount,
     FundingRecipientFundingAccountsItem,
     FundingRecipientFundingAccountsItemLink,
@@ -12,6 +14,7 @@ from payroc import (
     Identifier,
     Owner,
     OwnerRelationship,
+    PaymentMethodsItem_Ach,
 )
 
 
@@ -45,7 +48,14 @@ def test_funding_fundingRecipients_create() -> None:
             country="US",
             postal_code="60056",
         ),
-        contact_methods=[{"type": "email", "value": "jane.doe@example.com"}, {"type": "phone", "value": "2025550164"}],
+        contact_methods=[
+            ContactMethod_Email(
+                value="jane.doe@example.com",
+            ),
+            ContactMethod_Phone(
+                value="2025550164",
+            ),
+        ],
         metadata={"yourCustomField": "abc123"},
         owners=[
             Owner(
@@ -67,8 +77,12 @@ def test_funding_fundingRecipients_create() -> None:
                     )
                 ],
                 contact_methods=[
-                    {"type": "email", "value": "jane.doe@example.com"},
-                    {"type": "phone", "value": "2025550164"},
+                    ContactMethod_Email(
+                        value="jane.doe@example.com",
+                    ),
+                    ContactMethod_Phone(
+                        value="2025550164",
+                    ),
                 ],
                 relationship=OwnerRelationship(
                     equity_percentage=48.5,
@@ -83,7 +97,7 @@ def test_funding_fundingRecipients_create() -> None:
                 type="checking",
                 use="credit",
                 name_on_account="Jane Doe",
-                payment_methods=[{"type": "ach"}],
+                payment_methods=[PaymentMethodsItem_Ach()],
             )
         ],
     )
@@ -118,7 +132,14 @@ def test_funding_fundingRecipients_update() -> None:
             country="US",
             postal_code="60056",
         ),
-        contact_methods=[{"type": "email", "value": "jane.doe@example.com"}, {"type": "phone", "value": "2025550164"}],
+        contact_methods=[
+            ContactMethod_Email(
+                value="jane.doe@example.com",
+            ),
+            ContactMethod_Phone(
+                value="2025550164",
+            ),
+        ],
         metadata={"responsiblePerson": "Jane Doe"},
         owners=[
             FundingRecipientOwnersItem(
@@ -175,7 +196,7 @@ def test_funding_fundingRecipients_create_account() -> None:
         type="savings",
         use="credit",
         name_on_account="Fred Nerk",
-        payment_methods=[{"type": "ach"}],
+        payment_methods=[PaymentMethodsItem_Ach()],
         metadata={"responsiblePerson": "Jane Doe"},
     )
     verify_request_count(test_id, "POST", "/funding-recipients/1/funding-accounts", None, 1)
@@ -215,7 +236,14 @@ def test_funding_fundingRecipients_create_owner() -> None:
                 value="000-00-9876",
             )
         ],
-        contact_methods=[{"type": "email", "value": "jane.doe@example.com"}, {"type": "phone", "value": "2025550164"}],
+        contact_methods=[
+            ContactMethod_Email(
+                value="jane.doe@example.com",
+            ),
+            ContactMethod_Phone(
+                value="2025550164",
+            ),
+        ],
         relationship=OwnerRelationship(
             equity_percentage=51.5,
             title="CEO",

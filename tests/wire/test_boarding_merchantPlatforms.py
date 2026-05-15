@@ -6,6 +6,7 @@ from payroc import (
     Address,
     Business,
     Contact,
+    ContactMethod_Email,
     CreateFunding,
     CreateProcessingAccount,
     FundingAccount,
@@ -13,6 +14,8 @@ from payroc import (
     LegalAddress,
     Owner,
     OwnerRelationship,
+    PaymentMethodsItem_Ach,
+    Pricing_Intent,
     Processing,
     ProcessingAch,
     ProcessingAchLimits,
@@ -25,6 +28,7 @@ from payroc import (
     ProcessingMonthlyAmounts,
     ProcessingTransactionAmounts,
     ProcessingVolumeBreakdown,
+    Signature_RequestedViaDirectLink,
 )
 
 
@@ -63,7 +67,11 @@ def test_boarding_merchantPlatforms_create() -> None:
                     type="legalAddress",
                 )
             ],
-            contact_methods=[{"type": "email", "value": "jane.doe@example.com"}],
+            contact_methods=[
+                ContactMethod_Email(
+                    value="jane.doe@example.com",
+                )
+            ],
         ),
         processing_accounts=[
             CreateProcessingAccount(
@@ -89,7 +97,11 @@ def test_boarding_merchantPlatforms_create() -> None:
                                 value="000-00-4320",
                             )
                         ],
-                        contact_methods=[{"type": "email", "value": "jane.doe@example.com"}],
+                        contact_methods=[
+                            ContactMethod_Email(
+                                value="jane.doe@example.com",
+                            )
+                        ],
                         relationship=OwnerRelationship(
                             equity_percentage=48.5,
                             title="CFO",
@@ -113,7 +125,11 @@ def test_boarding_merchantPlatforms_create() -> None:
                     country="US",
                     postal_code="60056",
                 ),
-                contact_methods=[{"type": "email", "value": "jane.doe@example.com"}],
+                contact_methods=[
+                    ContactMethod_Email(
+                        value="jane.doe@example.com",
+                    )
+                ],
                 processing=Processing(
                     transaction_amounts=ProcessingTransactionAmounts(
                         average=5000,
@@ -176,13 +192,15 @@ def test_boarding_merchantPlatforms_create() -> None:
                             type="checking",
                             use="creditAndDebit",
                             name_on_account="Jane Doe",
-                            payment_methods=[{"type": "ach"}],
+                            payment_methods=[PaymentMethodsItem_Ach()],
                             metadata={"yourCustomField": "abc123"},
                         )
                     ],
                 ),
-                pricing={"type": "intent", "pricing_intent_id": "6123"},
-                signature={"type": "requestedViaDirectLink"},
+                pricing=Pricing_Intent(
+                    pricing_intent_id="6123",
+                ),
+                signature=Signature_RequestedViaDirectLink(),
                 contacts=[
                     Contact(
                         type="manager",
@@ -195,7 +213,11 @@ def test_boarding_merchantPlatforms_create() -> None:
                                 value="000-00-4320",
                             )
                         ],
-                        contact_methods=[{"type": "email", "value": "jane.doe@example.com"}],
+                        contact_methods=[
+                            ContactMethod_Email(
+                                value="jane.doe@example.com",
+                            )
+                        ],
                     )
                 ],
                 metadata={"customerId": "2345"},
@@ -265,7 +287,11 @@ def test_boarding_merchantPlatforms_create_processing_account() -> None:
                         value="000-00-4320",
                     )
                 ],
-                contact_methods=[{"type": "email", "value": "jane.doe@example.com"}],
+                contact_methods=[
+                    ContactMethod_Email(
+                        value="jane.doe@example.com",
+                    )
+                ],
                 relationship=OwnerRelationship(
                     equity_percentage=51.5,
                     title="CFO",
@@ -289,7 +315,11 @@ def test_boarding_merchantPlatforms_create_processing_account() -> None:
             country="US",
             postal_code="60056",
         ),
-        contact_methods=[{"type": "email", "value": "jane.doe@example.com"}],
+        contact_methods=[
+            ContactMethod_Email(
+                value="jane.doe@example.com",
+            )
+        ],
         processing=Processing(
             transaction_amounts=ProcessingTransactionAmounts(
                 average=5000,
@@ -352,13 +382,15 @@ def test_boarding_merchantPlatforms_create_processing_account() -> None:
                     type="checking",
                     use="creditAndDebit",
                     name_on_account="Jane Doe",
-                    payment_methods=[{"type": "ach"}],
+                    payment_methods=[PaymentMethodsItem_Ach()],
                     metadata={"yourCustomField": "abc123"},
                 )
             ],
         ),
-        pricing={"type": "intent", "pricing_intent_id": "6123"},
-        signature={"type": "requestedViaDirectLink"},
+        pricing=Pricing_Intent(
+            pricing_intent_id="6123",
+        ),
+        signature=Signature_RequestedViaDirectLink(),
         contacts=[
             Contact(
                 type="manager",
@@ -371,7 +403,11 @@ def test_boarding_merchantPlatforms_create_processing_account() -> None:
                         value="000-00-4320",
                     )
                 ],
-                contact_methods=[{"type": "email", "value": "jane.doe@example.com"}],
+                contact_methods=[
+                    ContactMethod_Email(
+                        value="jane.doe@example.com",
+                    )
+                ],
             )
         ],
         metadata={"customerId": "2345"},

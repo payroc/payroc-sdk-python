@@ -6,10 +6,11 @@ import typing
 from importlib import import_module
 
 if typing.TYPE_CHECKING:
-    from . import payment_instructions, refund_instructions, signature_instructions, signatures
+    from . import closed_loop_reads, payment_instructions, refund_instructions, signature_instructions, signatures
     from .signatures import RetrieveSignaturesResponse
 _dynamic_imports: typing.Dict[str, str] = {
     "RetrieveSignaturesResponse": ".signatures",
+    "closed_loop_reads": ".closed_loop_reads",
     "payment_instructions": ".payment_instructions",
     "refund_instructions": ".refund_instructions",
     "signature_instructions": ".signature_instructions",
@@ -40,6 +41,7 @@ def __dir__():
 
 __all__ = [
     "RetrieveSignaturesResponse",
+    "closed_loop_reads",
     "payment_instructions",
     "refund_instructions",
     "signature_instructions",

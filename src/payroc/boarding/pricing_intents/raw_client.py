@@ -8,7 +8,7 @@ from ...core.api_error import ApiError
 from ...core.client_wrapper import AsyncClientWrapper, SyncClientWrapper
 from ...core.custom_pagination import AsyncPayrocPager, SyncPayrocPager
 from ...core.http_response import AsyncHttpResponse, HttpResponse
-from ...core.jsonable_encoder import jsonable_encoder
+from ...core.jsonable_encoder import encode_path_param
 from ...core.parse_error import ParsingError
 from ...core.pydantic_utilities import parse_obj_as
 from ...core.request_options import RequestOptions
@@ -391,7 +391,7 @@ class RawPricingIntentsClient:
             Successful response. Returns the requested pricing intent.
         """
         _response = self._client_wrapper.httpx_client.request(
-            f"pricing-intents/{jsonable_encoder(pricing_intent_id)}",
+            f"pricing-intents/{encode_path_param(pricing_intent_id)}",
             base_url=self._client_wrapper.get_environment().api,
             method="GET",
             request_options=request_options,
@@ -550,7 +550,7 @@ class RawPricingIntentsClient:
         HttpResponse[None]
         """
         _response = self._client_wrapper.httpx_client.request(
-            f"pricing-intents/{jsonable_encoder(pricing_intent_id)}",
+            f"pricing-intents/{encode_path_param(pricing_intent_id)}",
             base_url=self._client_wrapper.get_environment().api,
             method="PUT",
             json={
@@ -682,7 +682,7 @@ class RawPricingIntentsClient:
         HttpResponse[None]
         """
         _response = self._client_wrapper.httpx_client.request(
-            f"pricing-intents/{jsonable_encoder(pricing_intent_id)}",
+            f"pricing-intents/{encode_path_param(pricing_intent_id)}",
             base_url=self._client_wrapper.get_environment().api,
             method="DELETE",
             request_options=request_options,
@@ -785,7 +785,7 @@ class RawPricingIntentsClient:
             Successful request. We updated the pricing intent.
         """
         _response = self._client_wrapper.httpx_client.request(
-            f"pricing-intents/{jsonable_encoder(pricing_intent_id)}",
+            f"pricing-intents/{encode_path_param(pricing_intent_id)}",
             base_url=self._client_wrapper.get_environment().api,
             method="PATCH",
             json=convert_and_respect_annotation_metadata(object_=request, annotation=PatchRequest, direction="write"),
@@ -1242,7 +1242,7 @@ class AsyncRawPricingIntentsClient:
             Successful response. Returns the requested pricing intent.
         """
         _response = await self._client_wrapper.httpx_client.request(
-            f"pricing-intents/{jsonable_encoder(pricing_intent_id)}",
+            f"pricing-intents/{encode_path_param(pricing_intent_id)}",
             base_url=self._client_wrapper.get_environment().api,
             method="GET",
             request_options=request_options,
@@ -1401,7 +1401,7 @@ class AsyncRawPricingIntentsClient:
         AsyncHttpResponse[None]
         """
         _response = await self._client_wrapper.httpx_client.request(
-            f"pricing-intents/{jsonable_encoder(pricing_intent_id)}",
+            f"pricing-intents/{encode_path_param(pricing_intent_id)}",
             base_url=self._client_wrapper.get_environment().api,
             method="PUT",
             json={
@@ -1533,7 +1533,7 @@ class AsyncRawPricingIntentsClient:
         AsyncHttpResponse[None]
         """
         _response = await self._client_wrapper.httpx_client.request(
-            f"pricing-intents/{jsonable_encoder(pricing_intent_id)}",
+            f"pricing-intents/{encode_path_param(pricing_intent_id)}",
             base_url=self._client_wrapper.get_environment().api,
             method="DELETE",
             request_options=request_options,
@@ -1636,7 +1636,7 @@ class AsyncRawPricingIntentsClient:
             Successful request. We updated the pricing intent.
         """
         _response = await self._client_wrapper.httpx_client.request(
-            f"pricing-intents/{jsonable_encoder(pricing_intent_id)}",
+            f"pricing-intents/{encode_path_param(pricing_intent_id)}",
             base_url=self._client_wrapper.get_environment().api,
             method="PATCH",
             json=convert_and_respect_annotation_metadata(object_=request, annotation=PatchRequest, direction="write"),

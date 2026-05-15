@@ -8,7 +8,7 @@ from .. import core
 from ..core.api_error import ApiError
 from ..core.client_wrapper import AsyncClientWrapper, SyncClientWrapper
 from ..core.http_response import AsyncHttpResponse, HttpResponse
-from ..core.jsonable_encoder import jsonable_encoder
+from ..core.jsonable_encoder import encode_path_param, jsonable_encoder
 from ..core.parse_error import ParsingError
 from ..core.pydantic_utilities import parse_obj_as
 from ..core.request_options import RequestOptions
@@ -89,7 +89,7 @@ class RawAttachmentsClient:
             Successful request. We received the attachment.
         """
         _response = self._client_wrapper.httpx_client.request(
-            f"processing-accounts/{jsonable_encoder(processing_account_id)}/attachments",
+            f"processing-accounts/{encode_path_param(processing_account_id)}/attachments",
             base_url=self._client_wrapper.get_environment().api,
             method="POST",
             data={
@@ -229,14 +229,14 @@ class RawAttachmentsClient:
         """
         Use this method to retrieve the details of an attachment.
 
-        To retrieve the details of an attachment you need its attachmentId. Our gateway returned the attachmentId in the response of the method that you used to upload the attachment.
+        To retrieve the details of an attachment you need its attachmentId. Our gateway returned the attachmentId in the response of the [Upload Attachment to Processing Account](https://docs.payroc.com/api/schema/boarding/processing-accounts/upload-to-processing-account) method.
 
         Our gateway returns information about the attachment, including its upload status and the entity that the attachment is linked to. Our gateway doesn't return the file that you uploaded.
 
         Parameters
         ----------
         attachment_id : str
-            Unique identifier of the attachment
+            Unique identifier of the attachment.
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
@@ -247,7 +247,7 @@ class RawAttachmentsClient:
             Successful request. Returns the attachment.
         """
         _response = self._client_wrapper.httpx_client.request(
-            f"attachments/{jsonable_encoder(attachment_id)}",
+            f"attachments/{encode_path_param(attachment_id)}",
             base_url=self._client_wrapper.get_environment().api,
             method="GET",
             request_options=request_options,
@@ -388,7 +388,7 @@ class AsyncRawAttachmentsClient:
             Successful request. We received the attachment.
         """
         _response = await self._client_wrapper.httpx_client.request(
-            f"processing-accounts/{jsonable_encoder(processing_account_id)}/attachments",
+            f"processing-accounts/{encode_path_param(processing_account_id)}/attachments",
             base_url=self._client_wrapper.get_environment().api,
             method="POST",
             data={
@@ -528,14 +528,14 @@ class AsyncRawAttachmentsClient:
         """
         Use this method to retrieve the details of an attachment.
 
-        To retrieve the details of an attachment you need its attachmentId. Our gateway returned the attachmentId in the response of the method that you used to upload the attachment.
+        To retrieve the details of an attachment you need its attachmentId. Our gateway returned the attachmentId in the response of the [Upload Attachment to Processing Account](https://docs.payroc.com/api/schema/boarding/processing-accounts/upload-to-processing-account) method.
 
         Our gateway returns information about the attachment, including its upload status and the entity that the attachment is linked to. Our gateway doesn't return the file that you uploaded.
 
         Parameters
         ----------
         attachment_id : str
-            Unique identifier of the attachment
+            Unique identifier of the attachment.
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
@@ -546,7 +546,7 @@ class AsyncRawAttachmentsClient:
             Successful request. Returns the attachment.
         """
         _response = await self._client_wrapper.httpx_client.request(
-            f"attachments/{jsonable_encoder(attachment_id)}",
+            f"attachments/{encode_path_param(attachment_id)}",
             base_url=self._client_wrapper.get_environment().api,
             method="GET",
             request_options=request_options,

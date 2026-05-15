@@ -6,7 +6,7 @@ from json.decoder import JSONDecodeError
 from ...core.api_error import ApiError
 from ...core.client_wrapper import AsyncClientWrapper, SyncClientWrapper
 from ...core.http_response import AsyncHttpResponse, HttpResponse
-from ...core.jsonable_encoder import jsonable_encoder
+from ...core.jsonable_encoder import encode_path_param
 from ...core.parse_error import ParsingError
 from ...core.pydantic_utilities import parse_obj_as
 from ...core.request_options import RequestOptions
@@ -71,7 +71,7 @@ class RawSignatureInstructionsClient:
             Successful request. We accepted the signature instruction.
         """
         _response = self._client_wrapper.httpx_client.request(
-            f"devices/{jsonable_encoder(serial_number)}/signature-instructions",
+            f"devices/{encode_path_param(serial_number)}/signature-instructions",
             base_url=self._client_wrapper.get_environment().api,
             method="POST",
             json={
@@ -215,7 +215,7 @@ class RawSignatureInstructionsClient:
             Successful request. Returns the signature instruction.
         """
         _response = self._client_wrapper.httpx_client.request(
-            f"signature-instructions/{jsonable_encoder(signature_instruction_id)}",
+            f"signature-instructions/{encode_path_param(signature_instruction_id)}",
             base_url=self._client_wrapper.get_environment().api,
             method="GET",
             request_options=request_options,
@@ -326,7 +326,7 @@ class RawSignatureInstructionsClient:
         HttpResponse[None]
         """
         _response = self._client_wrapper.httpx_client.request(
-            f"signature-instructions/{jsonable_encoder(signature_instruction_id)}",
+            f"signature-instructions/{encode_path_param(signature_instruction_id)}",
             base_url=self._client_wrapper.get_environment().api,
             method="DELETE",
             request_options=request_options,
@@ -460,7 +460,7 @@ class AsyncRawSignatureInstructionsClient:
             Successful request. We accepted the signature instruction.
         """
         _response = await self._client_wrapper.httpx_client.request(
-            f"devices/{jsonable_encoder(serial_number)}/signature-instructions",
+            f"devices/{encode_path_param(serial_number)}/signature-instructions",
             base_url=self._client_wrapper.get_environment().api,
             method="POST",
             json={
@@ -604,7 +604,7 @@ class AsyncRawSignatureInstructionsClient:
             Successful request. Returns the signature instruction.
         """
         _response = await self._client_wrapper.httpx_client.request(
-            f"signature-instructions/{jsonable_encoder(signature_instruction_id)}",
+            f"signature-instructions/{encode_path_param(signature_instruction_id)}",
             base_url=self._client_wrapper.get_environment().api,
             method="GET",
             request_options=request_options,
@@ -715,7 +715,7 @@ class AsyncRawSignatureInstructionsClient:
         AsyncHttpResponse[None]
         """
         _response = await self._client_wrapper.httpx_client.request(
-            f"signature-instructions/{jsonable_encoder(signature_instruction_id)}",
+            f"signature-instructions/{encode_path_param(signature_instruction_id)}",
             base_url=self._client_wrapper.get_environment().api,
             method="DELETE",
             request_options=request_options,

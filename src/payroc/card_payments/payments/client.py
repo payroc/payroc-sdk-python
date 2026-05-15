@@ -176,6 +176,9 @@ class PaymentsClient:
             first_6="453985",
             last_4="7062",
             tender="ebt",
+            tip_mode=["noTip", "prompted"],
+            type=["sale", "preAuthorization"],
+            status=["accepted", "ready", "complete"],
             date_from=datetime.datetime.fromisoformat(
                 "2024-07-01 15:30:00+00:00",
             ),
@@ -790,6 +793,9 @@ class AsyncPaymentsClient:
                 first_6="453985",
                 last_4="7062",
                 tender="ebt",
+                tip_mode=["noTip", "prompted"],
+                type=["sale", "preAuthorization"],
+                status=["accepted", "ready", "complete"],
                 date_from=datetime.datetime.fromisoformat(
                     "2024-07-01 15:30:00+00:00",
                 ),

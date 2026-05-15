@@ -8,7 +8,7 @@ from ...core.api_error import ApiError
 from ...core.client_wrapper import AsyncClientWrapper, SyncClientWrapper
 from ...core.custom_pagination import AsyncPayrocPager, SyncPayrocPager
 from ...core.http_response import AsyncHttpResponse, HttpResponse
-from ...core.jsonable_encoder import jsonable_encoder
+from ...core.jsonable_encoder import encode_path_param
 from ...core.parse_error import ParsingError
 from ...core.pydantic_utilities import parse_obj_as
 from ...core.request_options import RequestOptions
@@ -392,7 +392,7 @@ class RawFundingRecipientsClient:
             Successful request. Returns the requested funding recipient.
         """
         _response = self._client_wrapper.httpx_client.request(
-            f"funding-recipients/{jsonable_encoder(recipient_id)}",
+            f"funding-recipients/{encode_path_param(recipient_id)}",
             base_url=self._client_wrapper.get_environment().api,
             method="GET",
             request_options=request_options,
@@ -560,7 +560,7 @@ class RawFundingRecipientsClient:
         HttpResponse[None]
         """
         _response = self._client_wrapper.httpx_client.request(
-            f"funding-recipients/{jsonable_encoder(recipient_id_)}",
+            f"funding-recipients/{encode_path_param(recipient_id_)}",
             base_url=self._client_wrapper.get_environment().api,
             method="PUT",
             json={
@@ -695,7 +695,7 @@ class RawFundingRecipientsClient:
         HttpResponse[None]
         """
         _response = self._client_wrapper.httpx_client.request(
-            f"funding-recipients/{jsonable_encoder(recipient_id)}",
+            f"funding-recipients/{encode_path_param(recipient_id)}",
             base_url=self._client_wrapper.get_environment().api,
             method="DELETE",
             request_options=request_options,
@@ -798,7 +798,7 @@ class RawFundingRecipientsClient:
             Successful request. Returns a list of all funding accounts associated with the funding recipient.
         """
         _response = self._client_wrapper.httpx_client.request(
-            f"funding-recipients/{jsonable_encoder(recipient_id)}/funding-accounts",
+            f"funding-recipients/{encode_path_param(recipient_id)}/funding-accounts",
             base_url=self._client_wrapper.get_environment().api,
             method="GET",
             request_options=request_options,
@@ -964,7 +964,7 @@ class RawFundingRecipientsClient:
             Successful request. We created the funding account and added it to the funding recipient.
         """
         _response = self._client_wrapper.httpx_client.request(
-            f"funding-recipients/{jsonable_encoder(recipient_id)}/funding-accounts",
+            f"funding-recipients/{encode_path_param(recipient_id)}/funding-accounts",
             base_url=self._client_wrapper.get_environment().api,
             method="POST",
             json={
@@ -1117,7 +1117,7 @@ class RawFundingRecipientsClient:
             Successful request. Returns a list of all owners associated with the funding recipient.
         """
         _response = self._client_wrapper.httpx_client.request(
-            f"funding-recipients/{jsonable_encoder(recipient_id)}/owners",
+            f"funding-recipients/{encode_path_param(recipient_id)}/owners",
             base_url=self._client_wrapper.get_environment().api,
             method="GET",
             request_options=request_options,
@@ -1278,7 +1278,7 @@ class RawFundingRecipientsClient:
             Successful request. We created the owner and added it to the funding recipient.
         """
         _response = self._client_wrapper.httpx_client.request(
-            f"funding-recipients/{jsonable_encoder(recipient_id)}/owners",
+            f"funding-recipients/{encode_path_param(recipient_id)}/owners",
             base_url=self._client_wrapper.get_environment().api,
             method="POST",
             json={
@@ -1746,7 +1746,7 @@ class AsyncRawFundingRecipientsClient:
             Successful request. Returns the requested funding recipient.
         """
         _response = await self._client_wrapper.httpx_client.request(
-            f"funding-recipients/{jsonable_encoder(recipient_id)}",
+            f"funding-recipients/{encode_path_param(recipient_id)}",
             base_url=self._client_wrapper.get_environment().api,
             method="GET",
             request_options=request_options,
@@ -1914,7 +1914,7 @@ class AsyncRawFundingRecipientsClient:
         AsyncHttpResponse[None]
         """
         _response = await self._client_wrapper.httpx_client.request(
-            f"funding-recipients/{jsonable_encoder(recipient_id_)}",
+            f"funding-recipients/{encode_path_param(recipient_id_)}",
             base_url=self._client_wrapper.get_environment().api,
             method="PUT",
             json={
@@ -2049,7 +2049,7 @@ class AsyncRawFundingRecipientsClient:
         AsyncHttpResponse[None]
         """
         _response = await self._client_wrapper.httpx_client.request(
-            f"funding-recipients/{jsonable_encoder(recipient_id)}",
+            f"funding-recipients/{encode_path_param(recipient_id)}",
             base_url=self._client_wrapper.get_environment().api,
             method="DELETE",
             request_options=request_options,
@@ -2152,7 +2152,7 @@ class AsyncRawFundingRecipientsClient:
             Successful request. Returns a list of all funding accounts associated with the funding recipient.
         """
         _response = await self._client_wrapper.httpx_client.request(
-            f"funding-recipients/{jsonable_encoder(recipient_id)}/funding-accounts",
+            f"funding-recipients/{encode_path_param(recipient_id)}/funding-accounts",
             base_url=self._client_wrapper.get_environment().api,
             method="GET",
             request_options=request_options,
@@ -2318,7 +2318,7 @@ class AsyncRawFundingRecipientsClient:
             Successful request. We created the funding account and added it to the funding recipient.
         """
         _response = await self._client_wrapper.httpx_client.request(
-            f"funding-recipients/{jsonable_encoder(recipient_id)}/funding-accounts",
+            f"funding-recipients/{encode_path_param(recipient_id)}/funding-accounts",
             base_url=self._client_wrapper.get_environment().api,
             method="POST",
             json={
@@ -2471,7 +2471,7 @@ class AsyncRawFundingRecipientsClient:
             Successful request. Returns a list of all owners associated with the funding recipient.
         """
         _response = await self._client_wrapper.httpx_client.request(
-            f"funding-recipients/{jsonable_encoder(recipient_id)}/owners",
+            f"funding-recipients/{encode_path_param(recipient_id)}/owners",
             base_url=self._client_wrapper.get_environment().api,
             method="GET",
             request_options=request_options,
@@ -2632,7 +2632,7 @@ class AsyncRawFundingRecipientsClient:
             Successful request. We created the owner and added it to the funding recipient.
         """
         _response = await self._client_wrapper.httpx_client.request(
-            f"funding-recipients/{jsonable_encoder(recipient_id)}/owners",
+            f"funding-recipients/{encode_path_param(recipient_id)}/owners",
             base_url=self._client_wrapper.get_environment().api,
             method="POST",
             json={

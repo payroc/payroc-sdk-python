@@ -2,7 +2,8 @@ import datetime
 
 from .conftest import get_client, verify_request_count
 
-from payroc import MultiUsePaymentLinkOrder
+from payroc import MultiUsePaymentLinkOrder, MultiUsePaymentLinkOrderCharge_Prompt, PatchDocument_Remove
+from payroc.payment_links import CreatePaymentLinksRequestBody_MultiUse
 
 
 def test_paymentLinks_list_() -> None:
@@ -51,15 +52,16 @@ def test_paymentLinks_create() -> None:
     client.payment_links.create(
         processing_terminal_id="1234001",
         idempotency_key="8e03978e-40d5-43e8-bc93-6894a57f9324",
-        request={
-            "type": "multiUse",
-            "merchant_reference": "LinkRef6543",
-            "order": MultiUsePaymentLinkOrder(
-                charge={"type": "prompt", "currency": "AED"},
+        request=CreatePaymentLinksRequestBody_MultiUse(
+            merchant_reference="LinkRef6543",
+            order=MultiUsePaymentLinkOrder(
+                charge=MultiUsePaymentLinkOrderCharge_Prompt(
+                    currency="AED",
+                ),
             ),
-            "auth_type": "sale",
-            "payment_methods": ["card"],
-        },
+            auth_type="sale",
+            payment_methods=["card"],
+        ),
     )
     verify_request_count(test_id, "POST", "/processing-terminals/1234001/payment-links", None, 1)
 
@@ -81,7 +83,11 @@ def test_paymentLinks_partially_update() -> None:
     client.payment_links.partially_update(
         payment_link_id="JZURRJBUPS",
         idempotency_key="8e03978e-40d5-43e8-bc93-6894a57f9324",
-        request=[{"op": "remove", "path": "path"}],
+        request=[
+            PatchDocument_Remove(
+                path="path",
+            )
+        ],
     )
     verify_request_count(test_id, "PATCH", "/payment-links/JZURRJBUPS", None, 1)
 

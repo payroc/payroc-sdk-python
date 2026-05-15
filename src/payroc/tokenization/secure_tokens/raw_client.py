@@ -7,7 +7,7 @@ from ...core.api_error import ApiError
 from ...core.client_wrapper import AsyncClientWrapper, SyncClientWrapper
 from ...core.custom_pagination import AsyncPayrocPager, SyncPayrocPager
 from ...core.http_response import AsyncHttpResponse, HttpResponse
-from ...core.jsonable_encoder import jsonable_encoder
+from ...core.jsonable_encoder import encode_path_param
 from ...core.parse_error import ParsingError
 from ...core.pydantic_utilities import parse_obj_as
 from ...core.request_options import RequestOptions
@@ -129,7 +129,7 @@ class RawSecureTokensClient:
             Successful request. Returns a list of secure tokens that are currently saved on the terminal.
         """
         _response = self._client_wrapper.httpx_client.request(
-            f"processing-terminals/{jsonable_encoder(processing_terminal_id)}/secure-tokens",
+            f"processing-terminals/{encode_path_param(processing_terminal_id)}/secure-tokens",
             base_url=self._client_wrapper.get_environment().api,
             method="GET",
             params={
@@ -302,7 +302,7 @@ class RawSecureTokensClient:
             Successful request. We created a secure token that represents your customer's payment details.
         """
         _response = self._client_wrapper.httpx_client.request(
-            f"processing-terminals/{jsonable_encoder(processing_terminal_id)}/secure-tokens",
+            f"processing-terminals/{encode_path_param(processing_terminal_id)}/secure-tokens",
             base_url=self._client_wrapper.get_environment().api,
             method="POST",
             json={
@@ -465,7 +465,7 @@ class RawSecureTokensClient:
             Successful request. Returns the secure token and its related payment details.
         """
         _response = self._client_wrapper.httpx_client.request(
-            f"processing-terminals/{jsonable_encoder(processing_terminal_id)}/secure-tokens/{jsonable_encoder(secure_token_id)}",
+            f"processing-terminals/{encode_path_param(processing_terminal_id)}/secure-tokens/{encode_path_param(secure_token_id)}",
             base_url=self._client_wrapper.get_environment().api,
             method="GET",
             request_options=request_options,
@@ -587,7 +587,7 @@ class RawSecureTokensClient:
         HttpResponse[None]
         """
         _response = self._client_wrapper.httpx_client.request(
-            f"processing-terminals/{jsonable_encoder(processing_terminal_id)}/secure-tokens/{jsonable_encoder(secure_token_id)}",
+            f"processing-terminals/{encode_path_param(processing_terminal_id)}/secure-tokens/{encode_path_param(secure_token_id)}",
             base_url=self._client_wrapper.get_environment().api,
             method="DELETE",
             request_options=request_options,
@@ -717,7 +717,7 @@ class RawSecureTokensClient:
             Successful request. We updated the customer's payment details.
         """
         _response = self._client_wrapper.httpx_client.request(
-            f"processing-terminals/{jsonable_encoder(processing_terminal_id)}/secure-tokens/{jsonable_encoder(secure_token_id)}",
+            f"processing-terminals/{encode_path_param(processing_terminal_id)}/secure-tokens/{encode_path_param(secure_token_id)}",
             base_url=self._client_wrapper.get_environment().api,
             method="PATCH",
             json=convert_and_respect_annotation_metadata(object_=request, annotation=PatchRequest, direction="write"),
@@ -871,7 +871,7 @@ class RawSecureTokensClient:
             Successful request. We updated the payment details represented by the secure token.
         """
         _response = self._client_wrapper.httpx_client.request(
-            f"processing-terminals/{jsonable_encoder(processing_terminal_id)}/secure-tokens/{jsonable_encoder(secure_token_id)}/update-account",
+            f"processing-terminals/{encode_path_param(processing_terminal_id)}/secure-tokens/{encode_path_param(secure_token_id)}/update-account",
             base_url=self._client_wrapper.get_environment().api,
             method="POST",
             json=convert_and_respect_annotation_metadata(object_=request, annotation=AccountUpdate, direction="write"),
@@ -1084,7 +1084,7 @@ class AsyncRawSecureTokensClient:
             Successful request. Returns a list of secure tokens that are currently saved on the terminal.
         """
         _response = await self._client_wrapper.httpx_client.request(
-            f"processing-terminals/{jsonable_encoder(processing_terminal_id)}/secure-tokens",
+            f"processing-terminals/{encode_path_param(processing_terminal_id)}/secure-tokens",
             base_url=self._client_wrapper.get_environment().api,
             method="GET",
             params={
@@ -1257,7 +1257,7 @@ class AsyncRawSecureTokensClient:
             Successful request. We created a secure token that represents your customer's payment details.
         """
         _response = await self._client_wrapper.httpx_client.request(
-            f"processing-terminals/{jsonable_encoder(processing_terminal_id)}/secure-tokens",
+            f"processing-terminals/{encode_path_param(processing_terminal_id)}/secure-tokens",
             base_url=self._client_wrapper.get_environment().api,
             method="POST",
             json={
@@ -1420,7 +1420,7 @@ class AsyncRawSecureTokensClient:
             Successful request. Returns the secure token and its related payment details.
         """
         _response = await self._client_wrapper.httpx_client.request(
-            f"processing-terminals/{jsonable_encoder(processing_terminal_id)}/secure-tokens/{jsonable_encoder(secure_token_id)}",
+            f"processing-terminals/{encode_path_param(processing_terminal_id)}/secure-tokens/{encode_path_param(secure_token_id)}",
             base_url=self._client_wrapper.get_environment().api,
             method="GET",
             request_options=request_options,
@@ -1542,7 +1542,7 @@ class AsyncRawSecureTokensClient:
         AsyncHttpResponse[None]
         """
         _response = await self._client_wrapper.httpx_client.request(
-            f"processing-terminals/{jsonable_encoder(processing_terminal_id)}/secure-tokens/{jsonable_encoder(secure_token_id)}",
+            f"processing-terminals/{encode_path_param(processing_terminal_id)}/secure-tokens/{encode_path_param(secure_token_id)}",
             base_url=self._client_wrapper.get_environment().api,
             method="DELETE",
             request_options=request_options,
@@ -1672,7 +1672,7 @@ class AsyncRawSecureTokensClient:
             Successful request. We updated the customer's payment details.
         """
         _response = await self._client_wrapper.httpx_client.request(
-            f"processing-terminals/{jsonable_encoder(processing_terminal_id)}/secure-tokens/{jsonable_encoder(secure_token_id)}",
+            f"processing-terminals/{encode_path_param(processing_terminal_id)}/secure-tokens/{encode_path_param(secure_token_id)}",
             base_url=self._client_wrapper.get_environment().api,
             method="PATCH",
             json=convert_and_respect_annotation_metadata(object_=request, annotation=PatchRequest, direction="write"),
@@ -1826,7 +1826,7 @@ class AsyncRawSecureTokensClient:
             Successful request. We updated the payment details represented by the secure token.
         """
         _response = await self._client_wrapper.httpx_client.request(
-            f"processing-terminals/{jsonable_encoder(processing_terminal_id)}/secure-tokens/{jsonable_encoder(secure_token_id)}/update-account",
+            f"processing-terminals/{encode_path_param(processing_terminal_id)}/secure-tokens/{encode_path_param(secure_token_id)}/update-account",
             base_url=self._client_wrapper.get_environment().api,
             method="POST",
             json=convert_and_respect_annotation_metadata(object_=request, annotation=AccountUpdate, direction="write"),

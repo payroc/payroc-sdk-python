@@ -2,7 +2,19 @@ import datetime
 
 from .conftest import get_client, verify_request_count
 
-from payroc import Address, Customer, CustomField, Device, IpAddress, Shipping
+from payroc import (
+    AccountUpdate_SingleUseToken,
+    Address,
+    CardPayloadCardDetails_Raw,
+    ContactMethod_Email,
+    Customer,
+    CustomField,
+    Device,
+    IpAddress,
+    PatchDocument_Remove,
+    Shipping,
+)
+from payroc.tokenization.secure_tokens import TokenizationRequestSource_Card
 
 
 def test_tokenization_secureTokens_list_() -> None:
@@ -77,24 +89,26 @@ def test_tokenization_secureTokens_create() -> None:
                     postal_code="60056",
                 ),
             ),
-            contact_methods=[{"type": "email", "value": "jane.doe@example.com"}],
+            contact_methods=[
+                ContactMethod_Email(
+                    value="jane.doe@example.com",
+                )
+            ],
             notification_language="en",
         ),
         ip_address=IpAddress(
             type="ipv4",
             value="104.18.24.203",
         ),
-        source={
-            "type": "card",
-            "card_details": {
-                "entry_method": "raw",
-                "device": Device(
+        source=TokenizationRequestSource_Card(
+            card_details=CardPayloadCardDetails_Raw(
+                device=Device(
                     model="bbposChp",
                     serial_number="1850010868",
                 ),
-                "raw_data": "A1B2C3D4E5F67890ABCD1234567890ABCDEF1234567890ABCDEF1234567890ABCDEF",
-            },
-        },
+                raw_data="A1B2C3D4E5F67890ABCD1234567890ABCDEF1234567890ABCDEF1234567890ABCDEF",
+            ),
+        ),
         custom_fields=[
             CustomField(
                 name="yourCustomField",
@@ -147,7 +161,17 @@ def test_tokenization_secureTokens_partially_update() -> None:
         processing_terminal_id="1234001",
         secure_token_id="MREF_abc1de23-f4a5-6789-bcd0-12e345678901fa",
         idempotency_key="8e03978e-40d5-43e8-bc93-6894a57f9324",
-        request=[{"op": "remove", "path": "path"}, {"op": "remove", "path": "path"}, {"op": "remove", "path": "path"}],
+        request=[
+            PatchDocument_Remove(
+                path="path",
+            ),
+            PatchDocument_Remove(
+                path="path",
+            ),
+            PatchDocument_Remove(
+                path="path",
+            ),
+        ],
     )
     verify_request_count(
         test_id,
@@ -166,10 +190,9 @@ def test_tokenization_secureTokens_update_account() -> None:
         processing_terminal_id="1234001",
         secure_token_id="MREF_abc1de23-f4a5-6789-bcd0-12e345678901fa",
         idempotency_key="8e03978e-40d5-43e8-bc93-6894a57f9324",
-        request={
-            "type": "singleUseToken",
-            "token": "abcdef1234567890abcdef1234567890abcdef1234567890abcdef1234567890abcdef1234567890abcdef1234567890abcdef1234567890abcdef1234567890",
-        },
+        request=AccountUpdate_SingleUseToken(
+            token="abcdef1234567890abcdef1234567890abcdef1234567890abcdef1234567890abcdef1234567890abcdef1234567890abcdef1234567890abcdef1234567890",
+        ),
     )
     verify_request_count(
         test_id,

@@ -6,7 +6,7 @@ from json.decoder import JSONDecodeError
 from ...core.api_error import ApiError
 from ...core.client_wrapper import AsyncClientWrapper, SyncClientWrapper
 from ...core.http_response import AsyncHttpResponse, HttpResponse
-from ...core.jsonable_encoder import jsonable_encoder
+from ...core.jsonable_encoder import encode_path_param
 from ...core.parse_error import ParsingError
 from ...core.pydantic_utilities import parse_obj_as
 from ...core.request_options import RequestOptions
@@ -64,7 +64,7 @@ class RawProcessingTerminalsClient:
             Successful request. Returns the processing terminal.
         """
         _response = self._client_wrapper.httpx_client.request(
-            f"processing-terminals/{jsonable_encoder(processing_terminal_id)}",
+            f"processing-terminals/{encode_path_param(processing_terminal_id)}",
             base_url=self._client_wrapper.get_environment().api,
             method="GET",
             request_options=request_options,
@@ -176,7 +176,7 @@ class RawProcessingTerminalsClient:
             Successful request. Returns the host configuration of the processing terminal.
         """
         _response = self._client_wrapper.httpx_client.request(
-            f"processing-terminals/{jsonable_encoder(processing_terminal_id)}/host-configurations",
+            f"processing-terminals/{encode_path_param(processing_terminal_id)}/host-configurations",
             base_url=self._client_wrapper.get_environment().api,
             method="GET",
             request_options=request_options,
@@ -305,7 +305,7 @@ class AsyncRawProcessingTerminalsClient:
             Successful request. Returns the processing terminal.
         """
         _response = await self._client_wrapper.httpx_client.request(
-            f"processing-terminals/{jsonable_encoder(processing_terminal_id)}",
+            f"processing-terminals/{encode_path_param(processing_terminal_id)}",
             base_url=self._client_wrapper.get_environment().api,
             method="GET",
             request_options=request_options,
@@ -417,7 +417,7 @@ class AsyncRawProcessingTerminalsClient:
             Successful request. Returns the host configuration of the processing terminal.
         """
         _response = await self._client_wrapper.httpx_client.request(
-            f"processing-terminals/{jsonable_encoder(processing_terminal_id)}/host-configurations",
+            f"processing-terminals/{encode_path_param(processing_terminal_id)}/host-configurations",
             base_url=self._client_wrapper.get_environment().api,
             method="GET",
             request_options=request_options,
