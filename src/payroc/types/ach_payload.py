@@ -28,7 +28,7 @@ class AchPayload(UniversalBaseModel):
         FieldMetadata(alias="secCode"),
         pydantic.Field(
             alias="secCode",
-            description="Indicates how the customer authorized the ACH transaction. Send one of the following values:  \n\n- `web` – Online transaction.  \n- `tel` – Telephone transaction.  \n- `ccd` – Corporate credit card or debit card transaction.  \n- `ppd` – Pre-arranged transaction. ",
+            description="Indicates how the customer authorized the ACH transaction. Send one of the following values:\n\n- `web` – Online transaction.\n- `tel` – Telephone transaction.\n- `ccd` – Corporate credit card or debit card transaction.\n- `ppd` – Pre-arranged transaction.\n\n**Note:** This field is mandatory for ACH payments and unreferenced refunds.",
         ),
     ] = None
     name_on_account: typing_extensions.Annotated[

@@ -4,7 +4,7 @@ dynamic = ["version"]
 
 [tool.poetry]
 name = "payroc"
-version = "0.0.1437"
+version = "0.0.1449"
 description = ""
 readme = "README.md"
 authors = []
