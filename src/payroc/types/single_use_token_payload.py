@@ -46,7 +46,7 @@ class SingleUseTokenPayload(UniversalBaseModel):
         FieldMetadata(alias="secCode"),
         pydantic.Field(
             alias="secCode",
-            description="Indicates how the customer authorized the ACH transaction. Send one of the following values:  \n\n- `web` – Online transaction.  \n- `tel` – Telephone transaction.  \n- `ccd` – Corporate credit card or debit card transaction.  \n- `ppd` – Pre-arranged transaction. ",
+            description="Indicates how the customer authorized the ACH transaction. Send one of the following values:\n\n- `web` – Online transaction.\n- `tel` – Telephone transaction.\n- `ccd` – Corporate credit card or debit card transaction.\n- `ppd` – Pre-arranged transaction.\n\n**Note:** This field is mandatory when the single-use token represents ACH bank account details.",
         ),
     ] = None
 

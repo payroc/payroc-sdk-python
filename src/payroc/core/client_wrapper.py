@@ -34,7 +34,7 @@ class BaseClientWrapper:
             "X-Fern-Runtime": f"python/{platform.python_version()}",
             "X-Fern-Platform": f"{platform.system().lower()}/{platform.release()}",
             "X-Fern-SDK-Name": "payroc",
-            "X-Fern-SDK-Version": "0.0.1437",
+            "X-Fern-SDK-Version": "0.0.1449",
             **(self.get_custom_headers() or {}),
         }
         if self._auth_headers is not None:
